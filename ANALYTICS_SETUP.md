@@ -54,4 +54,4 @@ questions_completed
 
 Visitors who choose **Keep it off** are not tracked by this analytics integration. The privacy page lets them change their preference later and removes first-party GA cookies that the browser permits the page to remove.
 
-Analytics consent is separate from advertising consent. **Do not enable AdSense Auto Ads.** Before personalised advertising is enabled for EEA, UK, or Swiss visitors, publish a suitable Google-certified CMP / Google Privacy & messaging consent solution as documented in `ADS_SETUP.md`.
+Analytics consent is separate from advertising consent. ASCENT requests its one manual AdSense unit only after a completed solo flight reaches the Flight Complete screen. **Do not enable AdSense Auto Ads.** Before personalised advertising is enabled for EEA, UK, or Swiss visitors, publish a suitable Google-certified CMP / Google Privacy & messaging consent solution as documented in `ADS_SETUP.md`.
