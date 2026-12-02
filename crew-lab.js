@@ -1009,7 +1009,7 @@ function makeHunt(rng, astro){
             this.done.add(i); this.next++;
             if (this.next > 25){ this.score = Math.max(0, 1000 - Math.floor(this.t * 25)); return 'done'; }
           } else {
-            this.penalty += 2; this.wrongT = 0.3; this.wrongIdx = i;
+            this.penalty += 2; this.t += 2; this.wrongT = 0.3; this.wrongIdx = i;
           }
           return null;
         }
@@ -1483,12 +1483,21 @@ function startSession(gameId){
   lastT = performance.now();
   raf = requestAnimationFrame(frame);
 }
+function syncTouchControls(){
+  const hasSim = !!(sim && typeof sim.key === 'function');
+  const typed = hasSim && 'typed' in sim;
+  touchPad.hidden = !(touchCapable && hasSim);
+  touchPad.querySelector('.touch-dpad').hidden = typed;
+  touchPad.querySelector('button[data-key=" "]').hidden = typed;
+  $('touchType').hidden = !typed;
+}
 function beginTurn(){
   clearAd();
   const idx = session.idx;
   lastScore = 0;
   const astro = session.mode === 'duel' ? playerPilot(idx) : currentAstro();
   sim = session.def.make ? session.def.make(mulberry32(session.seed), astro) : null;
+  syncTouchControls();
   $('controls').textContent = sim.controls;
   let kicker, text = sim.intro;
   if (session.mode === 'duel'){
@@ -1578,7 +1587,7 @@ canvas.addEventListener('pointerup', e => {
   sim.pointer(p.x, p.y, 'up');
 });
 window.addEventListener('keydown', e => {
-  if (!sim || sim.state !== 'play') return;
+  if (!sim || sim.state !== 'play' || e.target === typeInput) return;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'Spacebar'].includes(e.key)) e.preventDefault();
   handle(sim.key(e.key, true));
 });
@@ -1774,6 +1783,31 @@ $('ovBtn').addEventListener('click', () => {
   $('ovBtn').blur();
 });
 $('soundBtn').addEventListener('click', toggleSound);
+const touchPad = $('touchPad'), typeInput = $('typeInput');
+const touchCapable = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+for (const b of touchPad.querySelectorAll('button[data-key]')){
+  const k = b.dataset.key;
+  const press = e => { e.preventDefault(); if (sim && sim.state === 'play') handle(sim.key(k, true)); };
+  const release = e => { e.preventDefault(); if (sim) sim.key(k, false); };
+  b.addEventListener('pointerdown', press);
+  b.addEventListener('pointerup', release);
+  b.addEventListener('pointercancel', release);
+  b.addEventListener('pointerleave', release);
+}
+$('typeBtn').addEventListener('click', () => { if (sim && sim.state === 'play') typeInput.focus(); });
+$('typeBtn').addEventListener('pointerdown', e => e.preventDefault());
+// The hidden field opens the phone keyboard for the number and word games. Its value is kept at 'x'
+// so that Backspace always produces an input event on every mobile keyboard.
+typeInput.addEventListener('input', e => {
+  if (sim && sim.state === 'play'){
+    if (e.inputType && e.inputType.startsWith('delete')) handle(sim.key('Backspace', true));
+    else if (e.data) for (const ch of e.data) handle(sim.key(ch, true));
+  }
+  typeInput.value = 'x';
+});
+typeInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && sim && sim.state === 'play'){ e.preventDefault(); handle(sim.key('Enter', true)); }
+});
 $('modeSolo').addEventListener('click', () => setMode('solo'));
 $('modeDuel').addEventListener('click', () => setMode('duel'));
 $('modeOnline').addEventListener('click', () => setMode('online'));
@@ -1825,7 +1859,7 @@ window.ascentCrewLab = {
   games: DEFS.map(d => d.id),
   snapshot(){
     if (!sim) return null;
-    return { game: session.def.id, mode: session.mode, state: sim.state, score: sim.score, astro: sim.astro.id, scores: session.scores.slice(), seq: sim.seq ? sim.seq.slice() : null, level: sim.level ?? null };
+    return { game: session.def.id, mode: session.mode, state: sim.state, score: sim.score, astro: sim.astro.id, scores: session.scores.slice(), seq: sim.seq ? sim.seq.slice() : null, level: sim.level ?? null, typed: sim.typed ?? null, thrust: sim.thrust ?? null, t: sim.t ?? null, penalty: sim.penalty ?? null };
   },
   pick, setMode, sound: () => soundOn
 };

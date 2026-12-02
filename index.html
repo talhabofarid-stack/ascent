@@ -275,7 +275,7 @@ a.top-log.minigame-link span{font-size:16px;color:#fff;margin-left:0}
       <div class="finish-ad is-hidden" id="finishAd" aria-label="Advertisement"></div>
       <section class="flight-debrief is-hidden" id="flightDebrief" aria-labelledby="flightDebriefTitle">
         <div class="flight-debrief-head"><span></span> MISSION DEBRIEF</div>
-        <h3 id="flightDebriefTitle">TWO FLIGHTS LOGGED.</h3>
+        <h3 id="flightDebriefTitle">MISSION DEBRIEF</h3>
         <p id="flightDebriefCopy">Your flight record is updating.</p>
         <p class="flight-debrief-insight">Big Quiz draws seven rotating archive prompts; Daily Quiz uses a smaller repeated route. Rare but valid answers travel farther; a perfect flight reaches 700 points.</p>
         <div class="flight-debrief-grid"><div><small>MISSIONS LOGGED</small><strong id="flightDebriefCount">02</strong></div><div><small>CURRENT WAYPOINT</small><strong id="flightDebriefWaypoint">EARTH</strong></div></div>
@@ -1301,7 +1301,8 @@ function renderFinishAd(){
   try{(window.adsbygoogle=window.adsbygoogle||[]).push({});container.classList.remove('is-loading')}catch(error){clearFinishAd()}
  }).catch(()=>clearFinishAd())
 }
-function renderFlightDebrief(stage){const debrief=$('flightDebrief');if(!debriefIsDue()){debrief.classList.add('is-hidden');return}lastDebriefAt=completedFlights;storeCounter(DEBRIEF_LAST_SHOWN_KEY,lastDebriefAt);$('flightDebriefTitle').textContent='TWO FLIGHTS LOGGED.';$('flightDebriefCopy').textContent=`Flight ${String(completedFlights).padStart(2,'0')} is in the mission archive. Review the result, then choose your next route when you are ready.`;$('flightDebriefCount').textContent=String(completedFlights).padStart(2,'0');$('flightDebriefWaypoint').textContent=stage.name.toUpperCase();$('flightDebriefFactLabel').textContent=stage.name.toUpperCase()+' · WAYPOINT NOTE';$('flightDebriefFact').textContent=stage.fact;debrief.classList.remove('is-hidden')}
+function flightsLoggedTitle(n){const words=['ZERO','ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE','TEN'];const word=n<=10?words[n]:String(n);return `${word} ${n===1?'FLIGHT':'FLIGHTS'} LOGGED.`}
+function renderFlightDebrief(stage){const debrief=$('flightDebrief');if(!debriefIsDue()){debrief.classList.add('is-hidden');return}lastDebriefAt=completedFlights;storeCounter(DEBRIEF_LAST_SHOWN_KEY,lastDebriefAt);$('flightDebriefTitle').textContent=flightsLoggedTitle(completedFlights);$('flightDebriefCopy').textContent=`Flight ${String(completedFlights).padStart(2,'0')} is in the mission archive. Review the result, then choose your next route when you are ready.`;$('flightDebriefCount').textContent=String(completedFlights).padStart(2,'0');$('flightDebriefWaypoint').textContent=stage.name.toUpperCase();$('flightDebriefFactLabel').textContent=stage.name.toUpperCase()+' · WAYPOINT NOTE';$('flightDebriefFact').textContent=stage.fact;debrief.classList.remove('is-hidden')}
 function stageLevel(stage){return Math.max(0,landmarks.findIndex(item=>item.at===stage.at))}
 function checkpointHeading(stage){const name=stage.name.toUpperCase();return ['Stratosphere','Mesosphere'].includes(stage.name)?['YOU LANDED IN','THE '+name+'.']:['YOU REACHED',name+'.']}
 function checkpointArt(stage){return ({140:'laika',175:'ham',210:'yuri'})[stage.at]||''}
@@ -1494,7 +1495,7 @@ function lockAnswer(raw,timedOut=false){
  clearCorrectionPreview();
  resolveAnswer(match.answer,{corrected:norm(raw)!==norm(match.answer.name)});
 }
-function rankForScore(value){return value>=610?'160 IQ ENERGY':value>=470?'GALAXY BRAIN':value>=300?'BIG BRAIN ENERGY':'JUST GETTING STARTED'}
+function rankForScore(value){return value>=610?'MISSION LEGEND':value>=470?'GALAXY BRAIN':value>=300?'BIG BRAIN ENERGY':'JUST GETTING STARTED'}
 function certificateEscape(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[char]))}
 function flightCertificateSvg(){
  const stage=current(),date=formatRouteDate(localDateKey()),daily=flightMode==='daily',mode=daily?'DAILY QUIZ':'BIG QUIZ',mission=daily?missionForDate():'10,000+ ARCHIVE',rank=rankForScore(score),progress=Math.max(0,Math.min(1,score/700)),random=seededRandom(`ascent-certificate-v2:${flightMode}:${localDateKey()}:${score}:${stage.name}`),stars=Array.from({length:94},()=>{const x=Math.round(random()*1600),y=Math.round(random()*1000),r=(random()*.95+.2).toFixed(2),opacity=(random()*.63+.16).toFixed(2);return `<circle cx="${x}" cy="${y}" r="${r}" fill="#dff8ff" opacity="${opacity}"/>`}).join(''),destination=certificateEscape(stage.name.toUpperCase()),missionLabel=certificateEscape(mission),destinationSize=stage.name.length>18?48:64,routePoints=Math.round(284+progress*760);
