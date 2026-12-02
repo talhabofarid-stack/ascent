@@ -8,6 +8,7 @@ const CREW = [
   { id:'armstrong', name:'Neil Armstrong',       role:'American astronaut',    fact:'First person on the Moon · Apollo 11, 20 July 1969.', code:'US', initials:'NA', suit:'#eef1f4', accent:'#ffb347', visor:['#7fd8ff','#2b6cff'] },
   { id:'gagarin',   name:'Yuri Gagarin',         role:'Soviet cosmonaut',      fact:'First human in space · Vostok 1, 12 April 1961.', code:'RU', initials:'YG', suit:'#e9edf3', accent:'#ff5a6e', visor:['#ffd27a','#ff6a2a'] },
   { id:'kuipers',   name:'André Kuipers',        role:'Dutch ESA astronaut',   fact:'Two ISS missions · 204 days in orbit in total.', code:'NL', initials:'AK', suit:'#eef3f8', accent:'#ff9a3c', visor:['#ffd1a6','#ff6a2a'] },
+  { id:'laika', name:'Laika', role:'Soviet space dog', fact:'First living being to orbit Earth · Sputnik 2, 3 November 1957.', code:'DOG', initials:'LA', suit:'#e9edf3', accent:'#ffb347', visor:['#ffe0b8','#6b4a2a'], dog:true },
   { id:'tereshkova',name:'Valentina Tereshkova', role:'Soviet cosmonaut',      fact:'First woman in space · Vostok 6, 16 June 1963.', code:'RU', initials:'VT', suit:'#f1ebff', accent:'#ff8ad8', visor:['#ffb3e6','#8b5cf6'] },
   { id:'glenn',     name:'John Glenn',           role:'American astronaut',    fact:'First American to orbit Earth · Friendship 7, 1962.', code:'US', initials:'JG', suit:'#dfe7ef', accent:'#7fd1ff', visor:['#9be7ff','#1f8fbf'] },
   { id:'ride',      name:'Sally Ride',           role:'American astronaut',    fact:'First American woman in space · STS-7, 1983.', code:'US', initials:'SR', suit:'#e7efe9', accent:'#8ff0b0', visor:['#c5f5b8','#2f9e6b'] },
@@ -109,6 +110,20 @@ function drawAvatar(ctx, a, cx, cy, s, t){
   ctx.beginPath(); ctx.arc(cx, cy, s, 0, TAU); ctx.fill(); ctx.stroke();
   ctx.fillStyle = a.visor[1];
   ctx.beginPath(); ctx.ellipse(cx, cy + s * 0.05, s * 0.7, s * 0.55, 0, 0, TAU); ctx.fill();
+  if (a.dog){
+    // flat dog face inside the visor: ears, head, muzzle, eyes, nose
+    ctx.fillStyle = '#8a5a2b';
+    ctx.beginPath(); ctx.ellipse(cx - s * 0.36, cy - s * 0.2, s * 0.17, s * 0.3, -0.35, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx + s * 0.36, cy - s * 0.2, s * 0.17, s * 0.3, 0.35, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#c98a4b';
+    ctx.beginPath(); ctx.arc(cx, cy + s * 0.08, s * 0.42, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#f6e3c8';
+    ctx.beginPath(); ctx.ellipse(cx, cy + s * 0.22, s * 0.22, s * 0.16, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(cx - s * 0.15, cy - s * 0.02, s * 0.05, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + s * 0.15, cy - s * 0.02, s * 0.05, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy + s * 0.15, s * 0.07, 0, TAU); ctx.fill();
+  }
   ctx.fillStyle = a.visor[0];
   ctx.beginPath(); ctx.ellipse(cx - s * 0.12, cy - s * 0.12, s * 0.38, s * 0.22, -0.3, 0, TAU); ctx.fill();
   ctx.restore();
