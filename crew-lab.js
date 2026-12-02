@@ -1304,6 +1304,54 @@ function setMode(m){
   if (session && sim && sim.state === 'ready') startSession(session.def.id);
 }
 
+/* ---------- Sound effects (Web Audio, on by default, toggle in the panel) ---------- */
+const SOUND_KEY = 'ascent-crew-sound-v1';
+let soundOn = loadJSON(SOUND_KEY, true) !== false;
+let audioCtx = null;
+function getAudio(){
+  if (!audioCtx){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq, dur, type, vol, slide, delay){
+  if (!soundOn) return;
+  const c = getAudio();
+  if (!c) return;
+  const t0 = c.currentTime + (delay || 0);
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, t0);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * slide), t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol || 0.1, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(t0); o.stop(t0 + dur + 0.03);
+}
+const SFX = {
+  launch(){ tone(330, 0.12, 'triangle', 0.1, 2.2); tone(660, 0.14, 'triangle', 0.08, 1.6, 0.08); },
+  score(){ tone(880, 0.08, 'sine', 0.09); },
+  click(){ tone(600, 0.04, 'square', 0.04); },
+  over(){ tone(520, 0.2, 'triangle', 0.1, 0.6); tone(330, 0.3, 'triangle', 0.1, 0.6, 0.18); },
+  win(){ [523, 659, 784].forEach((f, i) => tone(f, 0.16, 'triangle', 0.1, 1, i * 0.1)); }
+};
+function updateSoundButton(){
+  const b = $('soundBtn');
+  if (!b) return;
+  b.textContent = soundOn ? 'SOUND ON' : 'SOUND OFF';
+  b.setAttribute('aria-pressed', String(soundOn));
+}
+function toggleSound(){
+  soundOn = !soundOn;
+  saveJSON(SOUND_KEY, soundOn);
+  updateSoundButton();
+  if (soundOn) SFX.click();
+}
+
 /* ---------- Result-screen advertising ----------
    Same policy as the flight site: the AdSense script is requested only when a
    game has finished and the result is visible. Nothing loads during play. */
@@ -1328,6 +1376,7 @@ function clearAd(){
   if (!c) return;
   c.replaceChildren();
   c.classList.add('is-hidden');
+  c.classList.remove('is-pending', 'is-filled');
 }
 function showResultAd(){
   const c = $('crewAd');
@@ -1341,7 +1390,17 @@ function showResultAd(){
   ins.dataset.adFormat = 'auto'; ins.dataset.fullWidthResponsive = 'true';
   ins.setAttribute('aria-label', 'Advertisement');
   c.append(label, ins);
+  // Stay collapsed until AdSense reports a filled unit; never show an empty frame.
   c.classList.remove('is-hidden');
+  c.classList.add('is-pending');
+  if (typeof MutationObserver === 'function'){
+    const obs = new MutationObserver(() => {
+      if (ins.dataset.adStatus === 'filled'){ obs.disconnect(); c.classList.remove('is-pending'); c.classList.add('is-filled'); }
+      else if (ins.dataset.adStatus === 'unfilled'){ obs.disconnect(); clearAd(); }
+    });
+    obs.observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
+    setTimeout(() => { obs.disconnect(); if (c.classList.contains('is-pending')) clearAd(); }, 10000);
+  }
   loadAdSense().then(() => {
     if (!c.contains(ins)) return;
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); }
@@ -1352,7 +1411,7 @@ function showResultAd(){
 /* ---------- Canvas, overlay, HUD ---------- */
 const canvas = $('game');
 const ctx = prep(canvas, W, H);
-let session = null, sim = null, raf = 0, lastT = 0, clock = 0;
+let session = null, sim = null, raf = 0, lastT = 0, clock = 0, lastScore = 0;
 
 function showOverlay(kicker, title, text, btn){
   $('ovKicker').textContent = kicker;
@@ -1380,6 +1439,7 @@ function updateHud(){
 function startSession(gameId){
   cancelAnimationFrame(raf);
   clearAd();
+  SFX.click();
   session = { def: DEF_BY_ID[gameId], mode, seed: Math.floor(Math.random() * 2147483647), idx: 0, scores: [] };
   setTabs(gameId);
   beginTurn();
@@ -1389,6 +1449,7 @@ function startSession(gameId){
 function beginTurn(){
   clearAd();
   const idx = session.idx;
+  lastScore = 0;
   const astro = session.mode === 'duel' ? playerPilot(idx) : currentAstro();
   sim = session.def.make ? session.def.make(mulberry32(session.seed), astro) : null;
   $('controls').textContent = sim.controls;
@@ -1427,6 +1488,7 @@ function finishSession(){
   }
   $('controls').textContent = 'Press the button to play again.';
   updateHud();
+  if (s.mode === 'duel') SFX.win(); else SFX.over();
   showResultAd();
 }
 function frame(now){
@@ -1438,6 +1500,8 @@ function frame(now){
       sim.state = 'ended';
       turnDone();
     }
+    if (sim && sim.score > lastScore){ SFX.score(); }
+    if (sim) lastScore = sim.score;
     if (sim) sim.draw(ctx, clock);
     updateHud();
   }
@@ -1479,10 +1543,11 @@ window.addEventListener('blur', () => { if (sim){ sim.key('ArrowLeft', false); s
 
 $('ovBtn').addEventListener('click', () => {
   if (!session) startSession(DEFS[0].id);
-  else if (sim && sim.state === 'ready'){ sim.begin(); hideOverlay(); $('controls').textContent = sim.controls; }
+  else if (sim && sim.state === 'ready'){ sim.begin(); hideOverlay(); $('controls').textContent = sim.controls; SFX.launch(); }
   else if (sim && sim.state === 'over') startSession(session.def.id);
   $('ovBtn').blur();
 });
+$('soundBtn').addEventListener('click', toggleSound);
 $('modeSolo').addEventListener('click', () => setMode('solo'));
 $('modeDuel').addEventListener('click', () => setMode('duel'));
 
@@ -1517,6 +1582,7 @@ requestAnimationFrame(drawBg);
 /* ---------- Boot ---------- */
 renderCrew();
 renderGames();
+updateSoundButton();
 drawPreview();
 setMode(mode);
 updateHud();
@@ -1528,6 +1594,6 @@ window.ascentCrewLab = {
     if (!sim) return null;
     return { game: session.def.id, mode: session.mode, state: sim.state, score: sim.score, astro: sim.astro.id, scores: session.scores.slice(), seq: sim.seq ? sim.seq.slice() : null, level: sim.level ?? null };
   },
-  pick, setMode
+  pick, setMode, sound: () => soundOn
 };
 })();
