@@ -30,7 +30,7 @@ function saveJSON(key, value){ try { localStorage.setItem(key, JSON.stringify(va
 
 let best = loadJSON(BEST_KEY, {});
 let pickId = CREW_BY_ID[loadJSON(PICK_KEY, null)] ? loadJSON(PICK_KEY, null) : CREW[0].id;
-let mode = loadJSON(MODE_KEY, 'solo') === 'duel' ? 'duel' : 'solo';
+let mode = ['solo', 'duel', 'online'].includes(loadJSON(MODE_KEY, 'solo')) ? loadJSON(MODE_KEY, 'solo') : 'solo';
 
 /* ---------- Canvas + drawing helpers ---------- */
 const DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -1323,9 +1323,14 @@ function setMode(m){
   saveJSON(MODE_KEY, m);
   $('modeSolo').setAttribute('aria-pressed', String(m === 'solo'));
   $('modeDuel').setAttribute('aria-pressed', String(m === 'duel'));
+  $('modeOnline').setAttribute('aria-pressed', String(m === 'online'));
+  $('onlinePanel').hidden = m !== 'online';
   $('modeHint').textContent = m === 'solo'
     ? 'Solo: fly for your personal best.'
-    : 'Duel (same device): both pilots get the same route, Player 1 goes first, then Player 2. Higher score wins.';
+    : m === 'duel'
+      ? 'Duel (same device): both pilots get the same route, Player 1 goes first, then Player 2. Higher score wins.'
+      : 'Online: create a room on one device and join it on the other. Both fly the same route; scores are revealed after you have both flown. Higher score wins.';
+  if (m === 'online' && onlineRoom && onlineRoom.gameId) setTabs(onlineRoom.gameId);
   if (session && sim && sim.state === 'ready') startSession(session.def.id);
 }
 
@@ -1462,10 +1467,17 @@ function updateHud(){
 }
 
 function startSession(gameId){
+  if (mode === 'online'){
+    const st = onlineRoom && onlineRoom.state;
+    if (!st || !st.ready){ setOnlineStatus(onlineRoom ? 'Waiting for your opponent to join before you can fly.' : 'Create or join a room first.'); return; }
+    if (st.you.score != null){ setOnlineStatus('Your run is already sent. Waiting for your opponent.'); return; }
+    gameId = st.gameId;
+  }
   cancelAnimationFrame(raf);
   clearAd();
   SFX.click();
-  session = { def: DEF_BY_ID[gameId], mode, seed: Math.floor(Math.random() * 2147483647), idx: 0, scores: [] };
+  const seed = mode === 'online' ? onlineRoom.state.seed : Math.floor(Math.random() * 2147483647);
+  session = { def: DEF_BY_ID[gameId], mode, seed, idx: 0, scores: [] };
   setTabs(gameId);
   beginTurn();
   lastT = performance.now();
@@ -1500,6 +1512,16 @@ function turnDone(){
 function finishSession(){
   const s = session;
   sim.state = 'over';
+  if (s.mode === 'online'){
+    const sc = s.scores[0];
+    $('controls').textContent = 'Your score is being sent.';
+    updateHud();
+    SFX.over();
+    showOverlay('MISSION OVER', `Score ${sc}`, 'Sending your score…', 'OK');
+    showResultAd();
+    sendOnlineScore(sc);
+    return;
+  }
   if (s.mode === 'solo'){
     const sc = s.scores[0];
     const newBest = sc > (best[s.def.id] || 0);
@@ -1566,7 +1588,159 @@ window.addEventListener('keyup', e => {
 });
 window.addEventListener('blur', () => { if (sim){ sim.key('ArrowLeft', false); sim.key('ArrowRight', false); sim.key(' ', false); } });
 
+/* ---------- Online duel: two devices via the Supabase RPCs ----------
+   Each player keeps a random secret; the server stores only its hash. Both fly the same seeded route.
+   An opponent's score stays hidden until you have sent your own. */
+const ONLINE_KEY = 'ascent-crew-online-v1', ONLINE_NAME_KEY = 'ascent-crew-name-v1';
+let onlineRoom = loadJSON(ONLINE_KEY, null);
+let onlinePollTimer = 0;
+const ROOM_CODE_RE = /^[A-Z2-9]{6}$/;
+
+async function onlineRpc(fn, args){
+  const c = window.ASCENT_MULTIPLAYER;
+  if (!c || !c.url || !c.anonKey) throw new Error('Online play is not configured yet.');
+  const res = await fetch(`${c.url}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: { apikey: c.anonKey, Authorization: `Bearer ${c.anonKey}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(args)
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e){ data = text; }
+  if (!res.ok) throw new Error((data && (data.message || data.hint)) || 'The online service did not respond. Try again.');
+  return data;
+}
+function randomSecret(){
+  const b = new Uint8Array(32);
+  crypto.getRandomValues(b);
+  return Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+}
+function setOnlineStatus(text){ $('onlineStatus').textContent = text; }
+function saveOnline(){
+  if (onlineRoom) saveJSON(ONLINE_KEY, onlineRoom);
+  else { try { localStorage.removeItem(ONLINE_KEY); } catch (e){} }
+}
+function renderOnlineCode(){
+  const el = $('onlineCodeShow');
+  el.hidden = !onlineRoom;
+  el.textContent = onlineRoom ? 'ROOM ' + onlineRoom.code : '';
+  $('onlineLeave').hidden = !onlineRoom;
+}
+function isFinished(s){ return !!(s && s.ready && s.you.score != null && s.opponent.submitted); }
+function describeState(s){
+  const g = DEF_BY_ID[s.gameId] ? DEF_BY_ID[s.gameId].title : s.gameId;
+  if (!s.ready) return `Room ${s.code} is open. Give the code to your opponent. Game: ${g}.`;
+  if (s.you.score == null) return `${s.opponent.name} joined. Press LAUNCH on ${g} to fly your run.`;
+  if (!s.opponent.submitted) return `Your score ${s.you.score} is in. Waiting for ${s.opponent.name} to finish.`;
+  return `Final: you ${s.you.score} · ${s.opponent.name} ${s.opponent.score}.`;
+}
+function applyOnlineState(s){
+  if (!onlineRoom) return;
+  onlineRoom.state = s;
+  onlineRoom.gameId = s.gameId;
+  saveOnline();
+  setOnlineStatus(describeState(s));
+  if (mode === 'online') setTabs(s.gameId);
+  if (isFinished(s) && !onlineRoom.shown){
+    onlineRoom.shown = true;
+    saveOnline();
+    const a = s.you.score, b = s.opponent.score;
+    const winner = a > b ? 'YOU WIN' : b > a ? `${s.opponent.name.toUpperCase()} WINS` : 'DRAW';
+    if (a > b) SFX.win(); else SFX.over();
+    showOverlay('ONLINE DUEL OVER', winner, `You (${s.you.name}): ${a} · ${s.opponent.name}: ${b}`, 'OK');
+  }
+}
+function stopOnlinePolling(){ clearTimeout(onlinePollTimer); onlinePollTimer = 0; }
+function pollOnline(){
+  stopOnlinePolling();
+  if (!onlineRoom) return;
+  const room = onlineRoom;
+  onlineRpc('ascent_crew_state', { p_room_code: room.code, p_player_secret: room.secret })
+    .then(s => {
+      if (onlineRoom !== room) return;
+      applyOnlineState(s);
+      if (!isFinished(s)) onlinePollTimer = setTimeout(pollOnline, 2500);
+    })
+    .catch(err => {
+      if (onlineRoom !== room) return;
+      if (/not found|expired/i.test(err.message)){ leaveOnlineRoom('That room is no longer available.'); return; }
+      setOnlineStatus(err.message);
+      onlinePollTimer = setTimeout(pollOnline, 6000);
+    });
+}
+function sendOnlineScore(score){
+  if (!onlineRoom) return;
+  const room = onlineRoom;
+  room.pending = score;
+  saveOnline();
+  setOnlineStatus('Sending your score…');
+  onlineRpc('ascent_crew_submit_score', { p_room_code: room.code, p_player_secret: room.secret, p_score: score })
+    .then(s => {
+      if (onlineRoom !== room) return;
+      room.pending = null;
+      saveOnline();
+      applyOnlineState(s);
+      if (!isFinished(s)) pollOnline();
+    })
+    .catch(err => {
+      if (onlineRoom !== room) return;
+      if (/already submitted/i.test(err.message)){
+        room.pending = null; saveOnline(); pollOnline(); return;
+      }
+      setOnlineStatus(`${err.message} Press RETRY to send your score again.`);
+      showOverlay('SCORE NOT SENT', `Score ${score}`, `${err.message} Press RETRY.`, 'RETRY');
+    });
+}
+async function createOnlineRoom(){
+  const name = $('onlineName').value.trim();
+  if (name.length < 2 || name.length > 18){ setOnlineStatus('Enter a name of 2 to 18 characters first.'); return; }
+  const gameId = $('onlineGame').value;
+  const seed = Math.floor(Math.random() * 2147483646);
+  const secret = randomSecret();
+  setOnlineStatus('Creating room…');
+  try {
+    const s = await onlineRpc('ascent_crew_create_duel', { p_game_id: gameId, p_seed: seed, p_name: name, p_pilot: currentAstro().id, p_secret: secret });
+    onlineRoom = { code: s.code, secret, shown: false, pending: null };
+    saveJSON(ONLINE_NAME_KEY, name);
+    renderOnlineCode();
+    applyOnlineState(s);
+    pollOnline();
+  } catch (err){ setOnlineStatus(err.message); }
+}
+async function joinOnlineRoom(){
+  const name = $('onlineName').value.trim();
+  if (name.length < 2 || name.length > 18){ setOnlineStatus('Enter a name of 2 to 18 characters first.'); return; }
+  const code = $('onlineCodeInput').value.trim().toUpperCase();
+  if (!ROOM_CODE_RE.test(code)){ setOnlineStatus('Enter the six-character room code.'); return; }
+  const secret = randomSecret();
+  setOnlineStatus('Joining room…');
+  try {
+    const s = await onlineRpc('ascent_crew_join_duel', { p_room_code: code, p_name: name, p_pilot: currentAstro().id, p_secret: secret });
+    onlineRoom = { code: s.code, secret, shown: false, pending: null };
+    saveJSON(ONLINE_NAME_KEY, name);
+    renderOnlineCode();
+    applyOnlineState(s);
+    pollOnline();
+  } catch (err){ setOnlineStatus(err.message); }
+}
+function leaveOnlineRoom(message){
+  stopOnlinePolling();
+  onlineRoom = null;
+  saveOnline();
+  renderOnlineCode();
+  setOnlineStatus(message || 'Left the room. Create or join a room to play online.');
+}
+$('onlineName').value = loadJSON(ONLINE_NAME_KEY, '') || '';
+for (const d of DEFS){
+  const o = document.createElement('option');
+  o.value = d.id; o.textContent = d.title;
+  $('onlineGame').appendChild(o);
+}
+renderOnlineCode();
+if (onlineRoom){ setOnlineStatus('Reconnecting to your room…'); pollOnline(); }
+
 $('ovBtn').addEventListener('click', () => {
+  if (mode === 'online' && onlineRoom && onlineRoom.pending != null){ sendOnlineScore(onlineRoom.pending); $('ovBtn').blur(); return; }
   if (!session) startSession(DEFS[0].id);
   else if (sim && sim.state === 'ready'){ sim.begin(); hideOverlay(); $('controls').textContent = sim.controls; SFX.launch(); }
   else if (sim && sim.state === 'over') startSession(session.def.id);
@@ -1575,6 +1749,11 @@ $('ovBtn').addEventListener('click', () => {
 $('soundBtn').addEventListener('click', toggleSound);
 $('modeSolo').addEventListener('click', () => setMode('solo'));
 $('modeDuel').addEventListener('click', () => setMode('duel'));
+$('modeOnline').addEventListener('click', () => setMode('online'));
+$('onlineCreate').addEventListener('click', createOnlineRoom);
+$('onlineJoin').addEventListener('click', joinOnlineRoom);
+$('onlineLeave').addEventListener('click', leaveOnlineRoom);
+$('onlineCodeInput').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); });
 
 /* ---------- Animated page backdrop ---------- */
 const bg = $('bg');
