@@ -1017,8 +1017,6 @@ const instrumentLetters={
 for(const [letter,names] of Object.entries(instrumentLetters))addNames('MUSIC',`Name a musical instrument starting with ${letter}.`,names,'A named instrument, not a genre.');
 addNames('GEMSTONES','Name a gemstone starting with A.','amethyst;aquamarine;amber;agate;alexandrite;amazonite;apatite;aventurine','Gem varieties count too.');
 addNames('GEMSTONES','Name a gemstone starting with C.','citrine;carnelian;chrysoberyl;chalcedony;chrysoprase;coral;cat’s eye','Gem varieties count too.');
-addNames('STATES','Name a U.S. state starting with M.','Maine;Maryland;Massachusetts;Michigan;Minnesota;Mississippi;Missouri;Montana','A state, not a city.');
-addNames('STATES','Name a U.S. state starting with N.','Nebraska;Nevada;New Hampshire;New Jersey;New Mexico;New York;North Carolina;North Dakota','A state, not a city.');
 const planetMoons={
  Jupiter:'Io;Europa;Ganymede;Callisto;Amalthea;Thebe;Metis;Adrastea;Himalia;Elara;Leda;Lysithea;Carme;Ananke;Pasiphae;Sinope',
  Saturn:'Titan;Enceladus;Rhea;Dione;Tethys;Mimas;Iapetus;Hyperion;Phoebe;Janus;Epimetheus;Atlas;Pan;Prometheus;Pandora;Helene;Telesto;Calypso',
@@ -1045,8 +1043,6 @@ addNames('HISTORY','Name a country that has won the men’s FIFA World Cup.','Br
 addNames('GEOGRAPHY','Name a country that borders Germany.','France;Poland;Netherlands;Belgium;Austria;Switzerland;Denmark;Czechia;Luxembourg','A land border, not just a nearby country.');
 addNames('GEOGRAPHY','Name a country on the Mediterranean Sea.','Italy;Spain;France;Greece;Turkey;Egypt;Israel;Croatia;Morocco;Tunisia;Algeria;Libya;Lebanon;Syria;Cyprus;Malta;Monaco;Slovenia;Albania;Montenegro;Bosnia and Herzegovina','A coastline on the Mediterranean counts.');
 addNames('GEOGRAPHY','Name a landlocked country in Europe.','Switzerland;Austria;Czechia;Hungary;Slovakia;Serbia;Belarus;Moldova;Luxembourg;Liechtenstein;Andorra;San Marino;Vatican City;North Macedonia;Kosovo','No coastline. Europe’s microstates count.');
-addNames('STATES','Name a U.S. state that the Mississippi River runs alongside.','Minnesota;Louisiana;Mississippi;Missouri;Illinois;Wisconsin;Iowa;Kentucky;Tennessee;Arkansas','The river touches all ten.');
-addNames('STATES','Name a U.S. state ending in A.','Florida;California;Georgia;Alaska;Arizona;Alabama;Indiana;Iowa;Louisiana;Minnesota;Montana;Nebraska;Nevada;Oklahoma;Pennsylvania;Virginia;West Virginia;North Carolina;South Carolina;North Dakota;South Dakota','Spell out the state’s full name.');
 addNames('HISTORY','Name a country that has hosted the Summer Olympics.','United States;United Kingdom;France;Japan;Australia;China;Brazil;Canada;Germany;Greece;Italy;Spain;Mexico;South Korea;Russia;Belgium;Finland;Netherlands;Sweden','A modern Summer Games host country.');
 addNames('ANCIENT WORLD','Name a god or goddess from Greek mythology.','Zeus;Athena;Poseidon;Hades;Aphrodite;Apollo;Artemis;Ares;Hera;Hermes;Demeter;Dionysus;Hephaestus;Hestia;Persephone;Hecate;Pan;Eros;Nike;Iris;Nemesis;Hypnos;Thanatos;Selene;Helios','Greek names, not their Roman equivalents.');
 addNames('OUT THERE','Name a planet with rings.','Saturn;Jupiter;Uranus;Neptune','All four giant planets have ring systems.');
@@ -1084,7 +1080,7 @@ const featuredCount=banks.length;
 const stretchCuratedPromptTexts=new Set(['Name a dog breed starting with B.','Name a moon of Uranus.','Name a U.S. state that the Mississippi River runs alongside.','Name a U.S. state ending in A.','Name a novel by Jane Austen.','Name a Shakespeare tragedy.','Name a country whose English name contains “and”.','Name a gemstone starting with A.','Name a gemstone starting with C.']);
 for(const bank of banks)bank.difficulty=stretchCuratedPromptTexts.has(bank.prompt)?'deep':'standard';
 // Daily Quiz deliberately stays small and approachable. It never contains the archive or a stretch prompt.
-const dailyFriendlyCategories=new Set(['HISTORY','COUNTRIES','ANIMALS','SPORT','NATURE','FOOD','SPARKLY THINGS','MATH, KIND OF','BIRDS','STATES','GEOGRAPHY','ANATOMY','EVERYDAY OBJECTS','MUSIC']);
+const dailyFriendlyCategories=new Set(['HISTORY','COUNTRIES','ANIMALS','SPORT','NATURE','FOOD','SPARKLY THINGS','MATH, KIND OF','BIRDS','GEOGRAPHY','ANATOMY','EVERYDAY OBJECTS','MUSIC']);
 const dailyQuestionBank=banks.filter(bank=>dailyFriendlyCategories.has(bank.category)&&bank.difficulty==='standard');
 let deck=[],round=0,score=0,history=[],state='intro',deadline=0,timerId=null,speedId=null,rareThrustId=null,correctionLiftTimer=null,advanceTimer=null,toastTimer=null,toastHideTimer=null,whisperTimer=null,whisperHideTimer=null,rarityDockTimer=null,lastSignalSector='',unrecognized='',questionBag=[],deepQuestionBag=[],lastPlayed=[],bagLoaded=false,pendingTurn=null,pendingCorrection=null,flightMode='big',soundEnabled=false,soundContext=null,isPaused=false,pausedRemainingMs=0;
 const DEBRIEF_INTERVAL=2,FLIGHT_COUNTER_KEY='ascent-completed-flights-v1',DEBRIEF_LAST_SHOWN_KEY='ascent-last-flight-debrief-v2',FLIGHT_LOG_KEY='ascent-flight-log-v1',SOUND_KEY='ascent-sound-v1',ADSENSE_CONFIG=Object.assign({client:'ca-pub-9868427903124193',slot:'5692231139'},window.ASCENT_ADS||{}),ANALYTICS_CONSENT_KEY='ascent-analytics-consent-v1',GA_MEASUREMENT_ID=String((window.ASCENT_ANALYTICS||{}).measurementId||'');
