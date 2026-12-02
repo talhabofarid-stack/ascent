@@ -4,7 +4,7 @@
 
 /* ---------- Crew roster (illustrated portraits, not photographs) ---------- */
 const CREW = [
-  { id:'bofarid',   name:'Talha Bofarid',        tag:'THE GOAT', role:'Guest pilot',           fact:'Your pilot profile in the ASCENT Crew Lab.', code:'ASC', initials:'TB', suit:'#f3f7fb', accent:'#81eaf0', visor:['#b4f7ff','#0c8ca6'] },
+  { id:'bofarid',   name:'Talha Bofarid',        tag:'THE GOAT', role:'Moroccan-Dutch legend · maker of this game',           fact:'Your pilot profile in the ASCENT Crew Lab.', code:'ASC', initials:'TB', suit:'#f3f7fb', accent:'#81eaf0', visor:['#b4f7ff','#0c8ca6'] },
   { id:'armstrong', name:'Neil Armstrong',       role:'American astronaut',    fact:'First person on the Moon · Apollo 11, 20 July 1969.', code:'US', initials:'NA', suit:'#eef1f4', accent:'#ffb347', visor:['#7fd8ff','#2b6cff'] },
   { id:'gagarin',   name:'Yuri Gagarin',         role:'Soviet cosmonaut',      fact:'First human in space · Vostok 1, 12 April 1961.', code:'RU', initials:'YG', suit:'#e9edf3', accent:'#ff5a6e', visor:['#ffd27a','#ff6a2a'] },
   { id:'kuipers',   name:'André Kuipers',        role:'Dutch ESA astronaut',   fact:'Two ISS missions · 204 days in orbit in total.', code:'NL', initials:'AK', suit:'#eef3f8', accent:'#ff9a3c', visor:['#ffd1a6','#ff6a2a'] },
