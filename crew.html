@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crew Lab · ASCENT</title>
+<meta name="description" content="Pick a space pioneer as your pilot and play three quick ASCENT minigames.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#f6f8ff;--soft:#abbad5;--dim:#71839e;--cyan:#81eaf0;--red:#ff425d;--line:#cce9ff2b;--glass:#081326d4;--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse at 50% -10%,#16315a 0%,#070d1d 48%,#02040b 100%);color:var(--ink);font-family:var(--font);overflow-x:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:22px 20px 64px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.brand{font-weight:900;letter-spacing:.14em;font-size:14px}
+.brand a{color:inherit;text-decoration:none}
+.nav a{display:inline-block;color:var(--soft);text-decoration:none;font-size:11px;font-weight:800;letter-spacing:.14em;border:1px solid var(--line);padding:9px 12px;margin-left:8px;background:#06172b91}
+.nav a:hover,.nav a:focus-visible{color:#fff;border-color:var(--cyan)}
+.hero{margin:4px 0 30px}
+.eyebrow{font-size:11px;letter-spacing:.22em;color:var(--cyan);font-weight:900}
+h1{font-size:clamp(44px,9vw,92px);line-height:.9;letter-spacing:-.05em;margin:12px 0 14px}
+h1 em{font-style:normal;color:var(--red)}
+.lead{color:var(--soft);font-size:16px;max-width:640px;line-height:1.55;margin:0}
+h2{font-size:11px;letter-spacing:.2em;color:var(--cyan);margin:0 0 16px;font-weight:900}
+.panel{background:var(--glass);border:1px solid var(--line);padding:22px;margin-bottom:22px;backdrop-filter:blur(10px);box-shadow:0 20px 60px #0008}
+.preview{display:grid;grid-template-columns:minmax(150px,240px) 1fr;gap:22px;align-items:center;margin-bottom:20px}
+.preview-canvas{width:100%;max-width:240px;aspect-ratio:1;display:block;background:radial-gradient(circle at 50% 40%,#1a3a66 0%,#0a1a33 60%,#050b18 100%);border:1px solid #b9e8ef2e}
+.preview-role{font-size:11px;letter-spacing:.2em;color:var(--dim);font-weight:900}
+.preview h3{font-size:clamp(30px,5vw,48px);line-height:1;letter-spacing:-.04em;margin:8px 0 12px}
+.preview p{margin:0 0 10px;color:#c6d8e7;line-height:1.5;font-size:15px}
+.preview small{color:var(--dim);font-size:12px}
+.crew-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.crew-card{position:relative;text-align:left;background:#0a1d36aa;border:1px solid #b9e8ef2e;color:inherit;padding:10px 10px 12px;cursor:pointer;font:inherit;transition:transform .18s,border-color .18s,box-shadow .18s}
+.crew-card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.crew-card:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.crew-card[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 26px var(--glow)}
+.crew-card canvas{width:100%;aspect-ratio:1;display:block;background:radial-gradient(circle at 50% 40%,#17335c 0%,#0a1a33 70%);}
+.crew-card b{display:block;margin-top:9px;font-size:13px;letter-spacing:.01em}
+.crew-card span{display:block;margin-top:3px;font-size:10px;letter-spacing:.14em;color:var(--dim);font-weight:800;text-transform:uppercase}
+.crew-card .code{position:absolute;top:8px;right:8px;font-size:9px;font-weight:900;letter-spacing:.12em;color:var(--soft);border:1px solid #b9e8ef38;padding:3px 5px;background:#020a16cc}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.tab{background:#071b31bc;color:#e8f9fd;border:1px solid #b9e8ef76;padding:13px 12px;text-align:left;cursor:pointer;font:inherit;min-height:74px;transition:border-color .15s,background .15s}
+.tab:hover,.tab:focus-visible{border-color:var(--cyan);outline:none;background:#0a2440}
+.tab[aria-pressed="true"]{border-color:var(--cyan);background:#0c2b4bd9;box-shadow:0 0 22px #81eaf040}
+.tab small{display:block;font-size:10px;letter-spacing:.16em;font-weight:900;color:var(--cyan)}
+.tab strong{display:block;margin-top:5px;font-size:14px;letter-spacing:-.01em}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.hud div{border:1px solid #b7ddf03d;background:#07162a8f;padding:9px 11px}
+.hud small{display:block;font-size:9px;letter-spacing:.16em;color:#91b5cb;font-weight:900}
+.hud strong{display:block;margin-top:4px;font-size:20px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stage{position:relative;width:100%;max-width:760px;margin:0 auto;aspect-ratio:8/5;border:1px solid #b9e8ef2e;background:#02050d;overflow:hidden}
+#game{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#02050dc2;backdrop-filter:blur(3px);transition:opacity .25s}
+.overlay.is-hidden{opacity:0;pointer-events:none}
+.ov-card{width:min(460px,88%);text-align:center;padding:22px;border:1px solid #9fe6f075;background:linear-gradient(145deg,#0b2442f5,#071327f5);box-shadow:0 24px 60px #0009}
+.ov-kicker{font-size:10px;letter-spacing:.2em;color:var(--cyan);font-weight:900}
+.ov-card h3{margin:10px 0 10px;font-size:clamp(26px,5vw,38px);letter-spacing:-.04em;line-height:1}
+.ov-card p{margin:0 0 18px;color:#c6d8e7;font-size:14px;line-height:1.5}
+.main-button{background:linear-gradient(90deg,#ff425d,#ff7a6b);color:#fff;border:0;padding:14px 22px;font:inherit;font-weight:900;letter-spacing:.14em;font-size:12px;cursor:pointer;min-width:200px;box-shadow:0 10px 30px #ff425d55}
+.main-button:hover,.main-button:focus-visible{filter:brightness(1.08);outline:2px solid #fff;outline-offset:3px}
+.controls{color:var(--dim);font-size:12px;letter-spacing:.04em;margin:12px 0 0;text-align:center;min-height:1.2em}
+.foot{color:var(--dim);font-size:11px;text-align:center;margin-top:18px;letter-spacing:.06em}
+@media(max-width:760px){.crew-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.preview{grid-template-columns:1fr;text-align:left}.preview-canvas{max-width:200px;margin:0 auto}.tabs{grid-template-columns:1fr}.tab{min-height:60px}.hud{grid-template-columns:repeat(2,minmax(0,1fr))}.nav a{margin:4px 0 0 0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<main class="wrap">
+  <header>
+    <div class="brand"><a href="index.html">ASCENT</a> <span style="color:var(--dim)">/ CREW LAB</span></div>
+    <nav class="nav"><a href="index.html">← BACK TO FLIGHT</a><a href="versus.html">VERSUS ARCADE</a></nav>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">MINIGAMES · SPACE CREW</div>
+    <h1>PICK YOUR<br><em>CREW.</em></h1>
+    <p class="lead">Choose a space pioneer as your pilot, then fly three quick minigames. Your pilot appears in every game, and your best scores stay on this device.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="crewTitle">
+    <h2 id="crewTitle">01 · CHOOSE YOUR ASTRONAUT</h2>
+    <div class="preview">
+      <canvas id="previewCanvas" class="preview-canvas" role="img" aria-label="Selected pilot portrait"></canvas>
+      <div>
+        <div class="preview-role" id="pickRole">PILOT</div>
+        <h3 id="pickName">Talha Bofarid</h3>
+        <p id="pickFact"></p>
+        <small>Illustrated portraits, not photographs.</small>
+      </div>
+    </div>
+    <div class="crew-grid" id="crewGrid" role="radiogroup" aria-label="Choose your astronaut"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="gameTitle">
+    <h2 id="gameTitle">02 · PICK A MINIGAME</h2>
+    <div class="tabs" role="group" aria-label="Minigames">
+      <button class="tab" type="button" data-game="orbit" aria-pressed="false"><small>01 · ARCADE</small><strong>Orbit Catch</strong></button>
+      <button class="tab" type="button" data-game="dock" aria-pressed="false"><small>02 · PRECISION</small><strong>Docking Dance</strong></button>
+      <button class="tab" type="button" data-game="const" aria-pressed="false"><small>03 · MEMORY</small><strong>Constellation Memory</strong></button>
+    </div>
+    <div class="hud" aria-live="polite">
+      <div><small>SCORE</small><strong id="hudScore">0</strong></div>
+      <div><small>BEST</small><strong id="hudBest">0</strong></div>
+      <div><small id="hudLeftLabel">STATUS</small><strong id="hudLeft">—</strong></div>
+      <div><small id="hudRightLabel">PILOT</small><strong id="hudRight">—</strong></div>
+    </div>
+    <div class="stage">
+      <canvas id="game" role="img" aria-label="Minigame playfield"></canvas>
+      <div class="overlay" id="overlay">
+        <div class="ov-card">
+          <div class="ov-kicker" id="ovKicker">READY</div>
+          <h3 id="ovTitle">Choose a minigame</h3>
+          <p id="ovText">Pick a game above to start.</p>
+          <button class="main-button" id="ovBtn" type="button">LAUNCH</button>
+        </div>
+      </div>
+    </div>
+    <p class="controls" id="controls"></p>
+  </section>
+
+  <p class="foot">Local game · no account · no answers are sent anywhere · <a href="privacy.html" style="color:var(--soft)">PRIVACY</a></p>
+</main>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- Crew roster ---------- */
+const CREW = [
+  { id:'bofarid',   name:'Talha Bofarid',        role:'Guest pilot',           fact:'Your pilot profile in the ASCENT Crew Lab.', code:'ASC', initials:'TB', suit:'#f3f7fb', accent:'#81eaf0', visor:['#b4f7ff','#0c8ca6'] },
+  { id:'armstrong', name:'Neil Armstrong',       role:'American astronaut',    fact:'First person on the Moon · Apollo 11, 20 July 1969.', code:'US', initials:'NA', suit:'#eef1f4', accent:'#ffb347', visor:['#7fd8ff','#2b6cff'] },
+  { id:'gagarin',   name:'Yuri Gagarin',         role:'Soviet cosmonaut',      fact:'First human in space · Vostok 1, 12 April 1961.', code:'RU', initials:'YG', suit:'#e9edf3', accent:'#ff5a6e', visor:['#ffd27a','#ff6a2a'] },
+  { id:'kuipers',   name:'André Kuipers',        role:'Dutch ESA astronaut',   fact:'Two ISS missions · 204 days in orbit in total.', code:'NL', initials:'AK', suit:'#eef3f8', accent:'#ff9a3c', visor:['#ffd1a6','#ff6a2a'] },
+  { id:'tereshkova',name:'Valentina Tereshkova', role:'Soviet cosmonaut',      fact:'First woman in space · Vostok 6, 16 June 1963.', code:'RU', initials:'VT', suit:'#f1ebff', accent:'#ff8ad8', visor:['#ffb3e6','#8b5cf6'] },
+  { id:'glenn',     name:'John Glenn',           role:'American astronaut',    fact:'First American to orbit Earth · Friendship 7, 1962.', code:'US', initials:'JG', suit:'#dfe7ef', accent:'#7fd1ff', visor:['#9be7ff','#1f8fbf'] },
+  { id:'ride',      name:'Sally Ride',           role:'American astronaut',    fact:'First American woman in space · STS-7, 1983.', code:'US', initials:'SR', suit:'#e7efe9', accent:'#8ff0b0', visor:['#c5f5b8','#2f9e6b'] },
+  { id:'jemison',   name:'Mae Jemison',          role:'American astronaut',    fact:'First Black woman in space · STS-47, 1992.', code:'US', initials:'MJ', suit:'#f6f0df', accent:'#ffd15c', visor:['#ffe59b','#e0a100'] },
+  { id:'sharman',   name:'Helen Sharman',        role:'British astronaut',     fact:'First Briton in space · Soyuz TM-12, 1991.', code:'GB', initials:'HS', suit:'#e9edff', accent:'#9fb4ff', visor:['#c3d0ff','#4a5fd6'] },
+  { id:'hadfield',  name:'Chris Hadfield',       role:'Canadian astronaut',    fact:'Commanded the International Space Station in 2013.', code:'CA', initials:'CH', suit:'#f5eeee', accent:'#ff6b6b', visor:['#ffc2c2','#d62839'] },
+  { id:'cristoforetti', name:'Samantha Cristoforetti', role:'Italian ESA astronaut', fact:'First Italian woman in space.', code:'IT', initials:'SC', suit:'#eef8f4', accent:'#5eead4', visor:['#d9ffe6','#10b981'] }
+];
+const CREW_BY_ID = Object.fromEntries(CREW.map(c => [c.id, c]));
+
+const W = 640, H = 400, PY = 334; // playfield size and the pilot's centre line
+const BEST_KEY = 'ascent-crew-best-v1', PICK_KEY = 'ascent-crew-pick-v1';
+
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+
+/* ---------- Storage (fail-safe) ---------- */
+function loadJSON(key, fallback){ try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch(e){ return fallback; } }
+function saveJSON(key, value){ try { localStorage.setItem(key, JSON.stringify(value)); } catch(e){} }
+let best = Object.assign({orbit:0, dock:0, const:0}, loadJSON(BEST_KEY, {}));
+let pickId = (CREW_BY_ID[loadJSON(PICK_KEY, null)] ? loadJSON(PICK_KEY, null) : CREW[0].id);
+
+/* ---------- Canvas helpers ---------- */
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+function prep(canvas, w, h){
+  canvas.width = Math.round(w * DPR);
+  canvas.height = Math.round(h * DPR);
+  const c = canvas.getContext('2d');
+  c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  return c;
+}
+function rr(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function starPath(ctx, cx, cy, R, r, n, rot){
+  ctx.beginPath();
+  for (let i = 0; i < n * 2; i++){
+    const rad = i % 2 === 0 ? R : r;
+    const a = rot + i * Math.PI / n;
+    const x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+}
+
+/* ---------- Illustrated astronaut portrait (drawn, not a photo) ---------- */
+function drawAvatar(ctx, a, cx, cy, s){
+  ctx.save();
+  const glow = ctx.createRadialGradient(cx, cy, s * 0.5, cx, cy, s * 3.1);
+  glow.addColorStop(0, a.accent + '4d');
+  glow.addColorStop(1, a.accent + '00');
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(cx, cy, s * 3.1, 0, Math.PI * 2); ctx.fill();
+
+  // backpack
+  ctx.fillStyle = '#4b5d75';
+  rr(ctx, cx - s * 1.05, cy + s * 0.7, s * 2.1, s * 1.6, s * 0.35); ctx.fill();
+  // arms
+  ctx.fillStyle = a.suit;
+  rr(ctx, cx - s * 1.3, cy + s * 1.0, s * 0.5, s * 1.25, s * 0.25); ctx.fill();
+  rr(ctx, cx + s * 0.8, cy + s * 1.0, s * 0.5, s * 1.25, s * 0.25); ctx.fill();
+  // torso
+  ctx.fillStyle = a.suit;
+  rr(ctx, cx - s * 0.9, cy + s * 0.75, s * 1.8, s * 1.95, s * 0.5); ctx.fill();
+  ctx.fillStyle = a.accent;
+  ctx.fillRect(cx - s * 0.9, cy + s * 0.9, s * 1.8, s * 0.12);
+  // chest panel with initials
+  ctx.fillStyle = '#0b1a2e';
+  rr(ctx, cx - s * 0.5, cy + s * 1.1, s * 1.0, s * 0.62, s * 0.12); ctx.fill();
+  ctx.fillStyle = a.accent;
+  ctx.font = `900 ${Math.max(7, s * 0.36)}px ${'Inter, system-ui, sans-serif'}`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(a.initials, cx, cy + s * 1.42);
+  // helmet
+  ctx.fillStyle = '#eef4fb';
+  ctx.beginPath(); ctx.arc(cx, cy, s, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#8aa0ba'; ctx.lineWidth = Math.max(1, s * 0.08); ctx.stroke();
+  // visor
+  const vg = ctx.createLinearGradient(cx - s * 0.7, cy - s * 0.5, cx + s * 0.7, cy + s * 0.6);
+  vg.addColorStop(0, a.visor[0]); vg.addColorStop(1, a.visor[1]);
+  ctx.fillStyle = vg;
+  ctx.beginPath(); ctx.ellipse(cx, cy + s * 0.05, s * 0.68, s * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+  // visor shine
+  ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = Math.max(1, s * 0.08); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(cx, cy, s * 0.48, -2.5, -1.7); ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- Shared space backdrop ---------- */
+const gameStars = Array.from({length: 110}, (_, i) => ({ x: (i * 97.31) % W, y: (i * 53.77) % H, r: i % 5 === 0 ? 1.7 : 0.8, p: i * 0.37 }));
+function drawSpace(ctx, t){
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#0b1b38'); g.addColorStop(1, '#03060f');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#dff6ff';
+  for (const s of gameStars){
+    ctx.globalAlpha = 0.45 + 0.4 * Math.sin(t * 1.6 + s.p);
+    ctx.beginPath();
+    ctx.arc(s.x, (s.y + t * 8 * (s.r + 0.2)) % H, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- Minigame: Orbit Catch ---------- */
+function makeOrbit(astro){
+  return {
+    kind:'orbit', astro, state:'ready', score:0,
+    title:'Orbit Catch',
+    intro:'Catch the gold stars and dodge the red comets. You have 30 seconds and three lives.',
+    controls:'Move: mouse / touch, or ← → arrow keys (A / D also work)',
+    left:false, right:false, px:W / 2, items:[], spawn:0, time:30, lives:3, flash:0, bursts:[],
+    begin(){ this.state = 'play'; },
+    key(k, down){
+      if (k === 'ArrowLeft' || k === 'a' || k === 'A') this.left = down;
+      if (k === 'ArrowRight' || k === 'd' || k === 'D') this.right = down;
+    },
+    pointer(x, y, type){
+      if (type !== 'up') this.px = clamp(x, 36, W - 36);
+    },
+    update(dt){
+      const s = this;
+      if (s.left) s.px -= 460 * dt;
+      if (s.right) s.px += 460 * dt;
+      s.px = clamp(s.px, 36, W - 36);
+      s.time -= dt;
+      s.flash = Math.max(0, s.flash - dt);
+      s.spawn -= dt;
+      if (s.spawn <= 0){
+        s.spawn = Math.max(0.32, 0.85 - s.score / 500) * rand(0.8, 1.2);
+        const comet = Math.random() < 0.28;
+        s.items.push({ x: rand(30, W - 30), y: -20, vy: (rand(150, 210) + s.score * 0.25) * (comet ? 1.1 : 1), comet, r: comet ? 14 : 11, spin: Math.random() * 6 });
+      }
+      for (const it of s.items){ it.y += it.vy * dt; it.spin += dt * 3; }
+      const keep = [];
+      for (const it of s.items){
+        const hit = Math.abs(it.x - s.px) < 36 + it.r * 0.5 && Math.abs(it.y - PY) < 30 + it.r * 0.5;
+        if (hit){
+          if (it.comet){ s.lives--; s.flash = 0.5; s.bursts.push({ x: it.x, y: it.y, t: 0, c: '#ff425d' }); }
+          else { s.score += 10; s.bursts.push({ x: it.x, y: it.y, t: 0, c: '#ffe27a' }); }
+          continue;
+        }
+        if (it.y < H + 30) keep.push(it);
+      }
+      s.items = keep;
+      for (const b of s.bursts) b.t += dt;
+      s.bursts = s.bursts.filter(b => b.t < 0.45);
+      if (s.time <= 0){ s.time = 0; return 'done'; }
+      if (s.lives <= 0){ s.lives = 0; return 'done'; }
+      return null;
+    },
+    draw(ctx, t){
+      drawSpace(ctx, t);
+      for (const it of this.items){
+        if (it.comet){
+          ctx.fillStyle = 'rgba(255,66,93,.32)';
+          ctx.beginPath(); ctx.moveTo(it.x - it.r * 0.6, it.y); ctx.lineTo(it.x + it.r * 0.6, it.y); ctx.lineTo(it.x, it.y - it.r * 3.4); ctx.fill();
+          ctx.fillStyle = '#ff5b72'; ctx.shadowColor = '#ff425d'; ctx.shadowBlur = 16;
+          ctx.beginPath(); ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = '#ffe27a'; ctx.shadowColor = '#ffd15c'; ctx.shadowBlur = 14;
+          starPath(ctx, it.x, it.y, it.r, it.r * 0.45, 5, it.spin); ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+      }
+      for (const b of this.bursts){
+        ctx.globalAlpha = 1 - b.t / 0.45;
+        ctx.strokeStyle = b.c; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(b.x, b.y, 10 + b.t * 70, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      if (this.flash > 0){ ctx.fillStyle = `rgba(255,66,93,${this.flash * 0.35})`; ctx.fillRect(0, 0, W, H); }
+      drawAvatar(ctx, this.astro, this.px, PY, 18);
+    },
+    hud(){ return { left: `${Math.ceil(this.time)}s`, leftLabel:'TIME', right: '♥'.repeat(this.lives) || '—', rightLabel:'LIVES' }; }
+  };
+}
+
+/* ---------- Minigame: Docking Dance ---------- */
+function makeDock(astro){
+  return {
+    kind:'dock', astro, state:'ready', score:0,
+    title:'Docking Dance',
+    intro:'The pilot sweeps along the track. Lock in while the marker sits inside the green docking window. The window shrinks every round. Five rounds, 500 points max.',
+    controls:'Lock: Space or click / tap the playfield',
+    round:0, rounds:5, t:0, zc:320, half:70, locked:false, lockedPos:0, hold:0, label:'', labelPts:0, labelT:0,
+    newRound(){ this.zc = rand(140, 500); this.half = Math.max(30, 72 - this.round * 9); this.locked = false; },
+    begin(){ this.state = 'play'; this.round = 0; this.newRound(); },
+    markerPos(){ return 320 + 250 * Math.sin(this.t * (2.0 + this.round * 0.35)); },
+    lock(){
+      if (this.state !== 'play' || this.locked) return;
+      const pos = this.markerPos();
+      const d = Math.abs(pos - this.zc);
+      let pts = 0, label = 'MISSED';
+      if (d <= this.half * 0.2){ pts = 100; label = 'PERFECT DOCK'; }
+      else if (d <= this.half * 0.6){ pts = 60; label = 'GOOD LOCK'; }
+      else if (d <= this.half){ pts = 30; label = 'CAUGHT'; }
+      this.score += pts;
+      this.label = label; this.labelPts = pts; this.labelT = 1.2;
+      this.locked = true; this.lockedPos = pos; this.hold = 1.1;
+    },
+    key(k, down){ if (down && (k === ' ' || k === 'Spacebar')) this.lock(); },
+    pointer(x, y, type){ if (type === 'down') this.lock(); },
+    update(dt){
+      this.t += dt;
+      this.labelT = Math.max(0, this.labelT - dt);
+      if (this.locked){
+        this.hold -= dt;
+        if (this.hold <= 0){
+          this.round++;
+          if (this.round >= this.rounds) return 'done';
+          this.newRound();
+        }
+      }
+      return null;
+    },
+    draw(ctx, t){
+      drawSpace(ctx, t);
+      // track
+      ctx.strokeStyle = 'rgba(160,210,255,.35)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(60, 220); ctx.lineTo(580, 220); ctx.stroke();
+      ctx.fillStyle = 'rgba(160,210,255,.5)';
+      for (let x = 60; x <= 580; x += 40){ ctx.fillRect(x, 214, 2, 12); }
+      // docking window
+      const zx = this.zc - this.half;
+      ctx.fillStyle = 'rgba(111,255,170,.22)'; ctx.fillRect(zx, 196, this.half * 2, 48);
+      ctx.strokeStyle = '#6fffaa'; ctx.lineWidth = 2; ctx.strokeRect(zx, 196, this.half * 2, 48);
+      // marker
+      const pos = this.locked ? this.lockedPos : this.markerPos();
+      ctx.strokeStyle = this.locked ? '#ffe27a' : '#81eaf0'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(pos, 190); ctx.lineTo(pos, 220); ctx.stroke();
+      drawAvatar(ctx, this.astro, pos, 150, 14);
+      // round label
+      ctx.fillStyle = '#91b5cb'; ctx.font = '700 13px Inter, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(`ROUND ${Math.min(this.round + 1, this.rounds)} / ${this.rounds}`, 22, 34);
+      // feedback
+      if (this.labelT > 0){
+        ctx.globalAlpha = Math.min(1, this.labelT * 2);
+        ctx.fillStyle = this.labelPts >= 60 ? '#6fffaa' : this.labelPts > 0 ? '#ffe27a' : '#ff8091';
+        ctx.textAlign = 'center';
+        ctx.font = '900 30px Inter, system-ui, sans-serif';
+        ctx.fillText(this.label, W / 2, 310);
+        ctx.font = '700 18px Inter, system-ui, sans-serif';
+        ctx.fillStyle = '#f6f8ff';
+        ctx.fillText(`+${this.labelPts}`, W / 2, 342);
+        ctx.globalAlpha = 1;
+      }
+    },
+    hud(){ return { left: `${Math.min(this.round + 1, this.rounds)}/${this.rounds}`, leftLabel:'ROUND', right: this.locked ? this.label : 'LOCK IN', rightLabel:'LAST DOCK' }; }
+  };
+}
+
+/* ---------- Minigame: Constellation Memory ---------- */
+const CSTARS = [{x:150,y:130},{x:470,y:118},{x:320,y:222},{x:170,y:306},{x:488,y:300}];
+function makeConst(astro){
+  return {
+    kind:'const', astro, state:'ready', score:0,
+    title:'Constellation Memory',
+    intro:'Watch the constellation light up, then repeat the pattern by tapping the stars in the same order. Each round adds one star. One wrong star ends the flight.',
+    controls:'Tap the stars in the same order you saw them',
+    level:0, seq:[], input:[], phase:'idle', step:0, stepT:0, waitT:0, flashIdx:-1, flashT:0, flashOk:true,
+    begin(){ this.state = 'play'; this.level = 0; this.seq = []; this.beginLevel(); },
+    beginLevel(){
+      if (this.level === 0){ this.seq = [0, 1, 2].map(() => Math.floor(rand(0, CSTARS.length))); }
+      else { this.seq.push(Math.floor(rand(0, CSTARS.length))); }
+      this.phase = 'show'; this.step = 0; this.stepT = 0; this.input = [];
+    },
+    hitStar(x, y){
+      for (let i = 0; i < CSTARS.length; i++){
+        if (Math.hypot(x - CSTARS[i].x, y - CSTARS[i].y) <= 42) return i;
+      }
+      return -1;
+    },
+    pointer(x, y, type){
+      if (type !== 'down' || this.phase !== 'input') return null;
+      const idx = this.hitStar(x, y);
+      if (idx < 0) return null;
+      if (idx === this.seq[this.input.length]){
+        this.input.push(idx);
+        this.flashIdx = idx; this.flashT = 0.25; this.flashOk = true;
+        if (this.input.length === this.seq.length){
+          this.score += this.seq.length * 10;
+          this.level++;
+          this.phase = 'wait'; this.waitT = 0.9;
+        }
+        return null;
+      }
+      this.flashIdx = idx; this.flashT = 0.45; this.flashOk = false;
+      return 'done';
+    },
+    key(){},
+    update(dt){
+      this.flashT = Math.max(0, this.flashT - dt);
+      if (this.phase === 'show'){
+        this.stepT += dt;
+        if (this.stepT >= 0.85){
+          this.step++; this.stepT = 0;
+          if (this.step >= this.seq.length){ this.phase = 'input'; }
+        }
+      } else if (this.phase === 'wait'){
+        this.waitT -= dt;
+        if (this.waitT <= 0) this.beginLevel();
+      }
+      return null;
+    },
+    draw(ctx, t){
+      drawSpace(ctx, t);
+      const lit = this.phase === 'show' && this.stepT < 0.6 && this.step < this.seq.length ? this.seq[this.step] : -1;
+      // faint constellation lines
+      ctx.strokeStyle = 'rgba(129,234,240,.12)'; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      CSTARS.forEach((s, i) => i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y));
+      ctx.stroke();
+      CSTARS.forEach((s, i) => {
+        const isLit = i === lit || (i === this.flashIdx && this.flashT > 0);
+        const color = i === this.flashIdx && this.flashT > 0 ? (this.flashOk ? '#6fffaa' : '#ff425d') : '#81eaf0';
+        const r = isLit ? 26 : 18;
+        ctx.save();
+        ctx.shadowColor = isLit ? color : '#3c5a80'; ctx.shadowBlur = isLit ? 30 : 10;
+        ctx.fillStyle = isLit ? color : '#2a4a72';
+        ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(200,235,255,.5)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(s.x, s.y, 36, 0, Math.PI * 2); ctx.stroke();
+      });
+      // phase text
+      ctx.fillStyle = this.phase === 'input' ? '#6fffaa' : '#91b5cb';
+      ctx.font = '900 14px Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      const phaseText = this.phase === 'show' ? 'WATCH THE CONSTELLATION' : this.phase === 'input' ? `YOUR TURN · ${this.input.length} / ${this.seq.length}` : this.phase === 'wait' ? 'NICE · NEXT PATTERN' : 'READY';
+      ctx.fillText(phaseText, W / 2, 40);
+      drawAvatar(ctx, this.astro, 320, 354, 13);
+    },
+    hud(){ return { left: String(this.level + 1), leftLabel:'LEVEL', right: String(this.seq.length), rightLabel:'PATTERN LENGTH' }; }
+  };
+}
+
+const GAMES = { orbit: makeOrbit, dock: makeDock, const: makeConst };
+
+/* ---------- Crew picker ---------- */
+const crewGrid = $('crewGrid');
+const cardCanvases = new Map();
+function currentAstro(){ return CREW_BY_ID[pickId]; }
+function renderCrew(){
+  crewGrid.innerHTML = '';
+  for (const c of CREW){
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'crew-card';
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(c.id === pickId));
+    b.dataset.id = c.id;
+    b.style.setProperty('--accent', c.accent);
+    b.style.setProperty('--glow', c.accent + '66');
+    const cv = document.createElement('canvas');
+    cv.setAttribute('aria-hidden', 'true');
+    const code = document.createElement('i');
+    code.className = 'code'; code.textContent = c.code; code.style.fontStyle = 'normal';
+    const name = document.createElement('b'); name.textContent = c.name;
+    const role = document.createElement('span'); role.textContent = c.role;
+    b.append(code, cv, name, role);
+    b.addEventListener('click', () => pick(c.id));
+    crewGrid.appendChild(b);
+    cardCanvases.set(c.id, cv);
+  }
+  for (const c of CREW){
+    const cv = cardCanvases.get(c.id);
+    const ctx = prep(cv, 140, 140);
+    ctx.clearRect(0, 0, 140, 140);
+    drawAvatar(ctx, c, 70, 52, 28);
+  }
+}
+function drawPreview(){
+  const c = currentAstro();
+  const cv = $('previewCanvas');
+  const ctx = prep(cv, 240, 240);
+  ctx.clearRect(0, 0, 240, 240);
+  drawAvatar(ctx, c, 120, 88, 46);
+  $('pickRole').textContent = c.role.toUpperCase();
+  $('pickName').textContent = c.name;
+  $('pickFact').textContent = c.fact;
+}
+function pick(id){
+  if (!CREW_BY_ID[id]) return;
+  pickId = id;
+  saveJSON(PICK_KEY, id);
+  for (const b of crewGrid.querySelectorAll('.crew-card')) b.setAttribute('aria-checked', String(b.dataset.id === id));
+  drawPreview();
+  // A game that has not started yet picks up the new pilot straight away.
+  if (game && game.state === 'ready') startGame(game.kind);
+  if (game && game.state !== 'ready') $('controls').textContent = 'Pilot changes apply the next time you launch.';
+}
+
+/* ---------- Game engine ---------- */
+const canvas = $('game');
+const ctx = prep(canvas, W, H);
+let game = null, raf = 0, lastT = 0, clock = 0, activeKind = null;
+
+function setTabs(kind){
+  for (const b of document.querySelectorAll('.tab')) b.setAttribute('aria-pressed', String(b.dataset.game === kind));
+}
+function showOverlay(kicker, title, text, btn){
+  $('ovKicker').textContent = kicker;
+  $('ovTitle').textContent = title;
+  $('ovText').textContent = text;
+  $('ovBtn').textContent = btn;
+  $('overlay').classList.remove('is-hidden');
+}
+function hideOverlay(){ $('overlay').classList.add('is-hidden'); }
+function updateHud(){
+  if (!game){ $('hudScore').textContent = '0'; $('hudBest').textContent = '0'; return; }
+  const h = game.hud();
+  $('hudScore').textContent = String(game.score).padStart(3, '0');
+  $('hudBest').textContent = String(best[game.kind] || 0).padStart(3, '0');
+  $('hudLeftLabel').textContent = h.leftLabel; $('hudLeft').textContent = h.left;
+  $('hudRightLabel').textContent = h.rightLabel; $('hudRight').textContent = h.right;
+}
+function startGame(kind){
+  cancelAnimationFrame(raf);
+  activeKind = kind;
+  game = GAMES[kind](currentAstro());
+  setTabs(kind);
+  $('controls').textContent = game.controls;
+  showOverlay('READY · ' + game.title.toUpperCase(), game.title, game.intro, 'LAUNCH');
+  updateHud();
+  lastT = performance.now();
+  raf = requestAnimationFrame(frame);
+}
+function finish(){
+  if (!game || game.state === 'over') return;
+  game.state = 'over';
+  const kind = game.kind;
+  const newBest = game.score > (best[kind] || 0);
+  if (newBest){ best[kind] = game.score; saveJSON(BEST_KEY, best); }
+  const note = newBest && game.score > 0 ? 'New personal best!' : `Personal best: ${best[kind] || 0}.`;
+  showOverlay('MISSION OVER', `Score ${game.score}`, `${note} Fly again to beat it.`, 'FLY AGAIN');
+  $('controls').textContent = 'Press the button to fly again.';
+  updateHud();
+}
+function frame(now){
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+  clock += dt;
+  if (game){
+    if (game.state === 'play'){
+      if (game.update(dt) === 'done') finish();
+    }
+    game.draw(ctx, clock);
+    updateHud();
+  }
+  raf = requestAnimationFrame(frame);
+}
+function toCanvas(e){
+  const r = canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+}
+canvas.addEventListener('pointerdown', e => {
+  if (!game || game.state !== 'play') return;
+  e.preventDefault();
+  const p = toCanvas(e);
+  const r = game.pointer(p.x, p.y, 'down');
+  if (r === 'done') finish();
+});
+canvas.addEventListener('pointermove', e => {
+  if (!game || game.state !== 'play') return;
+  const p = toCanvas(e);
+  game.pointer(p.x, p.y, 'move');
+});
+canvas.addEventListener('pointerup', e => {
+  if (!game || game.state !== 'play') return;
+  const p = toCanvas(e);
+  game.pointer(p.x, p.y, 'up');
+});
+window.addEventListener('keydown', e => {
+  if (!game || game.state !== 'play') return;
+  if (['ArrowLeft', 'ArrowRight', ' ', 'Spacebar'].includes(e.key)) e.preventDefault();
+  const r = game.key(e.key, true);
+  if (r === 'done') finish();
+});
+window.addEventListener('keyup', e => {
+  if (!game) return;
+  game.key(e.key, false);
+});
+window.addEventListener('blur', () => { if (game) { game.left = false; game.right = false; } });
+
+for (const b of document.querySelectorAll('.tab')){
+  b.addEventListener('click', () => { startGame(b.dataset.game); b.blur(); });
+}
+$('ovBtn').addEventListener('click', () => {
+  if (!game) startGame('orbit'); // LAUNCH with nothing selected flies the first game
+  else if (game.state === 'ready'){
+    game.begin();
+    hideOverlay();
+    $('controls').textContent = game.controls;
+  } else if (game.state === 'over'){
+    startGame(activeKind);
+  }
+  $('ovBtn').blur();
+});
+
+/* ---------- Animated space backdrop for the page ---------- */
+const bg = $('bg');
+const bgCtx = bg.getContext('2d');
+const pageStars = Array.from({length: 180}, (_, i) => ({ x: Math.random(), y: Math.random(), z: 0.2 + Math.random() * 0.8, p: i }));
+function resizeBg(){
+  bg.width = Math.round(innerWidth * DPR);
+  bg.height = Math.round(innerHeight * DPR);
+  bgCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+function drawBg(now){
+  const w = innerWidth, h = innerHeight;
+  bgCtx.clearRect(0, 0, w, h);
+  const t = now / 1000;
+  for (const s of pageStars){
+    const y = (s.y + t * 0.012 * s.z) % 1;
+    bgCtx.globalAlpha = 0.25 + 0.5 * s.z * (0.6 + 0.4 * Math.sin(t * 1.3 + s.p));
+    bgCtx.fillStyle = '#dff6ff';
+    bgCtx.beginPath();
+    bgCtx.arc(s.x * w, y * h, 0.4 + s.z * 1.3, 0, Math.PI * 2);
+    bgCtx.fill();
+  }
+  bgCtx.globalAlpha = 1;
+  requestAnimationFrame(drawBg);
+}
+resizeBg();
+addEventListener('resize', resizeBg);
+requestAnimationFrame(drawBg);
+
+/* ---------- Boot ---------- */
+renderCrew();
+drawPreview();
+updateHud();
+showOverlay('CREW LAB', 'Choose a minigame', 'Pick a game above to start. Your pilot appears in every game.', 'LAUNCH');
+// Expose a read-only snapshot for automated checks.
+window.ascentCrewLab = {
+  snapshot(){
+    return game ? { kind: game.kind, state: game.state, score: game.score, astro: game.astro.id, seq: game.seq ? game.seq.slice() : null, level: game.level ?? null } : null;
+  },
+  pick
+};
+})();
+</script>
+</body>
+</html>
