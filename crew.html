@@ -83,6 +83,19 @@ h2 span{color:var(--dim)}
 .online-code{margin:0;font-size:26px;font-weight:900;letter-spacing:.3em;color:#ffd166}
 .online-code[hidden]{display:none}
 .online-status{margin:0;color:var(--soft);font-size:13px}
+.touch{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 0 0}
+.touch[hidden]{display:none}
+.touch-dpad{display:grid;grid-template-columns:repeat(3,auto);gap:8px}
+.touch-dpad button:nth-child(1){grid-column:1;grid-row:2}
+.touch-dpad button:nth-child(2){grid-column:2;grid-row:1}
+.touch-dpad button:nth-child(3){grid-column:2;grid-row:2}
+.touch-dpad button:nth-child(4){grid-column:3;grid-row:2}
+.touch button{min-width:58px;min-height:52px;font:inherit;font-size:20px;font-weight:900;color:#e8f9fd;background:#071b31d9;border:1px solid #b9e8ef76;touch-action:none;user-select:none;-webkit-user-select:none}
+.touch button:active{background:#0c2b4bd9;border-color:var(--cyan)}
+.touch .touch-wide{min-width:120px;font-size:12px;letter-spacing:.14em}
+.touch button[hidden],.touch [hidden]{display:none}
+.touch-type{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.type-input{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0}
 .crew-ad{position:relative;isolation:isolate;overflow:hidden;max-width:760px;margin:16px auto 0;border:1px solid #b7ddf042;background:linear-gradient(135deg,#07182de8,#061022d9);padding:12px;box-shadow:inset 0 1px #ffffff0d}
 .crew-ad-label{display:block;margin:0 0 9px;color:#9fbed2;font-size:8px;font-weight:900;letter-spacing:.19em}
 .crew-ad ins.adsbygoogle{display:block;min-width:250px;min-height:120px}
@@ -162,6 +175,21 @@ h2 span{color:var(--dim)}
         </div>
       </div>
     </div>
+      <div class="touch" id="touchPad" hidden>
+        <div class="touch-dpad">
+          <button type="button" data-key="ArrowLeft" aria-label="Left">←</button>
+          <button type="button" data-key="ArrowUp" aria-label="Up">↑</button>
+          <button type="button" data-key="ArrowDown" aria-label="Down">↓</button>
+          <button type="button" data-key="ArrowRight" aria-label="Right">→</button>
+        </div>
+        <button type="button" data-key=" " class="touch-wide">THRUST</button>
+        <div class="touch-type" id="touchType" hidden>
+          <button type="button" id="typeBtn" class="touch-wide">TYPE</button>
+          <button type="button" data-key="Backspace" aria-label="Delete">⌫</button>
+          <button type="button" data-key="Enter" class="touch-wide">ENTER</button>
+        </div>
+      </div>
+      <input id="typeInput" class="type-input" type="text" value="x" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" tabindex="-1" aria-hidden="true">
     <div class="crew-ad is-hidden" id="crewAd" aria-label="Advertisement"></div>
     <p class="controls" id="controls"></p>
   </section>
