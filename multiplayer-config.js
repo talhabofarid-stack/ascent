@@ -1,5 +1,5 @@
 /*
- * Public client configuration for ASCENT Versus Sprint.
+ * Public client configuration for ASCENT Versus Arcade.
  *
  * Add only the Supabase Project URL and anon/publishable key here after following
  * SUPABASE_MULTIPLAYER_SETUP.md. Both values are designed to be public in a browser.

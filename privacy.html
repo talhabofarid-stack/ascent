@@ -17,18 +17,18 @@
   <a class="back" href="index.html">← BACK TO ASCENT</a>
   <p class="eyebrow">ASCENT · PRIVACY</p>
   <h1>YOUR DATA<br><em>STAYS ON COURSE.</em></h1>
-  <p class="lede">ASCENT’s solo game is a static browser game with no account. If you choose Online Versus Sprint, a Supabase room service temporarily processes the minimum game data needed to connect two players with one room code. With your permission, limited visitor and solo-gameplay-event data also goes directly to Google Analytics.</p>
+  <p class="lede">ASCENT’s solo game is a static browser game with no account. If you choose Versus Arcade, a Supabase room service temporarily processes the minimum game data needed to connect two players with one room code and validate their chosen minigame. With your permission, limited visitor and solo-gameplay-event data also goes directly to Google Analytics.</p>
   <p class="updated">LAST UPDATED: NOVEMBER 21, 2026</p>
 
   <section class="card">
     <h2>What the game stores</h2>
-    <p>ASCENT uses your browser’s local storage to remember your best score, rotate questions between flights, count completed flights, remember when a Mission Debrief was last shown, store an optional sound preference, remember a locally chosen cosmetic flight drone for future Versus rooms, keep a local Flight Log of date, quiz mode, score, and destination, and save your analytics choice. The Flight Log never stores typed answers. Online Versus Sprint keeps a temporary opaque room credential in this browser session so you can reconnect to an active room; it is removed when you leave the room or close the browser session. A Flight Certificate is rendered locally only when you request a download; ASCENT does not upload it or store another copy. This information stays in your browser unless you clear your browser data. It is not used to identify you by ASCENT.</p>
+    <p>ASCENT uses your browser’s local storage to remember your best score, rotate questions between flights, count completed flights, remember when a Mission Debrief was last shown, store an optional sound preference, remember a locally chosen cosmetic flight drone for future Versus Arcade rooms, keep a local Flight Log of date, quiz mode, score, and destination, and save your analytics choice. The Flight Log never stores typed answers. Versus Arcade keeps a temporary opaque room credential in this browser session so you can reconnect to an active room; it is removed when you leave the room or close the browser session. A Flight Certificate is rendered locally only when you request a download; ASCENT does not upload it or store another copy. This information stays in your browser unless you clear your browser data. It is not used to identify you by ASCENT.</p>
   </section>
 
   <section class="card">
-    <h2>Online Versus Sprint rooms</h2>
-    <p>When configured and you choose to create or join an Online Versus Sprint room, ASCENT sends your display name, selected cosmetic flight-drone key, room code, temporary opaque room credential, accepted category words, timestamps, and score to the ASCENT Supabase project. This is necessary to admit the two players, show the chosen drone identity, validate and count accepted words, synchronise the shared round, show scores, and reveal the result. The room service does not require an email, account, or password.</p>
-    <p>Rejected typed words stay in your browser. Accepted words are visible to the other player in your room after the round ends. Rooms are designed to expire after two hours. Do not use a real name or share a room code with anyone you do not want to play with.</p>
+    <h2>Versus Arcade rooms</h2>
+    <p>When configured and you choose to create or join a Versus Arcade room, ASCENT sends your display name, selected cosmetic flight-drone key, room code, temporary opaque room credential, game answers or accepted category words, server timestamps, and score to the ASCENT Supabase project. This is necessary to connect the two players, validate the chosen minigame, keep the shared clock, and calculate the result. The room service does not require an email, account, or password.</p>
+    <p>For Word Sprint and Letter Lock, rejected category words stay in your browser; only accepted words are sent. Word Chain sends valid shared links to the room service so it can advance the next-letter signal; the current link is shown to both players during the round, while rejected or stale links are not saved. For Signal Scramble, Math Dash, Number Sequence, Memory Matrix, Cipher Pulse, and Prime Pulse, a submitted guess is sent for immediate server validation, but rejected guesses are not saved. Memory Matrix shows the arrow sequence only during the shared three-second ready countdown; the room-state service stops returning it once play begins. Reaction Gate sends the tap action so the server can measure its own clock. Other accepted submissions and reaction times are shown to the other player only after that round ends. Rooms are designed to expire after two hours. Do not use a real name or share a room code with anyone you do not want to play with.</p>
   </section>
 
   <section class="card">
@@ -46,14 +46,14 @@
 
   <section class="card">
     <h2>Advertising</h2>
-    <p>ASCENT uses one clearly labelled responsive advertising placement near the top of the content-rich Flight Complete screen after a completed solo flight. It is not requested during a question, timer, pause, lobby, online Versus Sprint, loading screen, navigation screen, or “continue” screen. Automatic ads are disabled: a paid display ad is requested only in this fixed manual placement.</p>
+    <p>ASCENT uses one clearly labelled responsive advertising placement near the top of the content-rich Flight Complete screen after a completed solo flight. It is not requested during a question, timer, pause, lobby, online Versus Arcade, loading screen, navigation screen, or “continue” screen. Automatic ads are disabled: a paid display ad is requested only in this fixed manual placement.</p>
     <p>When the Google AdSense ad unit is active, Google may process information such as IP address, device details, and cookie identifiers to deliver, measure, or personalise ads. The owner must publish the required consent choices before enabling personalised advertising where local law requires it.</p>
     <p class="note">For visitors in the EEA, UK, or Switzerland, personalised ads should not be enabled without an appropriate Google-certified consent solution. Learn more in <a href="https://policies.google.com/technologies/ads">Google’s advertising technologies policy</a>.</p>
   </section>
 
   <section class="card">
     <h2>Third-party delivery</h2>
-    <p>The game is hosted through GitHub Pages. GitHub may process basic technical request data needed to deliver this website, as described in GitHub’s own privacy statement. If Online Versus Sprint is configured and you use it, Supabase processes the temporary room data described above. If you allow analytics, Google Analytics is also a third-party service used to collect the limited measurements described above. Google AdSense is requested only for the fixed Flight Complete placement described above.</p>
+    <p>The game is hosted through GitHub Pages. GitHub may process basic technical request data needed to deliver this website, as described in GitHub’s own privacy statement. If Versus Arcade is configured and you use it, Supabase processes the temporary room data described above. If you allow analytics, Google Analytics is also a third-party service used to collect the limited measurements described above. Google AdSense is requested only for the fixed Flight Complete placement described above.</p>
   </section>
 
   <section class="card">
