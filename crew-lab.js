@@ -4,7 +4,7 @@
 
 /* ---------- Crew roster (illustrated portraits, not photographs) ---------- */
 const CREW = [
-  { id:'bofarid',   name:'Talha Bofarid',        role:'Guest pilot',           fact:'Your pilot profile in the ASCENT Crew Lab.', code:'ASC', initials:'TB', suit:'#f3f7fb', accent:'#81eaf0', visor:['#b4f7ff','#0c8ca6'] },
+  { id:'bofarid',   name:'Talha Bofarid',        tag:'THE GOAT', role:'Guest pilot',           fact:'Your pilot profile in the ASCENT Crew Lab.', code:'ASC', initials:'TB', suit:'#f3f7fb', accent:'#81eaf0', visor:['#b4f7ff','#0c8ca6'] },
   { id:'armstrong', name:'Neil Armstrong',       role:'American astronaut',    fact:'First person on the Moon · Apollo 11, 20 July 1969.', code:'US', initials:'NA', suit:'#eef1f4', accent:'#ffb347', visor:['#7fd8ff','#2b6cff'] },
   { id:'gagarin',   name:'Yuri Gagarin',         role:'Soviet cosmonaut',      fact:'First human in space · Vostok 1, 12 April 1961.', code:'RU', initials:'YG', suit:'#e9edf3', accent:'#ff5a6e', visor:['#ffd27a','#ff6a2a'] },
   { id:'kuipers',   name:'André Kuipers',        role:'Dutch ESA astronaut',   fact:'Two ISS missions · 204 days in orbit in total.', code:'NL', initials:'AK', suit:'#eef3f8', accent:'#ff9a3c', visor:['#ffd1a6','#ff6a2a'] },
@@ -14,6 +14,7 @@ const CREW = [
   { id:'jemison',   name:'Mae Jemison',          role:'American astronaut',    fact:'First Black woman in space · STS-47, 1992.', code:'US', initials:'MJ', suit:'#f6f0df', accent:'#ffd15c', visor:['#ffe59b','#e0a100'] },
   { id:'sharman',   name:'Helen Sharman',        role:'British astronaut',     fact:'First Briton in space · Soyuz TM-12, 1991.', code:'GB', initials:'HS', suit:'#e9edff', accent:'#9fb4ff', visor:['#c3d0ff','#4a5fd6'] },
   { id:'hadfield',  name:'Chris Hadfield',       role:'Canadian astronaut',    fact:'Commanded the International Space Station in 2013.', code:'CA', initials:'CH', suit:'#f5eeee', accent:'#ff6b6b', visor:['#ffc2c2','#d62839'] },
+  { id:'ronaldo',   name:'Cristiano Ronaldo',    tag:'THE GOAT', role:'Football legend · guest', fact:'Five-time Ballon d\'Or winner. Not an astronaut: a guest crew member.', code:'GUEST', initials:'CR', suit:'#f7f4e8', accent:'#ffd166', visor:['#fff0b3','#d4a017'] },
   { id:'cristoforetti', name:'Samantha Cristoforetti', role:'Italian ESA astronaut', fact:'First Italian woman in space.', code:'IT', initials:'SC', suit:'#eef8f4', accent:'#5eead4', visor:['#d9ffe6','#10b981'] }
 ];
 const CREW_BY_ID = Object.fromEntries(CREW.map(c => [c.id, c]));
@@ -1246,7 +1247,8 @@ function renderCrew(){
     code.className = 'code'; code.textContent = c.code;
     const name = document.createElement('b'); name.textContent = c.name;
     const role = document.createElement('span'); role.textContent = c.role;
-    b.append(code, cv, name, role);
+    if (c.tag){ const tg = document.createElement('em'); tg.className = 'goat'; tg.textContent = c.tag; b.append(code, cv, name, tg, role); }
+    else b.append(code, cv, name, role);
     b.addEventListener('click', () => pick(c.id));
     crewGrid.appendChild(b);
     const ctx = prep(cv, 140, 140);
@@ -1260,6 +1262,8 @@ function drawPreview(){
   drawAvatar(ctx, c, 120, 88, 46);
   $('pickRole').textContent = c.role.toUpperCase();
   $('pickName').textContent = c.name;
+  $('pickTag').textContent = c.tag || '';
+  $('pickTag').hidden = !c.tag;
   $('pickFact').textContent = c.fact;
 }
 function pick(id){
