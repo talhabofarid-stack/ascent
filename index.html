@@ -176,6 +176,15 @@ body.rare-thrust .ship-trail{width:21%;height:138%;top:81%;background:linear-gra
 /* A manual hold for the local solo flight: pause time, not the route or score. */
 .top-pause{display:none;align-items:center;justify-content:center;gap:8px;min-width:94px;min-height:38px;border:1px solid #b8e6ee57;background:#06172b91;color:#dff8fa;padding:10px 12px;font-size:10px;font-weight:900;letter-spacing:.13em;line-height:1;backdrop-filter:blur(8px)}.top-pause i{position:relative;display:block;width:14px;height:17px;color:var(--sector-accent);font-style:normal}.top-pause i:before,.top-pause i:after{content:"";position:absolute;top:0;bottom:0;width:4px;border-radius:1px;background:currentColor;box-shadow:0 0 8px currentColor}.top-pause i:before{left:1px}.top-pause i:after{right:1px}.top-pause:focus-visible{outline:2px solid #fff;outline-offset:3px}.top-pause:hover,.top-pause[aria-pressed="true"]{border-color:var(--sector-accent);color:#fff;background:#0c2943d6}.top-pause[aria-pressed="true"]{box-shadow:0 0 18px var(--sector-glow)}body.state-play .top-log{display:none!important}body.state-play .top-pause{display:inline-flex}body.is-game-paused .scene{filter:saturate(.68) brightness(.7);transition:filter .24s ease}body.is-game-paused .ambient-layer,body.is-game-paused .speed-lines{opacity:0!important}.timer.paused{color:#ffd39a}.time-track.paused div{background:#ffd39a}.pause-overlay{position:fixed;z-index:90;inset:0;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 42%,#1b47705c,transparent 45%),#020611d9;backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}.pause-card{position:relative;isolation:isolate;overflow:hidden;width:min(100%,472px);border:1px solid #8ceef074;background:linear-gradient(145deg,#0a2948f7,#061126f5);padding:33px 34px 28px;box-shadow:0 34px 100px #000b,0 0 50px #6ae9ee20,inset 0 1px #ffffff18}.pause-card:before,.pause-card:after{content:"";position:absolute;z-index:-1;pointer-events:none}.pause-card:before{top:0;left:24px;right:24px;height:1px;background:linear-gradient(90deg,transparent,#91f5ee,transparent);box-shadow:0 0 20px #7beef0}.pause-card:after{right:-73px;bottom:-88px;width:210px;height:210px;border:1px solid #ff9ba74a;border-radius:50%;box-shadow:0 0 0 26px #ff9ba70b,0 0 52px #ff61792b}.pause-card>*{position:relative;z-index:1}.pause-kicker{display:flex;align-items:center;gap:9px;margin:0;color:#91f4ea;font-size:9px;font-weight:950;letter-spacing:.18em}.pause-kicker span{width:7px;height:7px;border-radius:50%;background:#8cf1e4;box-shadow:0 0 15px #8cf1e4;animation:pause-beacon 1.4s ease-in-out infinite}.pause-card h2{margin:18px 0 12px;font-size:clamp(45px,7vw,68px);line-height:.83;letter-spacing:-.085em}.pause-card h2 em{color:#ff7185;font-style:normal}.pause-card>p:not(.pause-kicker):not(.pause-key){max-width:385px;margin:0;color:#bfd1df;font-size:14px;line-height:1.58}.pause-orbits{position:absolute;top:26px;right:25px;width:109px;height:109px;color:#96f2e8;opacity:.82;pointer-events:none}.pause-orbits i{position:absolute;border:1px solid currentColor;border-radius:50%;opacity:.42}.pause-orbits i:nth-child(1){inset:0;border-style:dashed;animation:pause-orbit 13s linear infinite}.pause-orbits i:nth-child(2){inset:20px;color:#ff9caf;animation:pause-orbit 8s linear infinite reverse}.pause-orbits i:nth-child(3){inset:40px;color:#ffe0a6}.pause-orbits b{position:absolute;inset:35px;display:grid;place-items:center;border:1px solid #d7fbfa9a;border-radius:50%;background:#0a294ad6;color:#fff7e8;font-size:24px;font-weight:900;letter-spacing:-.1em;box-shadow:0 0 23px #7beef052}.pause-readout{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:24px 0 19px}.pause-readout>div{border:1px solid #bceff13a;background:#06172bc7;padding:12px 13px}.pause-readout>div:last-child{border-color:#ffd39a5e;background:#2b1e2c82}.pause-readout small{display:block;color:#9cc1d1;font-size:8px;font-weight:950;letter-spacing:.16em}.pause-readout strong{display:block;margin-top:6px;color:#f2feff;font-size:25px;line-height:1;letter-spacing:-.055em}.pause-readout>div:last-child strong{color:#ffdfac}.pause-resume{width:100%;min-width:0;min-height:56px}.pause-key{margin:15px 0 0!important;color:#92b7c8!important;font-size:8px!important;font-weight:900!important;letter-spacing:.14em!important;text-align:center}.pause-key kbd{border:1px solid #bdeef05a;background:#06192f;padding:3px 5px;color:#e8feff;font:inherit;font-size:7px;box-shadow:inset 0 1px #ffffff12}@keyframes pause-beacon{50%{transform:scale(1.42);opacity:.55}}@keyframes pause-orbit{to{transform:rotate(360deg)}}@media(max-width:760px){.top-pause{min-width:54px;min-height:40px;padding:9px 10px}.top-pause #pauseButtonLabel{font-size:0}.top-pause i{width:17px;height:21px}.top-pause i:before,.top-pause i:after{width:5px}.pause-overlay{padding:17px}.pause-card{padding:27px 22px 23px}.pause-orbits{top:20px;right:15px;transform:scale(.74);transform-origin:top right;opacity:.52}.pause-card h2{font-size:clamp(42px,13vw,59px)}.pause-card>p:not(.pause-kicker):not(.pause-key){font-size:13px;padding-right:26px}.pause-readout{margin-top:20px}.pause-readout strong{font-size:22px}}@media(max-width:360px){.topbar{padding:0 12px}.top-actions{gap:5px}.top-help{padding:8px 1px;font-size:0}.top-help:before{content:"?";display:block;color:#e5eefb;font-size:16px;line-height:1}.top-help span{display:none}}@media(max-width:380px){.pause-card{padding:24px 18px 20px}.pause-kicker{font-size:8px}.pause-card>p:not(.pause-kicker):not(.pause-key){font-size:12px}.pause-readout>div{padding:10px}.pause-key{font-size:7px!important}}@media(prefers-reduced-motion:reduce){body.is-game-paused .scene{transition:none}.pause-kicker span,.pause-orbits i{animation:none!important}}
 </style>
+
+<style id="answer-quality-upgrade">
+/* Fixed facts are fair, and a fuzzy spelling match is always a deliberate player choice. */
+.answer-dock[data-answer-mode="precision"] .play-foot #answerMode{color:#ffd39a;text-shadow:0 0 13px #ffbc7452}.answer-dock[data-answer-mode="precision"] .input-wrap{border-color:#f4be7a85;box-shadow:inset 0 1px #ffe2ad10}.answer-dock[data-answer-mode="precision"] .input-button{background:linear-gradient(135deg,#f17d6f,#d35e88)}
+.input-button em{font-style:normal}.correction-callout{position:relative;display:grid;grid-template-columns:29px minmax(0,1fr);gap:9px;margin-top:10px;padding:10px 12px;border:1px solid #85f3e28c;background:linear-gradient(120deg,#0b2941f2,#06192ee8 72%,#1c2442dc);box-shadow:inset 0 1px #e8ffff1f,0 0 28px #5ce6d82c;overflow:hidden}.correction-callout:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#7ef5e415,transparent 42%);pointer-events:none}.correction-beacon{position:relative;z-index:1;display:grid;place-items:center;width:27px;height:27px;border:1px solid #91f5ea9b;border-radius:50%;color:#91f5ea;background:#163f57c9;box-shadow:0 0 16px #76eee773;animation:correction-beacon 1.15s ease-in-out infinite}.correction-copy{position:relative;z-index:1;min-width:0}.correction-kicker{display:block;color:#8ff2e8;font-size:8px;font-weight:950;letter-spacing:.17em}.correction-callout strong{display:flex;align-items:center;gap:7px;min-width:0;margin:3px 0 4px;color:#f5fbff;font-size:14px;letter-spacing:.02em;line-height:1.2}.correction-callout strong span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.correction-callout strong span:first-child{color:#abc9d8}.correction-callout strong span:last-child{color:#fff0c8}.correction-callout strong i{flex:none;color:#ff9a84;font-size:18px;font-style:normal}.correction-callout small{display:block;color:#9ebdca;font-size:7px;font-weight:850;letter-spacing:.1em;line-height:1.45}.answer-dock.is-correction-pending .input-wrap{border-color:#86f5ea;box-shadow:0 0 0 2px #80f3e01b,0 0 28px #64e9dc2b}.answer-dock.is-correction-pending .input-button{background:linear-gradient(135deg,#3eaaa7,#5076ba)}.answer-dock.is-correction-confirmed .correction-callout{border-color:#ffd49e;background:linear-gradient(120deg,#3e2844ed,#102a43e8)}.answer-dock.is-correction-confirmed .correction-beacon{color:#ffe6b1;border-color:#ffe2aa;background:#76533c;animation:none}.answer-dock.is-correction-confirmed .correction-kicker{color:#ffe0a4}
+body.correction-lift .world{transition-duration:1.15s;transition-timing-function:cubic-bezier(.14,.9,.2,1)}body.correction-lift .ship-zone{animation:correction-lift 1.18s cubic-bezier(.14,.8,.18,1) both}body.correction-lift .ship-trail{height:152%;filter:blur(20px) drop-shadow(0 0 29px #ffe09a)}body.correction-lift .ship-glow{animation:correction-glow 1.12s ease-out both}body.correction-lift .speed-lines{opacity:.76;animation-duration:.22s}@keyframes correction-beacon{50%{transform:scale(1.16) rotate(14deg);box-shadow:0 0 23px #76eee7}}@keyframes correction-lift{0%{transform:translate(-50%,-50%) scale(.96)}22%{transform:translate(-50%,-57%) scale(1.02)}64%{transform:translate(-50%,-86%) scale(1.065)}100%{transform:translate(-50%,-50%) scale(1)}}@keyframes correction-glow{0%{opacity:.25;transform:scale(.75)}45%{opacity:1;transform:scale(1.28)}100%{opacity:.6;transform:scale(1)}}
+@media(max-width:760px){.correction-callout{grid-template-columns:25px minmax(0,1fr);gap:7px;margin-top:8px;padding:8px 9px}.correction-beacon{width:23px;height:23px;font-size:11px}.correction-kicker{font-size:7px}.correction-callout strong{font-size:12px;gap:5px;margin:2px 0}.correction-callout small{font-size:6px;letter-spacing:.075em}.answer-dock[data-answer-mode="precision"] .play-foot #answerMode{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.correction-beacon,body.correction-lift .ship-zone,body.correction-lift .ship-glow{animation:none!important}body.correction-lift .world{transition-duration:0s}}
+</style>
 </head>
 <body>
 <div class="scene" id="scene" aria-hidden="true">
@@ -214,7 +223,7 @@ body.rare-thrust .ship-trail{width:21%;height:138%;top:81%;background:linear-gra
       <div class="eyebrow"><span></span> A DIFFERENT KIND OF SPACE RACE</div>
       <h1>THINK RARE.<br><em>FLY FARTHER.</em></h1>
       <p class="intro-lead">Seven prompts. 25 seconds each. Big Quiz starts with a fair, varied route from the 10,000-plus archive; Daily Quiz repeats today’s smaller hand-picked route. Or race one opponent in a live category sprint.</p>
-      <div class="launch-actions"><button class="main-button" id="startButton" type="button" title="Start a fresh route from the 10,000-plus archive"><span>BEGIN BIG QUIZ</span><b>↗</b></button><button class="secondary-launch" id="dailyQuizButton" type="button" title="Play today’s repeatable small curated quiz"><span>DAILY QUIZ</span><b>↗</b></button><a class="secondary-launch versus-launch" href="versus.html" title="Race one opponent with a shared room code"><span>VERSUS SPRINT</span><b>↗</b></a></div>
+      <div class="launch-actions"><button class="main-button" id="startButton" type="button" title="Start a fresh route from the 10,000-plus archive"><span>BEGIN BIG QUIZ</span><b>↗</b></button><button class="secondary-launch" id="dailyQuizButton" type="button" title="Play today’s repeatable small curated quiz"><span>DAILY QUIZ</span><b>↗</b></button><a class="secondary-launch versus-launch" href="versus.html" title="Challenge a friend in ten real-time games with a shared room code"><span>VERSUS ARCADE</span><b>↗</b></a></div>
       <section class="mission-console" aria-label="Mission Control"><div class="mission-console-head"><span>MISSION CONTROL</span><span id="quizModeLabel">BIG QUIZ · 10,000+ QUESTIONS</span></div><div class="mission-console-grid"><div><small>PERSONAL BEST</small><strong class="accent" id="missionBest">000</strong></div><div><small>QUIZ SYSTEM</small><strong id="missionName">BALANCED ROUTE</strong></div><div><small>WAYPOINTS</small><strong>15 LEVELS</strong></div></div><p id="missionConsoleText">Big Quiz starts with a balanced mix of familiar prompts and fair atlas facts.</p></section>
       <div class="intro-meta"><span>25 SECONDS</span><i></i><span>RARE ANSWERS GO FURTHER</span></div>
     </section>
@@ -227,8 +236,9 @@ body.rare-thrust .ship-trail{width:21%;height:138%;top:81%;background:linear-gra
         <h2 id="promptText">Name something starting with S that you can scoop up.</h2>
       </div>
       <div class="answer-dock" id="answerDock" data-rarity="0">
-        <form id="answerForm" autocomplete="off"><label for="answerInput">YOUR ANSWER</label><div class="input-wrap"><input id="answerInput" type="text" inputmode="text" enterkeyhint="send" autocapitalize="words" placeholder="Type your answer..." maxlength="80" spellcheck="false" autocomplete="off" required><button type="submit" class="input-button" aria-label="Submit answer">LAUNCH <span>↗</span></button></div></form>
-        <div class="play-foot"><span>ONE ANSWER. MAKE IT COUNT.</span><span id="hintText">The first thing you thought of? So did everyone else.</span></div>
+        <form id="answerForm" autocomplete="off"><label for="answerInput">YOUR ANSWER</label><div class="input-wrap"><input id="answerInput" type="text" inputmode="text" enterkeyhint="send" autocapitalize="words" placeholder="Type your answer..." maxlength="80" spellcheck="false" autocomplete="off" required><button type="submit" class="input-button" aria-label="Submit answer"><em id="answerButtonLabel">LAUNCH</em><span aria-hidden="true">↗</span></button></div></form>
+        <div class="correction-callout is-hidden" id="correctionCallout" role="status" aria-live="polite"><span class="correction-beacon" aria-hidden="true">✦</span><div class="correction-copy"><span class="correction-kicker" id="correctionKicker">AUTOPILOT CORRECTION</span><strong><span id="correctionRaw">your answer</span><i aria-hidden="true">→</i><span id="correctionAnswer">accepted answer</span></strong><small id="correctionInstruction">PRESS LAUNCH AGAIN TO CONFIRM · OR EDIT TO CHANGE COURSE</small></div></div>
+        <div class="play-foot"><span id="answerMode">RARE PULL · 25–100 PTS</span><span id="hintText">The first thing you thought of? So did everyone else.</span></div>
       </div>
     </section>
     <section class="result content-panel is-hidden" id="result" aria-live="polite" aria-atomic="true" aria-labelledby="resultTitle">
@@ -288,7 +298,7 @@ body.rare-thrust .ship-trail{width:21%;height:138%;top:81%;background:linear-gra
   <p id="analyticsConsentText">With your permission, Google Analytics helps count website visits, game starts, and completed flights. Your answer text is never sent. <a href="privacy.html">Privacy details</a></p>
   <div class="analytics-consent-actions"><button class="analytics-button" id="analyticsAcceptButton" type="button"><span class="consent-glyph" aria-hidden="true">✦</span>ALLOW ANALYTICS</button><button class="analytics-button analytics-secondary" id="analyticsRejectButton" type="button"><span class="consent-glyph" aria-hidden="true">◌</span>KEEP IT OFF</button></div>
 </section>
-<div class="modal is-hidden" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="modal-card"><button type="button" class="modal-close" id="closeHelp" aria-label="Close">×</button><div class="eyebrow"><span></span> BEFORE YOU LAUNCH</div><h2 id="helpTitle">THE SHORT VERSION.</h2><p>Every quiz has seven prompts and 25 seconds for one answer to each. You can pause an active solo prompt without losing its remaining time. Big Quiz rotates through the large archive; Daily Quiz repeats its smaller route for the day. Obvious answers take you a little higher. Unexpected answers take you a lot higher. When a correct answer crosses one or more ascent landmarks, each reached level gets its own checkpoint; press STILL FLYING to continue the journey. Clear spelling slips are corrected when the intended answer is unambiguous — but the answer still has to fit the prompt.</p><p>Big Quiz starts with a balanced seven-prompt mix of familiar questions and fair atlas facts from the 10,000-plus prompt archive. A rare deep-atlas pull only opens after a 500-point personal best. Daily Quiz repeats the same seven prompts for your local date from a smaller hand-picked pool. Every active prompt uses a fixed offline answer set; broad auto-generated word puzzles are not used. Clear typos are corrected only against the displayed prompt’s answers and only when one correction is unambiguous. If an answer does not fit a prompt, its hint explains the exact rule. Flight Log entries stay on this device and never include your answer text. Sound effects stay off unless you switch them on; switching on sends a three-note test signal, then valid answers that earn points fire the thrust SFX.</p><p>Your ship climbs through real spaceflight landmarks — from the stratosphere and the Challenger disaster to Laika, Ham, Yuri Gagarin, the Moon, and beyond.</p><div class="modal-rule"></div><small>Scores and rarity ratings are hand-estimated for this offline game, not based on live players. “IQ” labels are just for fun, not an IQ test. Distances are approximate, the journey is not to scale, and historical scenes are illustrations. UFOs are fiction. Rotating Earth map: NASA/GSFC Blue Marble.</small></div></div>
+<div class="modal is-hidden" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="modal-card"><button type="button" class="modal-close" id="closeHelp" aria-label="Close">×</button><div class="eyebrow"><span></span> BEFORE YOU LAUNCH</div><h2 id="helpTitle">THE SHORT VERSION.</h2><p>Every quiz has seven prompts and 25 seconds for one answer to each. You can pause an active solo prompt without losing its remaining time. Big Quiz rotates through the large archive; Daily Quiz repeats its smaller route for the day. Prompts with several valid answers reward rarer pulls; a fixed-answer fact is clearly marked as a Precision Lock and pays a full 100 points. When a correct answer crosses one or more ascent landmarks, each reached level gets its own checkpoint; press STILL FLYING to continue the journey. Clear spelling slips are suggested only when one intended answer fits the displayed prompt: confirm the Autopilot Correction with one more LAUNCH, or edit your answer.</p><p>Big Quiz starts with a balanced seven-prompt mix of familiar questions and fair atlas facts from the 10,000-plus prompt archive. A rare deep-atlas pull only opens after a 500-point personal best. Daily Quiz repeats the same seven prompts for your local date from a smaller hand-picked pool. Every active prompt uses a fixed offline answer set; broad auto-generated word puzzles are not used. Clear typos are corrected only against the displayed prompt’s answers and only when one correction is unambiguous. If an answer does not fit a prompt, its hint explains the exact rule. Flight Log entries stay on this device and never include your answer text. Sound effects stay off unless you switch them on; switching on sends a three-note test signal, then valid answers that earn points fire the thrust SFX.</p><p>Your ship climbs through real spaceflight landmarks — from the stratosphere and the Challenger disaster to Laika, Ham, Yuri Gagarin, the Moon, and beyond.</p><div class="modal-rule"></div><small>Scores and rarity ratings are hand-estimated for this offline game, not based on live players. “IQ” labels are just for fun, not an IQ test. Distances are approximate, the journey is not to scale, and historical scenes are illustrations. UFOs are fiction. Rotating Earth map: NASA/GSFC Blue Marble.</small></div></div>
 <div class="modal is-hidden" id="flightLogModal" role="dialog" aria-modal="true" aria-labelledby="flightLogTitle"><div class="modal-card flight-log-card"><button type="button" class="modal-close" id="closeFlightLog" aria-label="Close flight log">×</button><div class="eyebrow"><span></span> MISSION CONTROL / LOCAL ARCHIVE</div><h2 id="flightLogTitle">FLIGHT<br><em>LOG.</em></h2><p>Completed routes are stored only on this device. They are never sent with your answers or analytics.</p><div class="flight-log-summary" id="flightLogSummary"></div><div class="flight-log-route" id="flightLogRoute" aria-label="Ascent waypoint timeline"></div><ol class="flight-log-list" id="flightLogList"></ol><p class="flight-log-note">Big Quiz routes rotate locally; Daily Quiz repeats a smaller local-date route. Neither is an online leaderboard.</p></div></div>
 <script>(() => {
 'use strict';
@@ -1069,7 +1079,7 @@ for(const bank of banks)bank.difficulty=stretchCuratedPromptTexts.has(bank.promp
 // Daily Quiz deliberately stays small and approachable. It never contains the archive or a stretch prompt.
 const dailyFriendlyCategories=new Set(['HISTORY','COUNTRIES','ANIMALS','SPORT','NATURE','FOOD','SPARKLY THINGS','MATH, KIND OF','BIRDS','STATES','GEOGRAPHY','ANATOMY','EVERYDAY OBJECTS','MUSIC']);
 const dailyQuestionBank=banks.filter(bank=>dailyFriendlyCategories.has(bank.category)&&bank.difficulty==='standard');
-let deck=[],round=0,score=0,history=[],state='intro',deadline=0,timerId=null,speedId=null,rareThrustId=null,advanceTimer=null,toastTimer=null,toastHideTimer=null,whisperTimer=null,whisperHideTimer=null,rarityDockTimer=null,lastSignalSector='',unrecognized='',questionBag=[],deepQuestionBag=[],lastPlayed=[],bagLoaded=false,pendingTurn=null,flightMode='big',soundEnabled=false,soundContext=null,isPaused=false,pausedRemainingMs=0;
+let deck=[],round=0,score=0,history=[],state='intro',deadline=0,timerId=null,speedId=null,rareThrustId=null,correctionLiftTimer=null,advanceTimer=null,toastTimer=null,toastHideTimer=null,whisperTimer=null,whisperHideTimer=null,rarityDockTimer=null,lastSignalSector='',unrecognized='',questionBag=[],deepQuestionBag=[],lastPlayed=[],bagLoaded=false,pendingTurn=null,pendingCorrection=null,flightMode='big',soundEnabled=false,soundContext=null,isPaused=false,pausedRemainingMs=0;
 const DEBRIEF_INTERVAL=2,FLIGHT_COUNTER_KEY='ascent-completed-flights-v1',DEBRIEF_LAST_SHOWN_KEY='ascent-last-flight-debrief-v2',FLIGHT_LOG_KEY='ascent-flight-log-v1',SOUND_KEY='ascent-sound-v1',ADSENSE_CONFIG=Object.assign({client:'ca-pub-9868427903124193',slot:'5692231139'},window.ASCENT_ADS||{}),ANALYTICS_CONSENT_KEY='ascent-analytics-consent-v1',GA_MEASUREMENT_ID=String((window.ASCENT_ANALYTICS||{}).measurementId||'');
 let completedFlights=readStoredCounter(FLIGHT_COUNTER_KEY),lastDebriefAt=loadDebriefBaseline(),adScriptPromise=null,analyticsConsent=readAnalyticsConsent(),analyticsLoaded=false;
 soundEnabled=readSoundPreference();
@@ -1133,6 +1143,17 @@ function buildAtlasRoutes(){
  }
 }
 buildAtlasRoutes();
+// A fact route asks for a fixed answer, not a rare one. Those prompts must always be worth the
+// complete score, including the few facts with multiple officially accepted answers.
+function applyQuestionScoring(){
+ for(const bank of banks){
+  const uniqueAnswers=new Set(bank.answers.map(answer=>norm(answer.name))).size;
+  const precision=Boolean(bank.atlas||uniqueAnswers===1);
+  bank.answerMode=precision?'precision':'rare';
+  if(precision)for(const answer of bank.answers)answer.points=100;
+ }
+}
+applyQuestionScoring();
 const atlasRouteCount=banks.length-featuredCount,atlasCityRouteCount=atlasCities.length;
 const standardCuratedIds=banks.map((bank,index)=>!bank.atlas&&bank.difficulty==='standard'?index:null).filter(Number.isInteger);
 const standardAtlasIds=banks.map((bank,index)=>bank.atlas&&bank.difficulty==='standard'?index:null).filter(Number.isInteger);
@@ -1143,7 +1164,23 @@ function variants(s){const n=norm(s);const out=[n];if(n.endsWith('ies'))out.push
 function responseVariants(s){const expanded=new Set(variants(s));for(const key of [...expanded])for(const equivalent of responseAliases[key]||[])for(const variant of variants(equivalent))expanded.add(variant);return[...expanded]}
 function editDistance(a,b,limit){if(Math.abs(a.length-b.length)>limit)return limit+1;let previous=Array.from({length:b.length+1},(_,i)=>i),beforePrevious=null;for(let i=1;i<=a.length;i++){const current=[i];let rowMin=current[0];for(let j=1;j<=b.length;j++){let value=Math.min(previous[j]+1,current[j-1]+1,previous[j-1]+(a[i-1]===b[j-1]?0:1));if(beforePrevious&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])value=Math.min(value,beforePrevious[j-2]+1);current[j]=value;rowMin=Math.min(rowMin,value)}if(rowMin>limit)return limit+1;beforePrevious=previous;previous=current}return previous[b.length]}
 function typoLimit(a,b){const length=Math.max(a.length,b.length);return length>=18?4:length>=13?3:length>=8?2:length>=5?1:0}
-function findAnswer(text,answers){const keys=responseVariants(text);let hit=answers.find(a=>[a.name,...a.aliases].some(alias=>variants(alias).some(v=>keys.includes(v))));if(hit)return hit;const k=norm(text);if(!k)return null;const candidates=[];for(const answer of answers){let nearest=Infinity;for(const alias of [answer.name,...answer.aliases]){const canonical=norm(alias),limit=typoLimit(k,canonical);if(!limit)continue;const distance=editDistance(k,canonical,limit);if(distance<=limit)nearest=Math.min(nearest,distance)}if(Number.isFinite(nearest))candidates.push({answer,distance:nearest})}const best=Math.min(...candidates.map(match=>match.distance));const matches=candidates.filter(match=>match.distance===best);return matches.length===1?matches[0].answer:null}
+function findAnswerMatch(text,answers){
+ const keys=responseVariants(text),direct=answers.find(answer=>[answer.name,...answer.aliases].some(alias=>variants(alias).some(variant=>keys.includes(variant))));
+ if(direct)return{answer:direct,kind:'direct'};
+ const key=norm(text);if(!key)return null;
+ const candidates=[];
+ for(const answer of answers){
+  let nearest=Infinity;
+  for(const alias of [answer.name,...answer.aliases]){
+   const canonical=norm(alias),limit=typoLimit(key,canonical);if(!limit)continue;
+   const distance=editDistance(key,canonical,limit);if(distance<=limit)nearest=Math.min(nearest,distance);
+  }
+  if(Number.isFinite(nearest))candidates.push({answer,distance:nearest});
+ }
+ const best=Math.min(...candidates.map(match=>match.distance)),matches=candidates.filter(match=>match.distance===best);
+ return matches.length===1?{answer:matches[0].answer,kind:'typo'}:null;
+}
+function findAnswer(text,answers){return findAnswerMatch(text,answers)?.answer||null}
 function shuffle(xs){const a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function familyOf(item){return item.family||item.prompt.replace(/starting with [A-Z]\./,'starting with *.').replace(/of (Jupiter|Saturn|Uranus|Neptune)\./,'of *.')}
 function storedBagIds(values,valid){const allowed=new Set(valid);return[...new Set((Array.isArray(values)?values:[]).filter(index=>Number.isInteger(index)&&allowed.has(index)))]}
@@ -1273,6 +1310,11 @@ function stageLevel(stage){return Math.max(0,landmarks.findIndex(item=>item.at==
 function checkpointHeading(stage){const name=stage.name.toUpperCase();return ['Stratosphere','Mesosphere'].includes(stage.name)?['YOU LANDED IN','THE '+name+'.']:['YOU REACHED',name+'.']}
 function checkpointArt(stage){return ({140:'laika',175:'ham',210:'yuri'})[stage.at]||''}
 function rarityProfile(points){if(!points)return{level:0,label:'NO THRUST',note:'No points this round.'};if(points>=95)return{level:5,label:'DEEP-SPACE PICK',note:'Hand-scored rarity rating: 5 / 5.'};if(points>=80)return{level:4,label:'ORBITAL PULL',note:'Hand-scored rarity rating: 4 / 5.'};if(points>=60)return{level:3,label:'THRUST BOOST',note:'Hand-scored rarity rating: 3 / 5.'};if(points>=40)return{level:2,label:'CLEAN VECTOR',note:'Hand-scored rarity rating: 2 / 5.'};return{level:1,label:'NOMINAL THRUST',note:'Hand-scored rarity rating: 1 / 5.'}}
+function answerModeFor(prompt=deck[round]){return prompt?.answerMode==='precision'?'precision':'rare'}
+function scoreProfile(points,answerMode=answerModeFor()){
+ if(points&&answerMode==='precision')return{level:5,label:'PRECISION LOCK',note:'Exact fact secured · 100 points.',mode:'precision'};
+ return{...rarityProfile(points),mode:'rare'};
+}
 function getSoundContext(){
  const AudioContext=window.AudioContext||window.webkitAudioContext;if(!AudioContext)return null;
  try{if(!soundContext||soundContext.state==='closed')soundContext=new AudioContext();return soundContext}catch(e){return null}
@@ -1299,17 +1341,45 @@ const sectorSignals={launch:{icon:'↑',kicker:'LAUNCH CORRIDOR',title:'EARTH FA
 function hideFlightWhisper(){clearTimeout(whisperTimer);clearTimeout(whisperHideTimer);const whisper=$('flightWhisper');if(!whisper)return;whisper.classList.remove('visible');whisper.classList.add('is-hidden')}
 function showFlightWhisper(key,override){const signal=override||sectorSignals[key];if(!signal||state!=='play')return;clearTimeout(whisperTimer);clearTimeout(whisperHideTimer);const whisper=$('flightWhisper');whisper.dataset.sector=key;$('flightWhisperIcon').textContent=signal.icon;$('flightWhisperKicker').textContent=signal.kicker;$('flightWhisperTitle').textContent=signal.title;$('flightWhisperText').textContent=signal.text;whisper.classList.remove('is-hidden');requestAnimationFrame(()=>whisper.classList.add('visible'));lastSignalSector=key;whisperHideTimer=setTimeout(hideFlightWhisper,canAnimate()?4300:6200)}
 function queueFlightWhisper(key,override){if(key===lastSignalSector)return;const wait=canAnimate()?260:0;clearTimeout(whisperTimer);whisperTimer=setTimeout(()=>showFlightWhisper(key,override),wait)}
-function showRarityFeedback(earned){const rarity=rarityProfile(earned),dock=$('answerDock');if(!dock)return;dock.dataset.rarity=String(rarity.level);dock.classList.remove('rarity-flash');if(rarity.level>=3){void dock.offsetWidth;dock.classList.add('rarity-flash')}clearTimeout(rarityDockTimer);rarityDockTimer=setTimeout(()=>{dock.dataset.rarity='0';dock.classList.remove('rarity-flash')},canAnimate()?1500:2300)}
+function showRarityFeedback(earned,answerMode=answerModeFor()){
+ const profile=scoreProfile(earned,answerMode),dock=$('answerDock');if(!dock)return;
+ dock.dataset.rarity=String(profile.level);dock.classList.remove('rarity-flash');if(profile.level>=3){void dock.offsetWidth;dock.classList.add('rarity-flash')}
+ clearTimeout(rarityDockTimer);rarityDockTimer=setTimeout(()=>{dock.dataset.rarity='0';dock.classList.remove('rarity-flash')},canAnimate()?1500:2300)
+}
+function setAnswerButton(label='LAUNCH',ariaLabel='Submit answer'){
+ const button=$('answerForm')?.querySelector('button[type="submit"]'),labelNode=$('answerButtonLabel');
+ if(labelNode)labelNode.textContent=label;
+ if(button)button.setAttribute('aria-label',ariaLabel);
+}
+function clearCorrectionPreview(){
+ pendingCorrection=null;
+ const callout=$('correctionCallout'),dock=$('answerDock'),input=$('answerInput');
+ callout?.classList.add('is-hidden');dock?.classList.remove('is-correction-pending','is-correction-confirmed');input?.removeAttribute('aria-describedby');setAnswerButton();
+}
+function stageCorrection(raw,answer){
+ pendingCorrection={rawKey:norm(raw),answer};
+ $('correctionRaw').textContent=raw;$('correctionAnswer').textContent=answer.name;$('correctionKicker').textContent='AUTOPILOT CORRECTION';$('correctionInstruction').textContent='PRESS LAUNCH AGAIN TO CONFIRM · OR EDIT TO CHANGE COURSE';
+ $('correctionCallout').classList.remove('is-hidden');$('answerDock').classList.add('is-correction-pending');$('answerDock').classList.remove('is-correction-confirmed');$('answerInput').setAttribute('aria-describedby','correctionInstruction');setAnswerButton('CONFIRM','Confirm corrected answer as '+answer.name);
+}
+function lockCorrection(){
+ const correction=pendingCorrection;if(!correction)return null;
+ pendingCorrection=null;$('correctionKicker').textContent='AUTOPILOT LOCKED';$('correctionInstruction').textContent='ASCENT VECTOR CONFIRMED · LIFTING NOW';$('answerDock').classList.remove('is-correction-pending');$('answerDock').classList.add('is-correction-confirmed');setAnswerButton('LIFTING','Corrected answer confirmed. Ascending now.');return correction;
+}
+function scheduleTurnAdvance(callback,correctionLift=false){
+ clearTimeout(advanceTimer);const delay=correctionLift&&canAnimate()?1180:0;
+ if(!delay){callback();return}
+ setAnswerControlsDisabled(true);advanceTimer=setTimeout(callback,delay);
+}
 function renderCheckpoint(){
  if(!pendingTurn)return;
- const {answer,earned,corrected,checkpoints,index,finalRound}=pendingTurn,stage=checkpoints[index],level=stageLevel(stage),totalLevels=landmarks.length-1,nextCheckpoint=checkpoints[index+1],[lead,target]=checkpointHeading(stage),checkpointNumber=index+1,rarity=rarityProfile(earned);
+ const {answer,earned,corrected,answerMode,checkpoints,index,finalRound}=pendingTurn,stage=checkpoints[index],level=stageLevel(stage),totalLevels=landmarks.length-1,nextCheckpoint=checkpoints[index+1],[lead,target]=checkpointHeading(stage),checkpointNumber=index+1,profile=scoreProfile(earned,answerMode);
  $('resultRound').textContent=`${String(round+1).padStart(2,'0')} / 07`;
  $('resultStatus').textContent=`CHECKPOINT ${String(checkpointNumber).padStart(2,'0')} / ${String(checkpoints.length).padStart(2,'0')}`;
- $('resultTag').className='result-tag'+(rarity.level>=4?' high':'');
- $('resultTag').textContent=`ASCENT LEVEL ${String(level).padStart(2,'0')} · RARITY ${rarity.level}/5`;
+ $('resultTag').className='result-tag'+(profile.level>=4?' high':'');
+ $('resultTag').textContent=answerMode==='precision'?`ASCENT LEVEL ${String(level).padStart(2,'0')} · PRECISION LOCK`:`ASCENT LEVEL ${String(level).padStart(2,'0')} · RARITY ${profile.level}/5`;
  $('resultTitle').innerHTML=escapeHTML(lead)+'<br><em> '+escapeHTML(target)+'</em>';
  $('resultText').textContent=corrected?`Accepted as ${answer.name}. ${stage.caption}`:`${answer.name} earned +${earned} points and brought you here. ${stage.caption}`;
- $('resultPoints').innerHTML='+'+String(earned).padStart(2,'0')+'<span>RARITY '+rarity.level+'/5</span>';
+ $('resultPoints').innerHTML='+'+String(earned).padStart(2,'0')+(answerMode==='precision'?'<span>FACT LOCKED</span>':'<span>RARITY '+profile.level+'/5</span>');
  $('resultWaypointLabel').textContent=`LEVEL ${String(level).padStart(2,'0')} · ${stage.distance}`;
  $('resultWaypoint').textContent=stage.name.toUpperCase();
  $('resultFact').textContent=stage.fact;
@@ -1373,42 +1443,60 @@ function resumeFlight(){
 }
 function tick(){if(state!=='play'||isPaused)return;const left=Math.max(0,deadline-performance.now());renderTimer(left);if(left<=0){stopTimer();lockAnswer('',true)}}
 function progress(){let html='';for(let i=0;i<7;i++)html+=`<i class="${i<round?'done':i===round?'current':''}"></i>`;$('miniProgress').innerHTML=html}
-function playRound(){clearPause();show('play');const prompt=deck[round];$('roundText').textContent=`${String(round+1).padStart(2,'0')} / 07`;$('promptKind').textContent=prompt.category;$('promptText').textContent=prompt.prompt;$('hintText').textContent=prompt.hint;$('answerInput').value='';setAnswerControlsDisabled(false);$('answerInput').placeholder='Type your answer...';$('answerInput').parentNode.style.borderColor='';progress();deadline=performance.now()+25000;tick();timerId=setInterval(tick,100);setTimeout(()=>{if(state==='play'&&!isPaused)$('answerInput').focus({preventScroll:true})},100)}
+function playRound(){
+ clearPause();clearCorrectionPreview();show('play');const prompt=deck[round],answerMode=answerModeFor(prompt),precision=answerMode==='precision';
+ $('roundText').textContent=`${String(round+1).padStart(2,'0') } / 07`;$('promptKind').textContent=prompt.category;$('promptText').textContent=prompt.prompt;$('answerMode').textContent=precision?'PRECISION LOCK · 100 PTS':'RARE PULL · 25–100 PTS';$('hintText').textContent=precision?'Fixed-answer fact · one accepted answer is worth a full 100 points.':prompt.hint;
+ $('answerDock').dataset.answerMode=answerMode;$('answerInput').value='';setAnswerControlsDisabled(false);$('answerInput').placeholder=precision?'Enter the exact answer...':'Type your answer...';$('answerInput').parentNode.style.borderColor='';progress();deadline=performance.now()+25000;tick();timerId=setInterval(tick,100);setTimeout(()=>{if(state==='play'&&!isPaused)$('answerInput').focus({preventScroll:true})},100)
+}
 function start(mode='big'){
- stopTimer();clearPause();clearTimeout(advanceTimer);clearTimeout(toastTimer);clearTimeout(toastHideTimer);clearTimeout(rareThrustId);clearTimeout(rarityDockTimer);hideFlightToast();hideFlightWhisper();lastSignalSector='';$('answerDock').dataset.rarity='0';document.body.classList.remove('boosting','rare-thrust');pendingTurn=null;flightMode=mode==='daily'?'daily':'big';round=0;score=0;history=[];deck=flightMode==='daily'?chooseDailyDeck():chooseDeck();updateMissionControl();trackAnalytics('game_start',{flight_question_count:deck.length});show('play');playRound()
+ stopTimer();clearPause();clearTimeout(advanceTimer);clearTimeout(toastTimer);clearTimeout(toastHideTimer);clearTimeout(rareThrustId);clearTimeout(correctionLiftTimer);clearTimeout(rarityDockTimer);hideFlightToast();hideFlightWhisper();clearCorrectionPreview();lastSignalSector='';$('answerDock').dataset.rarity='0';document.body.classList.remove('boosting','rare-thrust','correction-lift');pendingTurn=null;flightMode=mode==='daily'?'daily':'big';round=0;score=0;history=[];deck=flightMode==='daily'?chooseDailyDeck():chooseDeck();updateMissionControl();trackAnalytics('game_start',{flight_question_count:deck.length});show('play');playRound()
 }
-function ascend(earned=0){
- view();$('speedLines').classList.add('active');document.body.classList.add('boosting');clearTimeout(speedId);speedId=setTimeout(()=>{$('speedLines').classList.remove('active');document.body.classList.remove('boosting')},1850);const rarity=rarityProfile(earned);if(rarity.level>=3){document.body.classList.add('rare-thrust');sendThrustBurst(earned);clearTimeout(rareThrustId);rareThrustId=setTimeout(()=>document.body.classList.remove('rare-thrust'),1350)}
+function ascend(earned=0,{correctionLift=false}={}){
+ const animateCorrection=correctionLift&&canAnimate();
+ if(animateCorrection){clearTimeout(correctionLiftTimer);document.body.classList.add('correction-lift')}
+ view();$('speedLines').classList.add('active');document.body.classList.add('boosting');clearTimeout(speedId);speedId=setTimeout(()=>{$('speedLines').classList.remove('active');document.body.classList.remove('boosting')},animateCorrection?1220:1850);
+ if(animateCorrection)correctionLiftTimer=setTimeout(()=>document.body.classList.remove('correction-lift'),1500);
+ const rarity=rarityProfile(earned);if(rarity.level>=3){document.body.classList.add('rare-thrust');sendThrustBurst(earned);clearTimeout(rareThrustId);rareThrustId=setTimeout(()=>document.body.classList.remove('rare-thrust'),1350)}
 }
-function flashResult(earned,answer,corrected=false){
- const toast=$('flightToast'),rarity=rarityProfile(earned);clearTimeout(toastTimer);clearTimeout(toastHideTimer);
+function flashResult(earned,answer,corrected=false,answerMode=answerModeFor(),correctionLift=false){
+ const toast=$('flightToast'),profile=scoreProfile(earned,answerMode);clearTimeout(toastTimer);clearTimeout(toastHideTimer);
  $('toastPoints').textContent='+'+earned;
- $('toastLabel').textContent=answer?(corrected?'ANSWER CORRECTED':rarity.label):'TIME’S UP';
+ $('toastLabel').textContent=answer?(correctionLift?'AUTOPILOT LOCKED':corrected?'ANSWER ACCEPTED':profile.label):'TIME’S UP';
  const distance=distanceAt(score,current(),landmarks.find(m=>m.at>score));
  $('toastTitle').textContent=earned?'THRUST VECTOR · '+distance.number+' '+distance.unit:'NO THRUST';
- $('toastFact').textContent=corrected?`Accepted as ${answer.name}. ${rarity.note}`:earned?rarity.note:'Keep flying. Next question is already here.';
- $('toastRarity').textContent=answer?`HAND-SCORED RARITY · ${rarity.level} / 5`:'NO RARITY RATING · TIME EXPIRED';
- $('toastRarityMeter').setAttribute('aria-label',answer?`Rarity rating ${rarity.level} out of 5`:'No rarity rating; time expired');
- $('toastArt').className='toast-art';toast.dataset.rarity=String(rarity.level);
+ $('toastFact').textContent=corrected?`Accepted as ${answer.name}. ${answerMode==='precision'?'Precision vector locked.':profile.note}`:earned?profile.note:'Keep flying. Next question is already here.';
+ $('toastRarity').textContent=answer?(answerMode==='precision'?'PRECISION LOCK · 100 POINTS':`HAND-SCORED RARITY · ${profile.level} / 5`):'NO RARITY RATING · TIME EXPIRED';
+ $('toastRarityMeter').setAttribute('aria-label',answer?(answerMode==='precision'?'Precision answer worth 100 points':`Rarity rating ${profile.level} out of 5`):'No rarity rating; time expired');
+ $('toastArt').className='toast-art';toast.dataset.rarity=String(profile.level);
  toast.classList.remove('is-hidden','visible');void toast.offsetWidth;toast.classList.add('visible');
  toastTimer=setTimeout(()=>{toast.classList.remove('visible');toastHideTimer=setTimeout(()=>toast.classList.add('is-hidden'),280)},2500);
 }
-function lockAnswer(raw,timedOut=false){
- if(state!=='play'||isPaused)return;
- const answer=timedOut?null:findAnswer(raw,deck[round].answers),corrected=Boolean(answer&&norm(raw)!==norm(answer.name));
- if(!timedOut&&!answer){unrecognized=raw;const rule=deck[round]?.hint||'Use the exact rule in the prompt and try another before the timer runs out.';$('hintText').textContent='Not accepted for this prompt. '+rule;$('hintText').style.color='#ff9ca7';$('answerInput').parentNode.style.borderColor='#ff7287';$('answerInput').select();return}
+function resolveAnswer(answer,{corrected=false,correctionLift=false}={}){
  stopTimer();$('hintText').style.color='';
- const earned=answer?answer.points:0,old=score;score=Math.min(700,score+earned);
+ const prompt=deck[round],answerMode=answerModeFor(prompt),earned=answer?answer.points:0,old=score;score=Math.min(700,score+earned);
  history.push({answer:answer?.name||'Time’s up',points:earned});
  const passed=answer?landmarks.filter(m=>m.at>old&&m.at<=score):[];
- showRarityFeedback(earned);if(earned>0){ascend(earned);playThrustSound(earned,passed.length)}if(old<420&&score>=420)sendUfo();
- if(passed.length){queueCheckpoints(passed,{answer,earned,corrected,finalRound:round===deck.length-1})}
+ showRarityFeedback(earned,answerMode);if(earned>0){ascend(earned,{correctionLift});playThrustSound(earned,passed.length)}if(old<420&&score>=420)sendUfo();
+ const finalRound=round===deck.length-1;
+ if(passed.length){scheduleTurnAdvance(()=>queueCheckpoints(passed,{answer,earned,corrected,answerMode,finalRound}),correctionLift)}
  else{
-  const finalRound=round===deck.length-1;
-  if(finalRound)end();else{round++;playRound()}
-  flashResult(earned,answer,corrected);
+  flashResult(earned,answer,corrected,answerMode,correctionLift);
+  scheduleTurnAdvance(()=>{if(finalRound)end();else{round++;playRound()}},correctionLift);
  }
  unrecognized='';
+}
+function lockAnswer(raw,timedOut=false){
+ if(state!=='play'||isPaused)return;
+ // A spelling suggestion is never an implicit answer: confirmation must remain a player action.
+ if(timedOut){clearCorrectionPreview();resolveAnswer(null);return}
+ const prompt=deck[round],match=findAnswerMatch(raw,prompt.answers);
+ if(!match){unrecognized=raw;const rule=prompt?.hint||'Use the exact rule in the prompt and try another before the timer runs out.';$('hintText').textContent='Not accepted for this prompt. '+rule;$('hintText').style.color='#ff9ca7';$('answerInput').parentNode.style.borderColor='#ff7287';$('answerInput').select();return}
+ if(match.kind==='typo'){
+  if(pendingCorrection&&pendingCorrection.rawKey===norm(raw)&&pendingCorrection.answer===match.answer){const correction=lockCorrection();resolveAnswer(correction.answer,{corrected:true,correctionLift:true});return}
+  stageCorrection(raw,match.answer);return;
+ }
+ clearCorrectionPreview();
+ resolveAnswer(match.answer,{corrected:norm(raw)!==norm(match.answer.name)});
 }
 function rankForScore(value){return value>=610?'160 IQ ENERGY':value>=470?'GALAXY BRAIN':value>=300?'BIG BRAIN ENERGY':'JUST GETTING STARTED'}
 function certificateEscape(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[char]))}
@@ -1424,7 +1512,7 @@ function downloadFlightCertificate(){
 function end(){
  stopTimer();clearPause();recordCompletedFlight();const stage=current();recordFlightLog(stage);trackAnalytics('game_complete',{flight_score:score,flight_destination:stage.name,questions_completed:history.length});show('finish');renderFinishAd();renderFlightDebrief(stage);const rank=rankForScore(score);$('finishRank').textContent=rank;$('finishTitle').innerHTML=score>=605?'YOU WENT<br><em>WAY OUT.</em>':score>=290?'THE SKY WAS<br><em>NOT THE LIMIT.</em>':'THE SKY IS<br><em>STILL WAITING.</em>';$('finishText').textContent=`${score} points. You made it to ${stage.name}. ${score>=605?'That is absurdly far.':score>=290?'Earth is a long way behind you.':'Run it back and try some stranger answers.'}`;$('finalScore').innerHTML=String(score).padStart(3,'0')+' <span>/ 700</span>';let best=score;try{best=Math.max(score,Number(localStorage.getItem('ascent-best')||0));localStorage.setItem('ascent-best',best)}catch(e){}$('bestScore').textContent=String(best).padStart(3,'0');updateMissionControl()
 }
-$('startButton').addEventListener('click',beginBigQuiz);$('dailyQuizButton').addEventListener('click',beginDailyQuiz);$('answerForm').addEventListener('submit',e=>{e.preventDefault();const raw=$('answerInput').value.trim();if(raw)lockAnswer(raw)});$('answerInput').addEventListener('input',()=>{$('answerInput').parentNode.style.borderColor='';$('hintText').style.color='';$('hintText').textContent=deck[round]?.hint||''});$('replayButton').addEventListener('click',replayFlight);$('resultContinueButton').addEventListener('click',continueAfterResult);$('flightLogButton').addEventListener('click',openFlightLog);$('closeFlightLog').addEventListener('click',closeFlightLog);$('pauseButton').addEventListener('click',()=>{if(isPaused)resumeFlight();else pauseFlight()});$('resumeButton').addEventListener('click',resumeFlight);$('soundButton').addEventListener('click',()=>setSoundEnabled(!soundEnabled,{preview:true}));$('analyticsAcceptButton').addEventListener('click',()=>{setAnalyticsConsent('granted');$('analyticsConsent').classList.add('is-hidden')});$('analyticsRejectButton').addEventListener('click',()=>{setAnalyticsConsent('denied');$('analyticsConsent').classList.add('is-hidden')});$('certificateButton').addEventListener('click',downloadFlightCertificate);$('shareButton').addEventListener('click',async()=>{let text=`ASCENT ✦ ${score}/700 points. I made it to ${current().name}. Think rare. Fly farther.`;try{await navigator.clipboard.writeText(text);$('shareButton').textContent='COPIED ✓'}catch(e){$('shareButton').textContent='COPY UNAVAILABLE'}setTimeout(()=>$('shareButton').textContent='COPY RESULT',2200)});
+$('startButton').addEventListener('click',beginBigQuiz);$('dailyQuizButton').addEventListener('click',beginDailyQuiz);$('answerForm').addEventListener('submit',e=>{e.preventDefault();const raw=$('answerInput').value.trim();if(raw)lockAnswer(raw)});$('answerInput').addEventListener('input',()=>{if(pendingCorrection)clearCorrectionPreview();$('answerInput').parentNode.style.borderColor='';$('hintText').style.color='';const prompt=deck[round];$('hintText').textContent=answerModeFor(prompt)==='precision'?'Fixed-answer fact · one accepted answer is worth a full 100 points.':prompt?.hint||'';});$('replayButton').addEventListener('click',replayFlight);$('resultContinueButton').addEventListener('click',continueAfterResult);$('flightLogButton').addEventListener('click',openFlightLog);$('closeFlightLog').addEventListener('click',closeFlightLog);$('pauseButton').addEventListener('click',()=>{if(isPaused)resumeFlight();else pauseFlight()});$('resumeButton').addEventListener('click',resumeFlight);$('soundButton').addEventListener('click',()=>setSoundEnabled(!soundEnabled,{preview:true}));$('analyticsAcceptButton').addEventListener('click',()=>{setAnalyticsConsent('granted');$('analyticsConsent').classList.add('is-hidden')});$('analyticsRejectButton').addEventListener('click',()=>{setAnalyticsConsent('denied');$('analyticsConsent').classList.add('is-hidden')});$('certificateButton').addEventListener('click',downloadFlightCertificate);$('shareButton').addEventListener('click',async()=>{let text=`ASCENT ✦ ${score}/700 points. I made it to ${current().name}. Think rare. Fly farther.`;try{await navigator.clipboard.writeText(text);$('shareButton').textContent='COPIED ✓'}catch(e){$('shareButton').textContent='COPY UNAVAILABLE'}setTimeout(()=>$('shareButton').textContent='COPY RESULT',2200)});
 const modal=$('helpModal'),flightLogModal=$('flightLogModal');$('helpButton').addEventListener('click',()=>{modal.classList.remove('is-hidden');$('closeHelp').focus()});$('closeHelp').addEventListener('click',()=>modal.classList.add('is-hidden'));modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.add('is-hidden')});flightLogModal.addEventListener('click',e=>{if(e.target===flightLogModal)closeFlightLog()});document.addEventListener('keydown',e=>{const typing=Boolean(e.target?.matches?.('input, textarea, select')||e.target?.isContentEditable);if(isPaused&&e.key==='Tab'){e.preventDefault();$('resumeButton').focus({preventScroll:true});return}if(e.key==='Escape'){if(isPaused){e.preventDefault();resumeFlight();return}modal.classList.add('is-hidden');closeFlightLog();return}if((e.key==='p'||e.key==='P')&&state==='play'&&!typing&&modal.classList.contains('is-hidden')&&flightLogModal.classList.contains('is-hidden')){e.preventDefault();if(isPaused)resumeFlight();else pauseFlight()}});window.addEventListener('resize',view);
 initAnalyticsConsent();updateMissionControl();$('world').style.transition='none';sceneInit();show('intro');requestAnimationFrame(()=>requestAnimationFrame(()=>$('world').style.transition=''));setTimeout(sendComet,1200);setTimeout(sendSatellite,1900);setInterval(()=>{sendComet();if(score>=420&&Math.random()<.35)sendUfo()},4200);setInterval(sendSatellite,7800);
 })();

@@ -52,6 +52,20 @@
     }
   });
 
+  const GAME_MODES = Object.freeze({
+    word_sprint: Object.freeze({key: 'word_sprint', title: 'WORD SPRINT', label: 'WORD SPRINT', description: 'Name as many valid words as you can in one live 25-second category race.', tag: 'FAST WORDS · 25 SEC'}),
+    letter_lock: Object.freeze({key: 'letter_lock', title: 'LETTER LOCK', label: 'LETTER LOCK', description: 'Race to name category words that begin with the same signal letter.', tag: 'CATEGORY + LETTER'}),
+    word_chain: Object.freeze({key: 'word_chain', title: 'WORD CHAIN', label: 'WORD CHAIN', description: 'Build one shared word chain: each new category word starts with the last word’s final letter.', tag: 'KEEP THE CHAIN ALIVE'}),
+    signal_scramble: Object.freeze({key: 'signal_scramble', title: 'SIGNAL SCRAMBLE', label: 'SIGNAL SCRAMBLE', description: 'Race to decode a scrambled English word before the clock ends.', tag: 'UNSCRAMBLE FIRST'}),
+    math_dash: Object.freeze({key: 'math_dash', title: 'MATH DASH', label: 'MATH DASH', description: 'Crack a quick arithmetic challenge. The server checks every answer.', tag: 'CRUNCH THE NUMBERS'}),
+    number_sequence: Object.freeze({key: 'number_sequence', title: 'NUMBER SEQUENCE', label: 'NUMBER SEQUENCE', description: 'Spot the fixed-step pattern and type the next number.', tag: 'FIND THE NEXT STEP'}),
+    memory_matrix: Object.freeze({key: 'memory_matrix', title: 'MEMORY MATRIX', label: 'MEMORY MATRIX', description: 'Study a short signal sequence, then type it back from memory.', tag: 'WATCH · REPEAT'}),
+    cipher_pulse: Object.freeze({key: 'cipher_pulse', title: 'CIPHER PULSE', label: 'CIPHER PULSE', description: 'Decode a Caesar-shifted word using the displayed shift key.', tag: 'BREAK THE CODE'}),
+    prime_pulse: Object.freeze({key: 'prime_pulse', title: 'PRIME PULSE', label: 'PRIME PULSE', description: 'Classify a server-picked number as prime or composite.', tag: 'PRIME OR COMPOSITE'}),
+    reaction_gate: Object.freeze({key: 'reaction_gate', title: 'REACTION GATE', label: 'REACTION GATE', description: 'Wait for green, then tap fast. A false start locks your run at zero.', tag: 'WAIT FOR GREEN'})
+  });
+  const GAME_PREFERENCE_KEY = 'ascent-versus-game-v1';
+
   const DRONES = Object.freeze({
     aurora: Object.freeze({key: 'aurora', name: 'AURORA', model: 'ARC-01 · LIGHT RUNNER', flavor: 'Lights up the lane.'}),
     comet: Object.freeze({key: 'comet', name: 'COMET', model: 'BRN-02 · BREAKAWAY', flavor: 'First into the opening.'}),
@@ -79,7 +93,11 @@
   const screens = ['config','entry','lobby','round','results'];
   let session = readSession();
   let selectedDroneKey = readDronePreference();
+  let selectedGameKey = readGamePreference();
   let roomState = null;
+  let memoryRevealUntil = 0;
+  let reactionLocked = false;
+  let reactionFalseStart = false;
   let syncTimer = null;
   let clockTimer = null;
   let syncInFlight = false;
@@ -158,6 +176,59 @@
 
   function storeDronePreference(key) {
     try { localStorage.setItem(DRONE_PREFERENCE_KEY, droneFor(key).key); } catch (error) {}
+  }
+
+  function gameModeFor(key) {
+    return GAME_MODES[String(key || '').toLowerCase()] || GAME_MODES.word_sprint;
+  }
+
+  function readGamePreference() {
+    try {
+      const stored = localStorage.getItem(GAME_PREFERENCE_KEY);
+      return GAME_MODES[stored] ? stored : 'word_sprint';
+    } catch (error) {
+      return 'word_sprint';
+    }
+  }
+
+  function storeGamePreference(key) {
+    try { localStorage.setItem(GAME_PREFERENCE_KEY, gameModeFor(key).key); } catch (error) {}
+  }
+
+  function renderGamePicker() {
+    const picker = $('gamePicker');
+    if (!picker) return;
+    const fragment = document.createDocumentFragment();
+    Object.values(GAME_MODES).forEach((mode, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'game-card';
+      button.dataset.gameKey = mode.key;
+      button.setAttribute('aria-pressed', 'false');
+      button.setAttribute('aria-label', `${mode.title}. ${mode.description}`);
+      button.innerHTML = `<span class="game-card-index">${String(index + 1).padStart(2, '0')}</span><strong>${mode.title}</strong><span class="game-card-description">${mode.description}</span><small>${mode.tag}</small>`;
+      button.addEventListener('click', () => selectGame(mode.key));
+      fragment.appendChild(button);
+    });
+    picker.replaceChildren(fragment);
+    updateGamePicker();
+  }
+
+  function updateGamePicker() {
+    const mode = gameModeFor(selectedGameKey);
+    document.querySelectorAll('.game-card[data-game-key]').forEach(button => {
+      const selected = button.dataset.gameKey === mode.key;
+      button.classList.toggle('is-selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+    const note = $('gameSelectionNote');
+    if (note) note.textContent = `${mode.title} SELECTED · ${mode.description}`;
+  }
+
+  function selectGame(key) {
+    selectedGameKey = gameModeFor(key).key;
+    storeGamePreference(selectedGameKey);
+    updateGamePicker();
   }
 
   function droneSvg(key) {
@@ -383,7 +454,9 @@
   }
 
   function labelForAnswer(answer) {
-    return String(answer || '').replace(/\b\w/g, character => character.toUpperCase());
+    const value = String(answer || '');
+    if (/^[UDLR]{6}$/i.test(value)) return [...value.toUpperCase()].map(signal => ({U:'↑',D:'↓',L:'←',R:'→'}[signal])).join(' ');
+    return value.replace(/\b\w/g, character => character.toUpperCase());
   }
 
   function renderChips(target, answers) {
@@ -429,8 +502,11 @@
   }
 
   function renderLobby() {
+    const mode = gameModeFor(roomState.game_key);
     $('roomCode').textContent = roomState.room_code;
     $('roomCodeCopy').dataset.code = roomState.room_code;
+    $('lobbyModeLabel').textContent = mode.title;
+    $('lobbyGameCopy').textContent = mode.description;
     renderPlayerSlots();
     const twoPlayers = roomState.players.length === 2;
     const twoConnected = twoPlayers && roomState.players.every(player => player.is_connected !== false);
@@ -438,24 +514,131 @@
     $('startSprintButton').classList.toggle('is-hidden', !host);
     $('lobbyGuestNote').classList.toggle('is-hidden', host);
     $('startSprintButton').disabled = !twoConnected;
-    $('startSprintButton').querySelector('span').textContent = twoConnected ? 'START 25 SEC SPRINT' : twoPlayers ? 'OPPONENT RECONNECTING' : 'WAITING FOR OPPONENT';
-    $('lobbyGuestNote').textContent = twoConnected ? 'HOST IS ARMING THE FIRST SPRINT.' : twoPlayers ? 'HOST IS WAITING FOR YOUR SIGNAL TO RETURN.' : 'WAITING FOR THE HOST TO SHARE THIS ROOM.';
+    $('startSprintButton').querySelector('span').textContent = twoConnected ? `START ${mode.title}` : twoPlayers ? 'OPPONENT RECONNECTING' : 'WAITING FOR OPPONENT';
+    $('lobbyGuestNote').textContent = twoConnected ? 'HOST IS ARMING THE FIRST ROUND.' : twoPlayers ? 'HOST IS WAITING FOR YOUR SIGNAL TO RETURN.' : 'WAITING FOR THE HOST TO SHARE THIS ROOM.';
     showScreen('lobby');
   }
 
   function renderRound() {
+    const mode = gameModeFor(roomState.game_key);
     const category = CATEGORIES[roomState.category_key];
     const self = ownPlayer();
     const other = opponent();
+    const gameKey = mode.key;
     if (lastRoundNumber !== roomState.round_number) {
       lastRoundNumber = roomState.round_number;
       localAnswerKeys = new Set();
+      reactionLocked = false;
+      reactionFalseStart = false;
       $('sprintAnswer').value = '';
+      memoryRevealUntil = gameKey === 'memory_matrix'
+        ? (Date.parse(roomState.round_starts_at || '') || 0)
+        : 0;
       renderChips($('liveAnswers'), []);
     }
+
     $('roundNumber').textContent = `ROUND ${String(roomState.round_number).padStart(2, '0')}`;
-    $('roundCategory').textContent = category?.title || roomState.category_title || 'CATEGORY SIGNAL';
-    $('roundHint').textContent = category?.hint || roomState.category_hint || 'Name as many accepted words as you can.';
+    $('roundGameLabel').textContent = mode.title;
+    const wordCategoryMode = ['word_sprint', 'letter_lock', 'word_chain'].includes(gameKey);
+    $('roundCategory').textContent = wordCategoryMode
+      ? (category?.title || roomState.category_title || 'CATEGORY SIGNAL')
+      : mode.title;
+    $('roundHint').textContent = gameKey === 'word_chain'
+      ? roomState.challenge_data?.chain_complete
+        ? `The shared chain ends at ${String(roomState.challenge_data.last_word || '').toUpperCase()}; no unused category word continues it.`
+        : `${category?.hint || roomState.category_hint || 'Name an accepted category word.'} ${roomState.challenge_data?.last_word ? `The chain is at ${String(roomState.challenge_data.last_word).toUpperCase()}. ` : 'Start the shared chain. '}Next word begins with ${roomState.challenge_data?.letter || 'the signal letter'}.`
+      : ['word_sprint', 'letter_lock'].includes(gameKey)
+        ? (category?.hint || roomState.category_hint || 'Name as many accepted words as you can.')
+        : ({
+            signal_scramble: category?.title ? `${category.title} · ${category.hint} Decode the word for one point.` : 'Rebuild the hidden word from its scrambled letters.',
+            math_dash: 'Solve the arithmetic signal. The room server checks your answer.',
+            number_sequence: 'Spot the fixed-size jump between each number, then complete the pattern.',
+            memory_matrix: 'Watch the arrows, then type the matching U, D, L and R sequence.',
+            cipher_pulse: category?.title ? `${category.title} · ${category.hint} Move each cipher letter backward by the number shown.` : 'Move each cipher letter backward by the number shown.',
+            prime_pulse: 'Decide whether the server-picked number is prime or composite.',
+            reaction_gate: 'Wait for the green flash. Tap as fast as you can; an early tap locks zero points.'
+          }[gameKey] || 'Name as many accepted words as you can.');
+
+    const challengeCard = $('challengeCard');
+    const challengeTitle = $('challengeTitle');
+    const challengeValue = $('challengeValue');
+    challengeCard.classList.toggle('is-hidden', gameKey === 'word_sprint' || gameKey === 'reaction_gate');
+    challengeValue.classList.remove('is-concealed', 'is-letter');
+    if (gameKey === 'letter_lock' || gameKey === 'word_chain') {
+      const chainComplete = gameKey === 'word_chain' && Boolean(roomState.challenge_data?.chain_complete);
+      challengeTitle.textContent = chainComplete ? 'CHAIN COMPLETE' : gameKey === 'word_chain' ? 'NEXT WORD MUST START WITH' : 'LOCK ON THIS STARTING LETTER';
+      challengeValue.textContent = chainComplete
+        ? String(roomState.challenge_data?.last_word || '—').toUpperCase()
+        : roomState.challenge_data?.letter || '—';
+      if (gameKey === 'letter_lock' || !chainComplete) challengeValue.classList.add('is-letter');
+    } else if (gameKey === 'signal_scramble') {
+      challengeTitle.textContent = 'UNSCRAMBLE THE SIGNAL';
+      challengeValue.textContent = String(roomState.challenge_data?.scramble || '').split('').join(' ');
+    } else if (gameKey === 'math_dash') {
+      challengeTitle.textContent = 'CRACK THE EQUATION';
+      challengeValue.textContent = roomState.challenge_prompt || '—';
+    } else if (gameKey === 'number_sequence') {
+      challengeTitle.textContent = 'FIND THE NEXT NUMBER';
+      challengeValue.textContent = roomState.challenge_prompt || '—';
+    } else if (gameKey === 'memory_matrix') {
+      challengeTitle.textContent = 'MEMORIZE THIS FLIGHT PATH';
+      const sequence = String(roomState.challenge_data?.sequence || '');
+      challengeValue.textContent = sequence
+        ? sequence.split('').map(signal => ({U:'↑',D:'↓',L:'←',R:'→'}[signal] || signal)).join('  ')
+        : 'SEQUENCE HIDDEN';
+    } else if (gameKey === 'cipher_pulse') {
+      challengeTitle.textContent = `CAESAR SHIFT · MOVE BACK ${roomState.challenge_data?.shift || '—'}`;
+      challengeValue.textContent = String(roomState.challenge_data?.cipher || '—').split('').join(' ');
+    } else if (gameKey === 'prime_pulse') {
+      challengeTitle.textContent = 'PRIME OR COMPOSITE?';
+      challengeValue.textContent = roomState.challenge_prompt || '—';
+    } else {
+      challengeValue.textContent = '—';
+    }
+
+    $('answerForm').classList.toggle('is-hidden', gameKey === 'reaction_gate');
+    $('reactionCard').classList.toggle('is-hidden', gameKey !== 'reaction_gate');
+    $('sprintAnswer').placeholder = ({
+      word_sprint: 'TYPE A CATEGORY WORD…',
+      letter_lock: `WORD STARTING WITH ${roomState.challenge_data?.letter || '…'}…`,
+      word_chain: `WORD STARTING WITH ${roomState.challenge_data?.letter || '…'}…`,
+      signal_scramble: 'TYPE THE UNSCRAMBLED WORD…',
+      math_dash: 'TYPE THE NUMBER…',
+      number_sequence: 'ENTER THE NEXT NUMBER…',
+      memory_matrix: 'TYPE THE U D L R SEQUENCE…',
+      cipher_pulse: 'TYPE THE DECODED WORD…',
+      prime_pulse: 'TYPE PRIME OR COMPOSITE…'
+    }[gameKey] || 'TYPE YOUR ANSWER…');
+    $('answerSubmit').textContent = ({
+      word_sprint: 'LOCK +1',
+      letter_lock: 'LOCK +1',
+      word_chain: 'CHAIN +1',
+      signal_scramble: 'DECODE',
+      math_dash: 'SOLVE',
+      number_sequence: 'COMPLETE',
+      memory_matrix: 'REPLAY',
+      cipher_pulse: 'DECODE',
+      prime_pulse: 'CLASSIFY'
+    }[gameKey] || 'SUBMIT');
+    $('roundFoot').textContent = gameKey === 'word_sprint'
+      ? 'Only words in the displayed category count. Rejected typing stays on your device; only accepted words reach the room service.'
+      : gameKey === 'letter_lock'
+        ? 'Every answer must belong to the displayed English category and start with the glowing letter. Accepted words are checked again by Supabase.'
+        : gameKey === 'word_chain'
+          ? 'Both players add to one shared chain. Use a unique category word that starts with the current letter; the room server advances the signal after each lock.'
+          : gameKey === 'signal_scramble' || gameKey === 'cipher_pulse'
+            ? 'The target stays hidden on the room server until results. Your guess is checked there; rejected guesses are not stored.'
+            : gameKey === 'math_dash' || gameKey === 'number_sequence' || gameKey === 'prime_pulse'
+              ? 'The puzzle is generated for this round and validated by Supabase. Rejected guesses are not stored.'
+              : gameKey === 'memory_matrix'
+                ? 'Memorize the arrow path, then type its U, D, L and R codes in order. The room service checks the full sequence.'
+                : 'Reaction time and round points are measured by the Supabase server clock.';
+
+    const reactionButton = $('reactionButton');
+    reactionButton.disabled = true;
+    reactionButton.classList.remove('is-live', 'is-false-start');
+    reactionButton.textContent = reactionFalseStart ? 'FALSE START · ZERO' : reactionLocked ? 'REACTION LOCKED' : 'WAIT FOR GREEN';
+    $('reactionSignal').textContent = reactionFalseStart ? 'FALSE START' : reactionLocked ? 'LOCKED' : 'STANDBY';
     if (self) renderDroneBadge($('yourDrone'), playerDrone(self).key); else renderEmptyDroneBadge($('yourDrone'));
     if (other) renderDroneBadge($('opponentDrone'), playerDrone(other).key); else renderEmptyDroneBadge($('opponentDrone'));
     $('yourName').textContent = playerIdentity(self, 'YOU');
@@ -468,26 +651,32 @@
   }
 
   function renderResults() {
+    const mode = gameModeFor(roomState.game_key);
     const self = ownPlayer();
     const other = opponent();
     const ownRound = Number(self?.round_score || 0);
     const otherRound = Number(other?.round_score || 0);
     const headline = ownRound === otherRound ? 'DEAD<br><em>EVEN.</em>' : ownRound > otherRound ? 'YOU TOOK<br><em>THE ROUND.</em>' : 'THEY TOOK<br><em>THE ROUND.</em>';
     $('resultHeadline').innerHTML = headline;
-    $('resultRound').textContent = `ROUND ${String(roomState.round_number).padStart(2, '0')} · ${CATEGORIES[roomState.category_key]?.title || roomState.category_title || 'CATEGORY'}`;
+    $('resultRound').textContent = `ROUND ${String(roomState.round_number).padStart(2, '0')} · ${mode.title}`;
+    const wordRace = ['word_sprint', 'letter_lock', 'word_chain'].includes(mode.key);
+    $('resultListYouTitle').textContent = mode.key === 'reaction_gate' ? 'YOUR REACTION' : wordRace ? 'YOUR LOCKED WORDS' : 'YOUR ANSWER';
+    $('resultListOpponentTitle').textContent = mode.key === 'reaction_gate' ? 'THEIR REACTION' : wordRace ? 'THEIR LOCKED WORDS' : 'THEIR ANSWER';
     if (self) renderDroneBadge($('resultYouDrone'), playerDrone(self).key); else renderEmptyDroneBadge($('resultYouDrone'));
     if (other) renderDroneBadge($('resultOpponentDrone'), playerDrone(other).key); else renderEmptyDroneBadge($('resultOpponentDrone'));
     $('resultYouName').textContent = playerIdentity(self, 'YOU');
     $('resultOpponentName').textContent = playerIdentity(other, 'OPPONENT');
     $('resultYouScore').textContent = String(ownRound).padStart(2, '0');
     $('resultOpponentScore').textContent = String(otherRound).padStart(2, '0');
-    $('resultTotal').textContent = `TOTAL · ${String(self?.score || 0).padStart(2, '0')} — ${String(other?.score || 0).padStart(2, '0')}`;
+    $('resultTotal').textContent = `TOTAL POINTS · ${String(self?.score || 0)} — ${String(other?.score || 0)}`;
     const answerMap = roomState.answers || {};
     renderChips($('resultYourAnswers'), answerMap[self?.id] || []);
     renderChips($('resultOpponentAnswers'), answerMap[other?.id] || []);
     const host = Boolean(roomState.you?.is_host);
     $('nextSprintButton').classList.toggle('is-hidden', !host);
+    $('nextSprintButton').querySelector('span').textContent = `NEXT ${mode.title}`;
     $('resultGuestNote').classList.toggle('is-hidden', host);
+    $('resultGuestNote').textContent = 'HOST IS ARMING THE NEXT ROUND.';
     showScreen('results');
   }
 
@@ -516,6 +705,7 @@
 
   function updateRoundClock() {
     if (!roomState || roomState.phase !== 'playing') return;
+    const mode = gameModeFor(roomState.game_key);
     const startsAt = Date.parse(roomState.round_starts_at || '');
     const endsAt = Date.parse(roomState.round_ends_at || '');
     const now = roomNow();
@@ -523,19 +713,88 @@
     const remaining = Number.isFinite(endsAt) ? Math.max(0, Math.ceil((endsAt - now) / 1000)) : ROUND_LENGTH_SECONDS;
     const input = $('sprintAnswer');
     const submit = $('answerSubmit');
+
+    if (mode.key === 'reaction_gate') {
+      const goAt = Date.parse(roomState.challenge_data?.go_at || '');
+      const waitingForGreen = Number.isFinite(goAt) && now < goAt;
+      const live = !beforeStart && !waitingForGreen && remaining > 0 && !reactionLocked;
+      const canTap = !beforeStart && remaining > 0 && !reactionLocked;
+      $('reactionButton').disabled = !canTap;
+      $('reactionButton').classList.toggle('is-live', live);
+      $('reactionButton').classList.toggle('is-false-start', reactionFalseStart);
+      if (reactionLocked) {
+        $('reactionButton').textContent = reactionFalseStart ? 'FALSE START · ZERO' : 'REACTION LOCKED';
+      } else if (live) {
+        $('reactionButton').textContent = 'TAP NOW';
+        $('reactionSignal').textContent = 'GO';
+      } else if (canTap) {
+        $('reactionButton').textContent = 'TOO SOON · WAIT';
+        $('reactionSignal').textContent = 'HOLD';
+      } else {
+        $('reactionButton').textContent = 'WAIT FOR GREEN';
+        $('reactionSignal').textContent = 'STANDBY';
+      }
+      if (beforeStart) {
+        $('roundTimer').textContent = String(Math.max(0, Math.ceil((startsAt - now) / 1000))).padStart(2, '0');
+        $('roundTimerLabel').textContent = 'ARMING';
+        $('roundStateText').textContent = 'HOLD STEADY. THE SIGNAL IS RANDOMIZED.';
+      } else if (waitingForGreen) {
+        $('roundTimer').textContent = String(Math.max(0, Math.ceil((goAt - now) / 1000))).padStart(2, '0');
+        $('roundTimerLabel').textContent = 'HOLD';
+        $('roundStateText').textContent = 'WAIT FOR GREEN. DO NOT FALSE-START.';
+      } else {
+        $('roundTimer').textContent = String(remaining).padStart(2, '0');
+        $('roundTimerLabel').textContent = remaining ? 'REACT' : 'LOCKING';
+        $('roundStateText').textContent = remaining ? 'GREEN SIGNAL. TAP NOW — THE SERVER CLOCK TIMES YOUR LOCK.' : 'TIME. LOCKING BOTH REACTION SCORES.';
+      }
+      if (remaining === 0) void syncRoom();
+      return;
+    }
+
+    if (mode.key === 'memory_matrix') {
+      const concealed = !memoryRevealUntil || now >= memoryRevealUntil;
+      const challengeValue = $('challengeValue');
+      challengeValue.classList.remove('is-concealed');
+      challengeValue.setAttribute('aria-hidden', 'false');
+      $('challengeTitle').textContent = concealed ? 'REBUILD THIS FLIGHT PATH FROM MEMORY' : 'MEMORIZE THIS FLIGHT PATH';
+      if (concealed) {
+        challengeValue.textContent = 'SEQUENCE HIDDEN';
+        if (roomState.challenge_data?.sequence) {
+          const {sequence, ...safeChallengeData} = roomState.challenge_data;
+          roomState.challenge_data = safeChallengeData;
+        }
+      }
+    }
+
     if (beforeStart) {
       $('roundTimer').textContent = String(Math.max(0, Math.ceil((startsAt - now) / 1000))).padStart(2, '0');
       $('roundTimerLabel').textContent = 'GET READY';
-      $('roundStateText').textContent = 'SAME CATEGORY. SAME CLOCK. GO ON ZERO.';
+      $('roundStateText').textContent = 'SAME ROOM. SAME SERVER CLOCK. GO ON ZERO.';
       input.disabled = true;
       submit.disabled = true;
       return;
     }
+
     $('roundTimer').textContent = String(remaining).padStart(2, '0');
     $('roundTimerLabel').textContent = remaining ? 'SECONDS' : 'LOCKING';
-    $('roundStateText').textContent = remaining ? 'TYPE A WORD · PRESS ENTER · KEEP MOVING' : 'TIME. LOCKING BOTH SCOREBOARDS.';
-    input.disabled = remaining === 0;
-    submit.disabled = remaining === 0;
+    const chainComplete = mode.key === 'word_chain' && Boolean(roomState.challenge_data?.chain_complete);
+    $('roundStateText').textContent = chainComplete
+      ? 'CHAIN COMPLETE · WAITING FOR ROUND RESULTS.'
+      : remaining
+        ? mode.key === 'word_sprint' ? 'TYPE VALID WORDS · KEEP MOVING.'
+          : mode.key === 'letter_lock' ? `LOCK CATEGORY WORDS THAT START WITH ${roomState.challenge_data?.letter || 'THE SIGNAL LETTER'}.`
+            : mode.key === 'word_chain' ? `ADD A UNIQUE CATEGORY WORD STARTING WITH ${roomState.challenge_data?.letter || 'THE CURRENT LETTER'}.`
+              : mode.key === 'signal_scramble' ? 'UNSCRAMBLE IT BEFORE YOUR RIVAL.'
+                : mode.key === 'math_dash' ? 'CRACK THE EQUATION · SUBMIT YOUR NUMBER.'
+                  : mode.key === 'number_sequence' ? 'FIND THE CONSTANT STEP · COMPLETE THE SERIES.'
+                    : mode.key === 'cipher_pulse' ? 'SHIFT EACH LETTER BACK · DECODE THE SIGNAL.'
+                      : mode.key === 'prime_pulse' ? 'PRIME OR COMPOSITE? LOCK YOUR CLASSIFICATION.'
+                        : 'THE SEQUENCE IS HIDDEN · REBUILD IT FROM MEMORY.'
+        : 'TIME. LOCKING BOTH SCOREBOARDS.';
+    const oneAnswer = ['signal_scramble', 'math_dash', 'number_sequence', 'memory_matrix', 'cipher_pulse', 'prime_pulse'].includes(mode.key);
+    const answered = oneAnswer && localAnswerKeys.size > 0;
+    input.disabled = remaining === 0 || answered || chainComplete;
+    submit.disabled = remaining === 0 || answered || chainComplete;
     if (remaining === 0) void syncRoom();
   }
 
@@ -577,6 +836,9 @@
     serverClockOffsetMs = 0;
     lastRoundNumber = null;
     localAnswerKeys = new Set();
+    memoryRevealUntil = 0;
+    reactionLocked = false;
+    reactionFalseStart = false;
     storeSession(null);
     showScreen('entry');
     setStatus(message, message ? 'error' : '');
@@ -600,7 +862,7 @@
       for (let attempt = 0; attempt < 6 && !next; attempt++) {
         const roomCode = makeRoomCode();
         try {
-          next = await rpc('ascent_create_room', {p_room_code: roomCode, p_player_name: name, p_player_secret: playerSecret, p_pilot_key: drone.key});
+          next = await rpc('ascent_create_game_room', {p_room_code: roomCode, p_player_name: name, p_player_secret: playerSecret, p_pilot_key: drone.key, p_game_key: gameModeFor(selectedGameKey).key});
         } catch (error) {
           lastError = error;
           if (!/duplicate|unique/i.test(friendlyError(error))) throw error;
@@ -650,7 +912,7 @@
     if (!session || !roomState?.you?.is_host) return;
     const button = $('startSprintButton');
     button.disabled = true;
-    setStatus('SYNCING THE CATEGORY…');
+    setStatus('SYNCING THE NEXT ROUND…');
     try {
       const next = await rpc('ascent_start_round', {
         p_room_code: session.roomCode,
@@ -668,24 +930,64 @@
   async function submitAnswer(event) {
     event.preventDefault();
     if (!session || roomState?.phase !== 'playing') return;
+    const mode = gameModeFor(roomState.game_key);
     const input = $('sprintAnswer');
-    const answerKey = resolveWord(roomState.category_key, input.value);
-    if (!answerKey) {
-      setStatus('NOT IN THIS CATEGORY. TRY ANOTHER WORD.', 'error');
-      input.select();
-      return;
+    let answerKey = input.value.trim();
+
+    const wordRace = ['word_sprint', 'letter_lock', 'word_chain'].includes(mode.key);
+    if (wordRace) {
+      answerKey = resolveWord(roomState.category_key, input.value);
+      if (!answerKey) {
+        setStatus('NOT IN THIS CATEGORY. TRY ANOTHER WORD.', 'error');
+        input.select();
+        return;
+      }
+      if (mode.key !== 'word_sprint' && !answerKey.toLowerCase().startsWith(String(roomState.challenge_data?.letter || '').toLowerCase())) {
+        setStatus(`WRONG STARTING LETTER. FIND A WORD THAT STARTS WITH ${roomState.challenge_data?.letter || 'THE SIGNAL'}.`, 'error');
+        input.select();
+        return;
+      }
+      if (localAnswerKeys.has(answerKey)) {
+        setStatus('YOU ALREADY USED THAT WORD THIS ROUND.', 'error');
+        input.select();
+        return;
+      }
+    } else if (['signal_scramble', 'cipher_pulse'].includes(mode.key)) {
+      answerKey = answerKey.toLowerCase().replace(/\s+/g, ' ');
+      if (!/^[a-z]{4,10}$/.test(answerKey)) {
+        setStatus('TYPE THE DECODED WORD USING LETTERS ONLY.', 'error');
+        input.select();
+        return;
+      }
+    } else if (['math_dash', 'number_sequence'].includes(mode.key)) {
+      if (!/^-?\d{1,3}$/.test(answerKey)) {
+        setStatus('ENTER A WHOLE NUMBER FROM −999 TO 999.', 'error');
+        input.select();
+        return;
+      }
+    } else if (mode.key === 'prime_pulse') {
+      answerKey = answerKey.toLowerCase();
+      if (!['prime', 'composite'].includes(answerKey)) {
+        setStatus('TYPE PRIME OR COMPOSITE.', 'error');
+        input.select();
+        return;
+      }
+    } else if (mode.key === 'memory_matrix') {
+      answerKey = answerKey.toUpperCase().replace(/\s+/g, '');
+      if (!/^[UDLR]{6}$/.test(answerKey)) {
+        setStatus('TYPE SIX SIGNALS USING ONLY U, D, L AND R.', 'error');
+        input.select();
+        return;
+      }
     }
-    if (localAnswerKeys.has(answerKey)) {
-      setStatus('YOU ALREADY USED THAT WORD THIS ROUND.', 'error');
-      input.select();
-      return;
-    }
+
     const startsAt = Date.parse(roomState.round_starts_at || '');
     const endsAt = Date.parse(roomState.round_ends_at || '');
     if ((Number.isFinite(startsAt) && roomNow() < startsAt) || (Number.isFinite(endsAt) && roomNow() > endsAt)) {
       setStatus('THE ANSWER WINDOW IS CLOSED.', 'error');
       return;
     }
+
     const button = $('answerSubmit');
     button.disabled = true;
     try {
@@ -696,20 +998,67 @@
         p_answer_key: answerKey
       });
       if (!result?.accepted) {
-        setStatus(result?.reason || 'THAT WORD WAS ALREADY COUNTED.', 'error');
+        setStatus(result?.reason || 'ANSWER NOT LOCKED. TRY AGAIN.', 'error');
+        input.select();
+        if (mode.key === 'word_chain') void syncRoom();
         return;
       }
       localAnswerKeys.add(answerKey);
-      input.value = '';
+      if (wordRace) {
+        input.value = '';
+        setStatus(mode.key === 'word_chain' ? 'CHAIN LINK ADDED · +1 POINT.' : '+1 LOCKED IN.', 'success');
+      } else {
+        setStatus(`PUZZLE SOLVED · +${result.points || 1} POINT.`, 'success');
+      }
       renderChips($('liveAnswers'), [...localAnswerKeys]);
-      setStatus('+1 LOCKED IN.', 'success');
+      updateRoundClock();
       pokeRealtime();
       void syncRoom();
     } catch (error) {
       setStatus(friendlyError(error), 'error');
     } finally {
-      button.disabled = false;
-      input.focus({preventScroll: true});
+      if ((roomState?.phase === 'playing' && localAnswerKeys.size === 0) || wordRace) {
+        button.disabled = false;
+        if (!input.disabled) input.focus({preventScroll: true});
+      }
+    }
+  }
+
+  async function submitReaction() {
+    if (!session || roomState?.phase !== 'playing' || gameModeFor(roomState.game_key).key !== 'reaction_gate' || reactionLocked) return;
+    const button = $('reactionButton');
+    if (button.disabled) return;
+    button.disabled = true;
+    button.textContent = 'LOCKING TIME…';
+    try {
+      const result = await rpc('ascent_react', {
+        p_room_code: session.roomCode,
+        p_player_secret: session.playerSecret,
+        p_round_number: roomState.round_number
+      });
+      if (result?.false_start) {
+        reactionLocked = true;
+        reactionFalseStart = true;
+        $('reactionSignal').textContent = 'FALSE START';
+        setStatus('FALSE START · ZERO POINTS. HOLD FOR GREEN NEXT TIME.', 'error');
+      } else if (result?.accepted) {
+        reactionLocked = true;
+        localAnswerKeys.add(result.answer_key || `${result.reaction_ms} MS`);
+        $('reactionSignal').textContent = `${result.reaction_ms} MS`;
+        setStatus(`${result.reaction_ms} MS · +${result.points} POINTS.`, 'success');
+        renderChips($('liveAnswers'), [...localAnswerKeys]);
+      } else {
+        reactionLocked = true;
+        $('reactionSignal').textContent = 'LOCKED';
+        setStatus(result?.reason || 'REACTION ALREADY LOCKED.', 'error');
+      }
+      updateRoundClock();
+      pokeRealtime();
+      void syncRoom();
+    } catch (error) {
+      reactionLocked = false;
+      setStatus(friendlyError(error), 'error');
+      updateRoundClock();
     }
   }
 
@@ -744,6 +1093,7 @@
     $('startSprintButton').addEventListener('click', startSprint);
     $('nextSprintButton').addEventListener('click', startSprint);
     $('answerForm').addEventListener('submit', submitAnswer);
+    $('reactionButton').addEventListener('click', submitReaction);
     $('roomCodeCopy').addEventListener('click', copyRoomCode);
     $('leaveRoomButton').addEventListener('click', leaveRoom);
     $('leaveResultRoomButton').addEventListener('click', leaveRoom);
@@ -752,6 +1102,7 @@
 
   function init() {
     renderDronePicker();
+    renderGamePicker();
     wireEvents();
     scheduleClock();
     if (!configIsReady()) {
@@ -770,7 +1121,10 @@
 
   window.ASCENT_VERSUS_DEBUG = Object.freeze({
     CATEGORIES,
+    GAME_MODES,
     DRONES,
+    gameModeFor,
+    selectGame,
     droneFor,
     normaliseWord,
     resolveWord,

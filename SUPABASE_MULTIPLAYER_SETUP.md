@@ -1,10 +1,10 @@
-# ASCENT Versus Sprint — Supabase setup
+# ASCENT Versus Arcade — Supabase setup
 
-ASCENT Versus Sprint uses short room codes for two players on separate devices. The static GitHub Pages site talks directly to Supabase through narrowly scoped database functions; it does **not** need a separate app server.
+ASCENT Versus Arcade uses short room codes for two players on separate devices. It now includes ten quick minigames. The static GitHub Pages site talks directly to Supabase through narrowly scoped database functions and does **not** need a separate app server.
 
 ## What you need
 
-- A free Supabase project.
+- A Supabase project.
 - Access to its **SQL Editor** and **Project Settings → API**.
 - The public Project URL and public **anon/publishable** key.
 
@@ -16,28 +16,27 @@ ASCENT Versus Sprint uses short room codes for two players on separate devices. 
 2. Choose a strong database password and keep it in Supabase only. ASCENT never needs that password.
 3. Wait until the project is ready.
 
-## 2. Install the room schema
+## 2. Install the room schema and migrations
 
-1. Open **SQL Editor** in the new project.
-2. Create a new query.
-3. Copy the complete contents of:
+1. Open **SQL Editor** in the project.
+2. Run the complete original schema in `supabase/migrations/20261121_create_ascent_versus.sql` once.
+3. Run these migrations in order after the original schema:
+   - `supabase/migrations/20261121_fix_ascent_versus_pgcrypto_schema.sql`
+   - `supabase/migrations/20261121_add_ascent_versus_drones.sql`
+   - `supabase/migrations/20261202082557_add_ascent_versus_arcade_modes.sql`
+   - `supabase/migrations/20261202084340_add_ascent_versus_extra_modes.sql`
 
-   ```text
-   supabase/migrations/20261121_create_ascent_versus.sql
-   ```
+The schema and migrations create:
 
-4. Run the query once.
-
-The migration creates:
-
-- seven English-only sprint categories, including **FACIAL EXPRESSIONS**;
-- one room table, player table (including a validated cosmetic flight-drone key), and accepted-answer table;
-- secure RPC functions for creating, joining, starting, submitting, polling, and closing a room;
+- seven English-only word categories, including **FACIAL EXPRESSIONS**;
+- private room, player, and accepted-answer tables, including validated cosmetic flight-drone keys;
+- **ten game modes**: Word Sprint, Letter Lock, Word Chain, Signal Scramble, Math Dash, Number Sequence, Memory Matrix, Cipher Pulse, Prime Pulse, and Reaction Gate;
+- secure RPC functions for room creation/joining, round starts, answer checking, reaction timing, state polling, and leaving;
 - row-level security with **no direct browser table access**.
 
-The game sends an accepted canonical word only after the browser has checked it against the displayed category. The database checks it again before awarding a point. The migration enables RLS, explicitly denies raw browser access to every table, and exposes only the narrowly scoped RPC functions that require each player’s opaque room credential.
+Supabase independently validates category words, starting letters, puzzle solutions, reaction windows, and scores against the database clock. Puzzle answers and accepted-answer lists remain private until a round closes. Memory Matrix shows its arrow sequence only during the shared three-second ready countdown; the room-state RPC removes it as soon as play begins. The browser uses narrowly scoped RPC functions that require each player's opaque room credential.
 
-> **Existing room setup?** Also run `supabase/migrations/20261121_add_ascent_versus_drones.sql`. It adds the server-validated, room-visible cosmetic drone choice used by the current Versus screen; it does not alter scoring or past answer data.
+Both Arcade migrations are additive; the four-argument legacy Word Sprint room RPC remains compatible with existing clients.
 
 ## 3. Get the two public browser values
 
@@ -59,28 +58,31 @@ window.ASCENT_MULTIPLAYER = Object.freeze({
 });
 ```
 
-Then deploy the changed file with the rest of the Versus Sprint feature. Do **not** commit a service-role key.
+Then deploy the changed file with the rest of the Versus Arcade feature. Do **not** commit a service-role key.
 
 ## How rooms work
 
 - Before opening or joining, each player selects one of six flight drones. The selection, callsign, and launch line are cosmetic only; they are visible to the other player but never affect timing, categories, or scoring.
 - A host receives a six-character code such as `N7K4QP`.
 - One guest joins with that code from another device.
-- The host starts a shared 25-second category sprint. The Supabase function selects the shared English category (avoiding the prior category when possible), and start/end timestamps plus answer acceptance are enforced by the database clock, not either player’s device clock.
-- Supabase Realtime Broadcast sends data-free “refresh” signals for faster score/state updates; the secure RPC polling fallback keeps the room correct if a browser or project blocks Broadcast. No raw game table is added to Realtime database replication.
-- Both players may score the same valid word independently; each player cannot repeat their own word.
-- Rejected input never leaves the player’s browser. Accepted canonical words, a display name, selected cosmetic drone key, room code, score, and temporary opaque room credential are used only to run the room. The credential remains in the browser session; Supabase stores only its SHA-256 hash.
-- Each open browser sends a lightweight room-state heartbeat. If the other player stops responding for about 12 seconds, the lobby labels them as reconnecting and the host cannot start a fresh sprint until they return. An explicit **Leave room** removes a guest and returns the host to the one-player lobby; a host leaving closes the room for both players.
+- The host chooses one mode before opening the room: **Word Sprint** (25-second category race), **Letter Lock** (category words match a server-chosen first letter), **Word Chain** (both players extend one shared, unique-word chain), **Signal Scramble** (decode a shuffled English word), **Math Dash** (solve an arithmetic challenge), **Number Sequence** (find the next number in a fixed-step series), **Memory Matrix** (repeat a six-arrow sequence), **Cipher Pulse** (decode a Caesar-shifted category word), **Prime Pulse** (classify a server-picked number), or **Reaction Gate** (tap only after green; false starts score zero).
+- The host starts a shared round. Supabase creates the challenge and enforces answer checks, start/end timestamps, reaction timing, and points on the database clock rather than either device clock. Word Sprint, Letter Lock, Word Chain, Signal Scramble, and Cipher Pulse use the shared English answer bank.
+- Realtime Broadcast sends data-free “refresh” signals for faster score/state updates; secure RPC polling keeps rooms correct if a browser or project blocks Broadcast. No raw game table is added to Realtime database replication.
+- Word Sprint and Letter Lock let both players score the same valid word independently; each player cannot repeat their own word. Word Chain is a single shared chain: each accepted word is unique across both players and the server advances the required starting letter. Puzzle modes award one server-checked solve per player. Reaction Gate uses the Supabase clock to measure reaction time.
+- Invalid category words are rejected locally where possible. Puzzle guesses and stale or duplicate Word Chain attempts are sent for immediate server validation but are not stored when rejected. Accepted submissions, a display name, selected cosmetic drone key, room code, score, and temporary opaque room credential are used only to run the room. The credential remains in the browser session; Supabase stores only its SHA-256 hash.
+- Each open browser sends a lightweight room-state heartbeat. If the other player stops responding for about 12 seconds, the lobby labels them as reconnecting and the host cannot start a fresh round until they return. An explicit **Leave room** removes a guest and returns the host to the one-player lobby; a host leaving closes the room for both players.
 - Rooms expire after two hours. The database cleans expired rooms when the service is used; for stricter retention, enable a scheduled Supabase cleanup that runs `select public.ascent_cleanup_expired_rooms();`.
 
 ## Verification checklist
 
 After configuration, test with two separate browsers/devices:
 
-1. Open `versus.html` on both and choose different flight drones; each player should see both cosmetic drone/callsign identities in the lobby.
-2. Host creates a room and shares the code.
-3. Guest joins.
-4. Host starts a round and both see the same category/countdown.
-5. Enter `happy`, `angry`, and another valid **FACIAL EXPRESSIONS** word.
-6. Confirm the live score updates, duplicate words for the same player are refused, and the result screen reveals both accepted lists only after time expires.
-7. Check that a direct `GET` request to a raw table is denied for the anon key; the browser should use only the RPC endpoints.
+1. Open `versus.html` on both and choose different cosmetic flight drones.
+2. Host selects any of the ten games, creates a room, and shares the six-character code; the guest joins that room on the second device.
+3. Confirm both see the same selected game and lobby players.
+4. Try Word Sprint and Letter Lock; valid category words and points should synchronize, and repeated or wrong-letter answers should not count.
+5. Try Word Chain; alternate accepted links from the shared letter and confirm a used word or stale starting letter is rejected.
+6. Try Signal Scramble, Math Dash, Number Sequence, Memory Matrix, Cipher Pulse, and Prime Pulse; correct answers should be accepted by Supabase and wrong guesses should remain unscored. For Memory Matrix, confirm the sequence disappears when the ready countdown ends.
+7. Try Reaction Gate; an early tap must score zero, while a green-light tap is timed and scored by the Supabase server.
+8. Confirm results reveal the round's accepted submissions only after it closes and that each drone remains cosmetic.
+9. Check that direct raw-table requests are denied for the anon key; the browser should use only the secure RPC endpoints.
