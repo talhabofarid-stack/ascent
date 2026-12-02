@@ -1336,7 +1336,7 @@ function setMode(m){
 
 /* ---------- Sound effects (Web Audio, on by default, toggle in the panel) ---------- */
 const SOUND_KEY = 'ascent-crew-sound-v1';
-let soundOn = loadJSON(SOUND_KEY, true) !== false;
+let soundOn = loadJSON(SOUND_KEY, false) === true; // off by default, like the homepage; the player turns it on
 let audioCtx = null;
 function getAudio(){
   if (!audioCtx){
