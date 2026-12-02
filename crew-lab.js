@@ -67,36 +67,50 @@ function label(ctx, s, x, y, size, color, align, weight){
   ctx.textBaseline = 'middle';
   ctx.fillText(s, x, y);
 }
-function drawAvatar(ctx, a, cx, cy, s){
+function drawAvatar(ctx, a, cx, cy, s, t){
+  if (t === undefined) t = performance.now() / 1000;
+  const TAU = Math.PI * 2, INK = '#0b1a2e', SKIN = '#f2c6a0';
+  const lw = Math.max(1, s * 0.07);
   ctx.save();
-  const glow = ctx.createRadialGradient(cx, cy, s * 0.5, cx, cy, s * 3.1);
-  glow.addColorStop(0, a.accent + '4d');
-  glow.addColorStop(1, a.accent + '00');
-  ctx.fillStyle = glow;
-  ctx.beginPath(); ctx.arc(cx, cy, s * 3.1, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#4b5d75';
-  rr(ctx, cx - s * 1.05, cy + s * 0.7, s * 2.1, s * 1.6, s * 0.35); ctx.fill();
-  ctx.fillStyle = a.suit;
-  rr(ctx, cx - s * 1.3, cy + s * 1.0, s * 0.5, s * 1.25, s * 0.25); ctx.fill();
-  rr(ctx, cx + s * 0.8, cy + s * 1.0, s * 0.5, s * 1.25, s * 0.25); ctx.fill();
-  rr(ctx, cx - s * 0.9, cy + s * 0.75, s * 1.8, s * 1.95, s * 0.5); ctx.fill();
+  // flat backdrop disc in the pilot's accent colour
+  ctx.fillStyle = a.accent + '26';
+  ctx.beginPath(); ctx.arc(cx, cy, s * 2.35, 0, TAU); ctx.fill();
+  // torso (flat suit with an ink outline)
+  ctx.fillStyle = a.suit; ctx.strokeStyle = INK; ctx.lineWidth = lw;
+  rr(ctx, cx - s * 0.85, cy + s * 0.85, s * 1.7, s * 1.5, s * 0.45); ctx.fill(); ctx.stroke();
+  // chest panel with the initials
   ctx.fillStyle = a.accent;
-  ctx.fillRect(cx - s * 0.9, cy + s * 0.9, s * 1.8, s * 0.12);
-  ctx.fillStyle = '#0b1a2e';
-  rr(ctx, cx - s * 0.5, cy + s * 1.1, s * 1.0, s * 0.62, s * 0.12); ctx.fill();
-  ctx.fillStyle = a.accent;
-  ctx.font = `900 ${Math.max(7, s * 0.36)}px Inter, system-ui, sans-serif`;
+  rr(ctx, cx - s * 0.45, cy + s * 1.1, s * 0.9, s * 0.5, s * 0.12); ctx.fill();
+  ctx.fillStyle = INK;
+  ctx.font = `900 ${Math.max(7, s * 0.3)}px Inter, system-ui, sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(a.initials, cx, cy + s * 1.42);
-  ctx.fillStyle = '#eef4fb';
-  ctx.beginPath(); ctx.arc(cx, cy, s, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#8aa0ba'; ctx.lineWidth = Math.max(1, s * 0.08); ctx.stroke();
-  const vg = ctx.createLinearGradient(cx - s * 0.7, cy - s * 0.5, cx + s * 0.7, cy + s * 0.6);
-  vg.addColorStop(0, a.visor[0]); vg.addColorStop(1, a.visor[1]);
-  ctx.fillStyle = vg;
-  ctx.beginPath(); ctx.ellipse(cx, cy + s * 0.05, s * 0.68, s * 0.55, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = Math.max(1, s * 0.08); ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.arc(cx, cy, s * 0.48, -2.5, -1.7); ctx.stroke();
+  ctx.fillText(a.initials, cx, cy + s * 1.36);
+  // waving arm: raised, swaying back and forth
+  const sx = cx + s * 0.72, sy = cy + s * 1.0;
+  const ang = -0.85 + Math.sin(t * 5) * 0.4;
+  const ex = sx + Math.cos(ang) * s * 1.3, ey = sy + Math.sin(ang) * s * 1.3;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = INK; ctx.lineWidth = s * 0.5;
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+  ctx.strokeStyle = a.suit; ctx.lineWidth = s * 0.36;
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+  // hand
+  ctx.fillStyle = SKIN; ctx.strokeStyle = INK; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.arc(ex, ey, s * 0.25, 0, TAU); ctx.fill(); ctx.stroke();
+  // wave marks next to the hand
+  ctx.strokeStyle = a.accent; ctx.lineWidth = Math.max(1, s * 0.08);
+  for (let i = 0; i < 2; i++){
+    ctx.globalAlpha = (0.85 - i * 0.35) * (0.55 + 0.45 * Math.sin(t * 5));
+    ctx.beginPath(); ctx.arc(ex, ey, s * (0.5 + 0.28 * i), ang - 0.7, ang + 0.7); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  // helmet (flat white shell) and visor
+  ctx.fillStyle = '#eef1f4'; ctx.strokeStyle = INK; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.arc(cx, cy, s, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = a.visor[1];
+  ctx.beginPath(); ctx.ellipse(cx, cy + s * 0.05, s * 0.7, s * 0.55, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = a.visor[0];
+  ctx.beginPath(); ctx.ellipse(cx - s * 0.12, cy - s * 0.12, s * 0.38, s * 0.22, -0.3, 0, TAU); ctx.fill();
   ctx.restore();
 }
 const gameStars = Array.from({length: 110}, (_, i) => ({ x: (i * 97.31) % W, y: (i * 53.77) % H, r: i % 5 === 0 ? 1.7 : 0.8, p: i * 0.37 }));
@@ -1230,8 +1244,12 @@ function playerPilot(idx){
 
 /* ---------- Crew picker ---------- */
 const crewGrid = $('crewGrid');
+const cardDraws = [];
+let previewCtx = null;
+const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 function renderCrew(){
   crewGrid.innerHTML = '';
+  cardDraws.length = 0;
   for (const c of CREW){
     const b = document.createElement('button');
     b.type = 'button';
@@ -1251,20 +1269,23 @@ function renderCrew(){
     else b.append(code, cv, name, role);
     b.addEventListener('click', () => pick(c.id));
     crewGrid.appendChild(b);
-    const ctx = prep(cv, 140, 140);
-    drawAvatar(ctx, c, 70, 52, 28);
+    cardDraws.push({ ctx: prep(cv, 140, 140), c });
   }
 }
 function drawPreview(){
   const c = currentAstro();
-  const ctx = prep($('previewCanvas'), 240, 240);
-  ctx.clearRect(0, 0, 240, 240);
-  drawAvatar(ctx, c, 120, 88, 46);
+  if (!previewCtx) previewCtx = prep($('previewCanvas'), 240, 240);
   $('pickRole').textContent = c.role.toUpperCase();
   $('pickName').textContent = c.name;
   $('pickTag').textContent = c.tag || '';
   $('pickTag').hidden = !c.tag;
   $('pickFact').textContent = c.fact;
+}
+function drawCrewPortraits(now){
+  const t = now / 1000;
+  for (const d of cardDraws){ d.ctx.clearRect(0, 0, 140, 140); drawAvatar(d.ctx, d.c, 70, 52, 28, t); }
+  if (previewCtx){ previewCtx.clearRect(0, 0, 240, 240); drawAvatar(previewCtx, currentAstro(), 120, 88, 46, t); }
+  if (!reduceMotion) requestAnimationFrame(drawCrewPortraits);
 }
 function pick(id){
   if (!CREW_BY_ID[id]) return;
@@ -1587,6 +1608,8 @@ requestAnimationFrame(drawBg);
 renderCrew();
 renderGames();
 updateSoundButton();
+drawPreview();
+requestAnimationFrame(drawCrewPortraits);
 drawPreview();
 setMode(mode);
 updateHud();
