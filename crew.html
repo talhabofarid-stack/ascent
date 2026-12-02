@@ -39,6 +39,9 @@ h2 span{color:var(--dim)}
 .crew-card:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 .crew-card[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 26px var(--glow)}
 .crew-card canvas{width:100%;aspect-ratio:1;display:block;background:radial-gradient(circle at 50% 40%,#17335c 0%,#0a1a33 70%)}
+.crew-card em.goat{display:block;font-style:normal;margin-top:3px;font-size:9px;font-weight:900;letter-spacing:.22em;color:var(--accent)}
+.pick-tag{margin:2px 0 0;font-size:11px;font-weight:900;letter-spacing:.22em;color:#ffd166}
+.pick-tag[hidden]{display:none}
 .crew-card b{display:block;margin-top:9px;font-size:13px;letter-spacing:.01em}
 .crew-card span{display:block;margin-top:3px;font-size:10px;letter-spacing:.14em;color:var(--dim);font-weight:800;text-transform:uppercase}
 .crew-card .code{position:absolute;top:8px;right:8px;font-style:normal;font-size:9px;font-weight:900;letter-spacing:.12em;color:var(--soft);border:1px solid #b9e8ef38;padding:3px 5px;background:#020a16cc}
@@ -101,6 +104,7 @@ h2 span{color:var(--dim)}
       <div>
         <div class="preview-role" id="pickRole">PILOT</div>
         <h3 id="pickName">Talha Bofarid</h3>
+        <p class="pick-tag" id="pickTag" hidden></p>
         <p id="pickFact"></p>
         <small>Illustrated portraits, not photographs.</small>
       </div>
