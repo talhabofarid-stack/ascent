@@ -17,12 +17,12 @@
   <a class="back" href="index.html">← BACK TO ASCENT</a>
   <p class="eyebrow">ASCENT · PRIVACY</p>
   <h1>YOUR DATA<br><em>STAYS ON COURSE.</em></h1>
-  <p class="lede">ASCENT’s solo game is a static browser game with no account. If you choose Versus Arcade, a Supabase room service temporarily processes the minimum game data needed to connect two players with one room code and validate their chosen minigame. With your permission, limited visitor and solo-gameplay-event data also goes directly to Google Analytics.</p>
+  <p class="lede">ASCENT’s solo game is a static browser game with no account. If you choose Versus Arcade or the online mode of Crew Lab, a Supabase room service temporarily processes the minimum game data needed to connect two players with one room code and validate their chosen game. With your permission, limited visitor and solo-gameplay-event data also goes directly to Google Analytics.</p>
   <p class="updated">LAST UPDATED: NOVEMBER 21, 2026</p>
 
   <section class="card">
     <h2>What the game stores</h2>
-    <p>ASCENT uses your browser’s local storage to remember your best score, rotate questions between flights, count completed flights, remember when a Mission Debrief was last shown, store an optional sound preference, remember a locally chosen cosmetic flight drone for future Versus Arcade rooms, keep a local Flight Log of date, quiz mode, score, and destination, and save your analytics choice. The Flight Log never stores typed answers. Versus Arcade keeps a temporary opaque room credential in this browser session so you can reconnect to an active room; it is removed when you leave the room or close the browser session. A Flight Certificate is rendered locally only when you request a download; ASCENT does not upload it or store another copy. This information stays in your browser unless you clear your browser data. It is not used to identify you by ASCENT.</p>
+    <p>ASCENT uses your browser’s local storage to remember your best score, rotate questions between flights, count completed flights, remember when a Mission Debrief was last shown, store an optional sound preference, remember a locally chosen cosmetic flight drone for future Versus Arcade rooms, keep a local Flight Log of date, quiz mode, score, and destination, save your analytics choice, and, on the Crew Lab page, remember your best score per minigame, your chosen astronaut, your play mode, your sound setting, the name you last used online, and any active online room credential. The Flight Log never stores typed answers. Versus Arcade keeps a temporary opaque room credential in this browser session so you can reconnect to an active room; it is removed when you leave the room or close the browser session. A Flight Certificate is rendered locally only when you request a download; ASCENT does not upload it or store another copy. This information stays in your browser unless you clear your browser data. It is not used to identify you by ASCENT.</p>
   </section>
 
   <section class="card">
@@ -32,6 +32,9 @@
   </section>
 
   <section class="card">
+    <h2>Crew Lab online duels</h2>
+    <p>Crew Lab’s solo play and same-device duel run entirely in your browser; nothing is sent to a server. If you choose the online mode and create or join a room, ASCENT sends your display name, your chosen astronaut key, the room code, the minigame, the shared route seed, and your final score to the ASCENT Supabase project. Your browser also generates a random secret for the room. Only a one-way hash of that secret is stored, so the service cannot read it back. Your opponent sees your name, astronaut, and score once you have sent your own score; your score is hidden from them until then. Rooms expire after two hours and are then removed. Scores are reported by the players’ own browsers and are not verified against the game. Do not use a real name you do not want shown to your opponent.</p>
+
     <h2>Optional analytics</h2>
     <p>If you choose <strong>Allow analytics</strong>, ASCENT loads the Google Analytics tag for measurement ID <code>G-G987KT8K4C</code>. It can count page views, <code>game_start</code> events, and <code>game_complete</code> events directly in the ASCENT Google Analytics property.</p>
     <p>ASCENT sends no answer text, typed responses, account details, or contact information as analytics events. A completed-game event may include the score, destination reached, and the number of questions completed. Google may still process technical information such as cookie identifiers, IP address, browser, device, and page information under its own terms.</p>
@@ -46,14 +49,14 @@
 
   <section class="card">
     <h2>Advertising</h2>
-    <p>ASCENT uses one clearly labelled responsive advertising placement near the top of the content-rich Flight Complete screen after a completed solo flight. It is not requested during a question, timer, pause, lobby, online Versus Arcade, loading screen, navigation screen, or “continue” screen. Automatic ads are disabled: a paid display ad is requested only in this fixed manual placement.</p>
+    <p>ASCENT uses one clearly labelled responsive advertising placement near the top of the content-rich Flight Complete screen after a completed solo flight. Crew Lab also shows one clearly labelled placement below the play area on its result screen, after a finished game. It is not requested during a question, timer, pause, lobby, online Versus Arcade or Crew Lab duel, while a Crew Lab game is being played, loading screen, navigation screen, or “continue” screen. Automatic ads are disabled: a paid display ad is requested only in this fixed manual placement.</p>
     <p>When the Google AdSense ad unit is active, Google may process information such as IP address, device details, and cookie identifiers to deliver, measure, or personalise ads. The owner must publish the required consent choices before enabling personalised advertising where local law requires it.</p>
     <p class="note">For visitors in the EEA, UK, or Switzerland, personalised ads should not be enabled without an appropriate Google-certified consent solution. Learn more in <a href="https://policies.google.com/technologies/ads">Google’s advertising technologies policy</a>.</p>
   </section>
 
   <section class="card">
     <h2>Third-party delivery</h2>
-    <p>The game is hosted through GitHub Pages. GitHub may process basic technical request data needed to deliver this website, as described in GitHub’s own privacy statement. If Versus Arcade is configured and you use it, Supabase processes the temporary room data described above. If you allow analytics, Google Analytics is also a third-party service used to collect the limited measurements described above. Google AdSense is requested only for the fixed Flight Complete placement described above.</p>
+    <p>The game is hosted through GitHub Pages. GitHub may process basic technical request data needed to deliver this website, as described in GitHub’s own privacy statement. If Versus Arcade or Crew Lab online is configured and you use it, Supabase processes the temporary room data described above. If you allow analytics, Google Analytics is also a third-party service used to collect the limited measurements described above. Google AdSense is requested only for the fixed Flight Complete placement described above.</p>
   </section>
 
   <section class="card">

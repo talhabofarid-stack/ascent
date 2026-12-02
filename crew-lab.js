@@ -1647,7 +1647,7 @@ function applyOnlineState(s){
     const a = s.you.score, b = s.opponent.score;
     const winner = a > b ? 'YOU WIN' : b > a ? `${s.opponent.name.toUpperCase()} WINS` : 'DRAW';
     if (a > b) SFX.win(); else SFX.over();
-    showOverlay('ONLINE DUEL OVER', winner, `You (${s.you.name}): ${a} · ${s.opponent.name}: ${b}`, 'OK');
+    showOverlay('ONLINE DUEL OVER', winner, `You (${s.you.name}): ${a} · ${s.opponent.name}: ${b}`, 'REMATCH');
   }
 }
 function stopOnlinePolling(){ clearTimeout(onlinePollTimer); onlinePollTimer = 0; }
@@ -1723,6 +1723,32 @@ async function joinOnlineRoom(){
     pollOnline();
   } catch (err){ setOnlineStatus(err.message); }
 }
+async function onlineRematch(attempt = 0){
+  const room = onlineRoom;
+  if (!room) return;
+  stopOnlinePolling();
+  if (attempt === 0) setOnlineStatus('Asking for a rematch…');
+  try {
+    const s = await onlineRpc('ascent_crew_rematch', { p_room_code: room.code, p_player_secret: room.secret });
+    if (onlineRoom !== room) return;
+    if (s.started){
+      room.shown = false;
+      saveOnline();
+      hideOverlay();
+      applyOnlineState(s);
+      setOnlineStatus(`Rematch started. Press LAUNCH on ${DEF_BY_ID[s.gameId].title} to fly.`);
+      return;
+    }
+    if (attempt >= 120){ setOnlineStatus('Your opponent did not accept the rematch in time. Press REMATCH again to ask once more.'); return; }
+    setOnlineStatus('Rematch requested. Waiting for your opponent to press REMATCH.');
+    onlinePollTimer = setTimeout(() => onlineRematch(attempt + 1), 2500);
+  } catch (err){
+    if (onlineRoom !== room) return;
+    // The other player already started the rematch, so the round was reset: fetch the new state instead.
+    if (/available after both players/i.test(err.message)){ pollOnline(); return; }
+    setOnlineStatus(err.message);
+  }
+}
 function leaveOnlineRoom(message){
   stopOnlinePolling();
   onlineRoom = null;
@@ -1741,6 +1767,7 @@ if (onlineRoom){ setOnlineStatus('Reconnecting to your room…'); pollOnline(); 
 
 $('ovBtn').addEventListener('click', () => {
   if (mode === 'online' && onlineRoom && onlineRoom.pending != null){ sendOnlineScore(onlineRoom.pending); $('ovBtn').blur(); return; }
+  if (mode === 'online' && onlineRoom && isFinished(onlineRoom.state)){ onlineRematch(); $('ovBtn').blur(); return; }
   if (!session) startSession(DEFS[0].id);
   else if (sim && sim.state === 'ready'){ sim.begin(); hideOverlay(); $('controls').textContent = sim.controls; SFX.launch(); }
   else if (sim && sim.state === 'over') startSession(session.def.id);
