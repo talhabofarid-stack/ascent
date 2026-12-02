@@ -14,7 +14,7 @@ const CREW = [
   { id:'jemison',   name:'Mae Jemison',          role:'American astronaut',    fact:'First Black woman in space · STS-47, 1992.', code:'US', initials:'MJ', suit:'#f6f0df', accent:'#ffd15c', visor:['#ffe59b','#e0a100'] },
   { id:'sharman',   name:'Helen Sharman',        role:'British astronaut',     fact:'First Briton in space · Soyuz TM-12, 1991.', code:'GB', initials:'HS', suit:'#e9edff', accent:'#9fb4ff', visor:['#c3d0ff','#4a5fd6'] },
   { id:'hadfield',  name:'Chris Hadfield',       role:'Canadian astronaut',    fact:'Commanded the International Space Station in 2013.', code:'CA', initials:'CH', suit:'#f5eeee', accent:'#ff6b6b', visor:['#ffc2c2','#d62839'] },
-  { id:'ronaldo',   name:'Cristiano Ronaldo',    tag:'THE GOAT', role:'Football legend · guest', fact:'Five-time Ballon d\'Or winner. Not an astronaut: a guest crew member.', code:'GUEST', initials:'CR7', suit:'#f7f4e8', accent:'#ffd166', visor:['#fff0b3','#d4a017'] },
+  { id:'ronaldo',   name:'Cristiano Ronaldo',    tag:'THE GOAT', role:'Football legend · guest', fact:'5× Ballon d\'Or · 5× Champions League · record scorer for Portugal. Not an astronaut: a guest crew member.', code:'GUEST', initials:'CR7', suit:'#f7f4e8', accent:'#ffd166', visor:['#fff0b3','#d4a017'] },
   { id:'cristoforetti', name:'Samantha Cristoforetti', role:'Italian ESA astronaut', fact:'First Italian woman in space.', code:'IT', initials:'SC', suit:'#eef8f4', accent:'#5eead4', visor:['#d9ffe6','#10b981'] }
 ];
 const CREW_BY_ID = Object.fromEntries(CREW.map(c => [c.id, c]));
