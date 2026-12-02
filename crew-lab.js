@@ -1304,6 +1304,51 @@ function setMode(m){
   if (session && sim && sim.state === 'ready') startSession(session.def.id);
 }
 
+/* ---------- Result-screen advertising ----------
+   Same policy as the flight site: the AdSense script is requested only when a
+   game has finished and the result is visible. Nothing loads during play. */
+const AD_CLIENT = 'ca-pub-9868427903124193', AD_SLOT = '5692231139';
+let adScriptPromise = null;
+function loadAdSense(){
+  if (window.adsbygoogle && typeof window.adsbygoogle.push === 'function') return Promise.resolve();
+  if (adScriptPromise) return adScriptPromise;
+  adScriptPromise = new Promise((resolve, reject) => {
+    const existing = document.getElementById('ascent-adsense-sdk');
+    if (existing){ existing.addEventListener('load', resolve, { once: true }); existing.addEventListener('error', reject, { once: true }); return; }
+    const script = document.createElement('script');
+    script.id = 'ascent-adsense-sdk'; script.async = true; script.crossOrigin = 'anonymous';
+    script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(AD_CLIENT);
+    script.onload = resolve; script.onerror = reject;
+    document.head.appendChild(script);
+  });
+  return adScriptPromise;
+}
+function clearAd(){
+  const c = $('crewAd');
+  if (!c) return;
+  c.replaceChildren();
+  c.classList.add('is-hidden');
+}
+function showResultAd(){
+  const c = $('crewAd');
+  if (!c) return;
+  clearAd();
+  const label = document.createElement('span');
+  label.className = 'crew-ad-label'; label.textContent = 'ADVERTISEMENT';
+  const ins = document.createElement('ins');
+  ins.className = 'adsbygoogle'; ins.style.display = 'block';
+  ins.dataset.adClient = AD_CLIENT; ins.dataset.adSlot = AD_SLOT;
+  ins.dataset.adFormat = 'auto'; ins.dataset.fullWidthResponsive = 'true';
+  ins.setAttribute('aria-label', 'Advertisement');
+  c.append(label, ins);
+  c.classList.remove('is-hidden');
+  loadAdSense().then(() => {
+    if (!c.contains(ins)) return;
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); }
+    catch (e){ clearAd(); }
+  }).catch(() => clearAd());
+}
+
 /* ---------- Canvas, overlay, HUD ---------- */
 const canvas = $('game');
 const ctx = prep(canvas, W, H);
@@ -1334,6 +1379,7 @@ function updateHud(){
 
 function startSession(gameId){
   cancelAnimationFrame(raf);
+  clearAd();
   session = { def: DEF_BY_ID[gameId], mode, seed: Math.floor(Math.random() * 2147483647), idx: 0, scores: [] };
   setTabs(gameId);
   beginTurn();
@@ -1341,6 +1387,7 @@ function startSession(gameId){
   raf = requestAnimationFrame(frame);
 }
 function beginTurn(){
+  clearAd();
   const idx = session.idx;
   const astro = session.mode === 'duel' ? playerPilot(idx) : currentAstro();
   sim = session.def.make ? session.def.make(mulberry32(session.seed), astro) : null;
@@ -1380,6 +1427,7 @@ function finishSession(){
   }
   $('controls').textContent = 'Press the button to play again.';
   updateHud();
+  showResultAd();
 }
 function frame(now){
   const dt = Math.min(0.05, (now - lastT) / 1000);
