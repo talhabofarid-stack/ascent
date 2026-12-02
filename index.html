@@ -185,6 +185,10 @@ body.correction-lift .world{transition-duration:1.15s;transition-timing-function
 @media(max-width:760px){.correction-callout{grid-template-columns:25px minmax(0,1fr);gap:7px;margin-top:8px;padding:8px 9px}.correction-beacon{width:23px;height:23px;font-size:11px}.correction-kicker{font-size:7px}.correction-callout strong{font-size:12px;gap:5px;margin:2px 0}.correction-callout small{font-size:6px;letter-spacing:.075em}.answer-dock[data-answer-mode="precision"] .play-foot #answerMode{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.correction-beacon,body.correction-lift .ship-zone,body.correction-lift .ship-glow{animation:none!important}body.correction-lift .world{transition-duration:0s}}
 </style>
+<style>
+/* Narrow phones keep the header clean; Crew Lab stays linked from the footer. */
+@media(max-width:420px){.minigame-link{display:none}}
+</style>
 </head>
 <body>
 <div class="scene" id="scene" aria-hidden="true">
@@ -213,7 +217,7 @@ body.correction-lift .world{transition-duration:1.15s;transition-timing-function
   <header class="topbar">
     <div class="brand"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 25 24 6m-13 0h13v13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="8" r="1.5" fill="currentColor"/><circle cx="26" cy="26" r="1" fill="currentColor"/></svg></span>ASCENT<span class="brand-star">✦</span></div>
     <div class="top-center">THE RARE ANSWER GAME <span> / </span> IN SPACE</div>
-    <div class="top-actions"><button class="top-log" id="flightLogButton" type="button">FLIGHT LOG <span>↗</span></button><button class="top-pause" id="pauseButton" type="button" aria-pressed="false" aria-keyshortcuts="P"><span id="pauseButtonLabel">PAUSE</span><i aria-hidden="true"></i></button><button class="sound-toggle" id="soundButton" type="button" aria-pressed="false">SOUND OFF</button><button class="top-help" id="helpButton" type="button">HOW TO PLAY <span>↗</span></button></div>
+    <div class="top-actions"><a class="top-log minigame-link" href="crew.html" title="18 minigames and a same-device duel">MINIGAMES <span>↗</span></a><button class="top-log" id="flightLogButton" type="button">FLIGHT LOG <span>↗</span></button><button class="top-pause" id="pauseButton" type="button" aria-pressed="false" aria-keyshortcuts="P"><span id="pauseButtonLabel">PAUSE</span><i aria-hidden="true"></i></button><button class="sound-toggle" id="soundButton" type="button" aria-pressed="false">SOUND OFF</button><button class="top-help" id="helpButton" type="button">HOW TO PLAY <span>↗</span></button></div>
   </header>
   <div class="location-chip" id="locationChip"><span class="loc-dot"></span><span id="currentLocation">EARTH / LAUNCH SITE</span><span class="location-sector" id="sectorLabel">LAUNCH CORRIDOR</span></div>
   <aside class="telemetry" aria-label="Flight telemetry"><div class="telemetry-head">FLIGHT DATA <span class="live-dot"></span></div><div class="telemetry-caption">DISTANCE / HEIGHT*</div><div class="telemetry-number" id="distanceText">0 <small>KM</small></div><div class="telemetry-line"></div><div class="telemetry-caption">TOTAL SCORE</div><div class="telemetry-score" id="hudScore">000 <span>/ 700</span></div><div class="telemetry-caption next-caption">NEXT UP</div><div class="next-stop" id="nextStop">STRATOSPHERE <span>↗</span></div></aside>
