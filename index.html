@@ -177,6 +177,21 @@ body.rare-thrust .ship-trail{width:21%;height:138%;top:81%;background:linear-gra
 /* A third launch option still needs a clean, reachable lane on very short phones. */
 @media(max-width:760px) and (max-height:420px){.intro.content-panel{top:136px;bottom:auto}.intro .intro-lead,.intro .intro-meta{display:none}.intro h1{font-size:clamp(38px,9vw,55px);margin:8px 0 11px}.launch-actions{gap:6px;flex-wrap:nowrap}.launch-actions .main-button,.launch-actions .secondary-launch,.launch-actions .versus-launch{min-height:44px;min-width:0;flex:1 1 0;flex-basis:0;padding:0 8px;gap:5px;font-size:8px}.launch-actions .main-button b{width:26px;height:26px;font-size:16px}.launch-actions .versus-launch{flex-basis:0}}
 
+.question-analysis{margin:18px 0;padding:14px 16px;border:1px solid #7be8e65a;background:#07162a8f;text-align:left}
+.question-analysis[hidden]{display:none}
+.qa-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:11px;letter-spacing:.16em;font-weight:900;color:#7be8e6}
+.qa-head strong{color:#ffd27a}
+.qa-group{margin-top:12px}
+.qa-cat{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.14em;font-weight:900;color:#e6f7ff;border-bottom:1px solid #7be8e633;padding-bottom:4px}
+.qa-cat b{color:#ffd27a}
+.qa-group ul{list-style:none;margin:6px 0 0;padding:0}
+.qa-group li{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:baseline;padding:4px 0;font-size:12px;line-height:1.35;color:#c9dbe8}
+.qa-group li i{font-style:normal;font-weight:900}
+.qa-group li.is-right i{color:#7eecdd}
+.qa-group li.is-miss i{color:#ff9ca7}
+.qa-group li small{font-size:10px;letter-spacing:.12em;font-weight:900;color:#ffd27a;white-space:nowrap}
+.qa-group li.is-miss small{color:#ff9ca7}
+@media(max-width:560px){.qa-group li{grid-template-columns:16px 1fr}.qa-group li small{grid-column:2}}
 </style>
 <style>
 /* A manual hold for the local solo flight: pause time, not the route or score. */
@@ -280,6 +295,7 @@ a.top-log.minigame-link span{font-size:16px;color:#fff;margin-left:0}
       <h2 id="finishTitle">THE SKY WAS<br><em>NOT THE LIMIT.</em></h2>
       <p id="finishText">You made it past the Moon. Not bad for seven answers.</p>
       <div class="finish-ad is-hidden" id="finishAd" aria-label="Advertisement"></div>
+      <section class="question-analysis" id="questionAnalysis" aria-labelledby="questionAnalysisTitle" hidden></section>
       <section class="flight-debrief is-hidden" id="flightDebrief" aria-labelledby="flightDebriefTitle">
         <div class="flight-debrief-head"><span></span> MISSION DEBRIEF</div>
         <h3 id="flightDebriefTitle">MISSION DEBRIEF</h3>
@@ -1243,6 +1259,25 @@ function chooseDailyDeck(dateKey=localDateKey()){
 }
 function missionForDate(dateKey=localDateKey()){const names=['ORBITAL ECHO','KÁRMÁN RUN','MOONLIT VECTOR','RED HORIZON','RINGWARD SIGNAL','FAR BLUE','VOYAGER TRACE'];return names[Math.floor(seededRandom('ascent-daily-mission-v2:'+dateKey)()*names.length)]}
 function formatRouteDate(dateKey=localDateKey()){const [year,month,day]=String(dateKey).split('-').map(Number),date=new Date(year,(month||1)-1,day||1);try{return new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'}).format(date).toUpperCase()}catch(e){return String(dateKey)}}
+function renderQuestionAnalysis(){
+ const box=$('questionAnalysis');
+ if(!box)return;
+ if(!history.length){box.hidden=true;box.innerHTML='';return}
+ const groups=new Map();
+ for(const item of history){const key=item.category||'GENERAL';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item)}
+ const correct=history.filter(item=>item.correct).length;
+ let html=`<div class="qa-head"><span id="questionAnalysisTitle">QUESTION ANALYSIS</span><strong>${correct} / ${history.length} CORRECT</strong></div>`;
+ for(const [category,items] of groups){
+  const right=items.filter(item=>item.correct).length;
+  html+=`<div class="qa-group"><div class="qa-cat"><span>${escapeHTML(category)}</span><b>${right} / ${items.length}</b></div><ul>`;
+  for(const item of items){
+   html+=`<li class="${item.correct?'is-right':'is-miss'}"><i aria-hidden="true">${item.correct?'✓':'✗'}</i><span>${escapeHTML(item.prompt)}</span><small>${item.correct?escapeHTML(item.answer):'TIME’S UP'}</small></li>`;
+  }
+  html+='</ul></div>';
+ }
+ box.innerHTML=html;
+ box.hidden=false;
+}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function readStoredCounter(key){try{const value=Number.parseInt(localStorage.getItem(key)||'0',10);return Number.isSafeInteger(value)&&value>=0?value:0}catch(e){return 0}}
 function storeCounter(key,value){try{localStorage.setItem(key,String(value))}catch(e){}}
@@ -1506,7 +1541,7 @@ function flashResult(earned,answer,corrected=false,answerMode=answerModeFor(),co
 function resolveAnswer(answer,{corrected=false,correctionLift=false}={}){
  stopTimer();$('hintText').style.color='';
  const prompt=deck[round],answerMode=answerModeFor(prompt),earned=answer?answer.points:0,old=score;score=Math.min(700,score+earned);
- history.push({answer:answer?.name||'Time’s up',points:earned});
+ history.push({answer:answer?.name||'Time’s up',points:earned,category:prompt?.category||'GENERAL',prompt:prompt?.prompt||'',correct:Boolean(answer)});
  const passed=answer?landmarks.filter(m=>m.at>old&&m.at<=score):[];
  showRarityFeedback(earned,answerMode);if(earned>0){ascend(earned,{correctionLift});playThrustSound(earned,passed.length)}if(old<420&&score>=420)sendUfo();
  const finalRound=round===deck.length-1;
@@ -1542,7 +1577,7 @@ function downloadFlightCertificate(){
  setTimeout(()=>{button.disabled=false;button.textContent=original},2600)
 }
 function end(){
- stopTimer();clearPause();recordCompletedFlight();if(flightMode==='daily'){recordDailyCompletion();updateMissionControl()}const stage=current();recordFlightLog(stage);const newBadges=unlockAchievements({flights:completedFlights,waypoint:stage.at,score,streak:currentDailyStreak()});const badgeNote=$('badgeNote');badgeNote.textContent=newBadges.length?'BADGE UNLOCKED · '+newBadges.map(a=>a.title).join(' · '):'';badgeNote.hidden=!newBadges.length;trackAnalytics('game_complete',{flight_score:score,flight_destination:stage.name,questions_completed:history.length});show('finish');renderFinishAd();renderFlightDebrief(stage);const rank=rankForScore(score);$('finishRank').textContent=rank;$('finishTitle').innerHTML=score>=605?'YOU WENT<br><em>WAY OUT.</em>':score>=290?'THE SKY WAS<br><em>NOT THE LIMIT.</em>':'THE SKY IS<br><em>STILL WAITING.</em>';$('finishText').textContent=`${score} points. You made it to ${stage.name}. ${score>=605?'That is absurdly far.':score>=290?'Earth is a long way behind you.':'Run it back and try some stranger answers.'}`;$('finalScore').innerHTML=String(score).padStart(3,'0')+' <span>/ 700</span>';let best=score;try{best=Math.max(score,Number(localStorage.getItem('ascent-best')||0));localStorage.setItem('ascent-best',best)}catch(e){}$('bestScore').textContent=String(best).padStart(3,'0');updateMissionControl()
+ stopTimer();clearPause();recordCompletedFlight();if(flightMode==='daily'){recordDailyCompletion();updateMissionControl()}const stage=current();recordFlightLog(stage);const newBadges=unlockAchievements({flights:completedFlights,waypoint:stage.at,score,streak:currentDailyStreak()});const badgeNote=$('badgeNote');badgeNote.textContent=newBadges.length?'BADGE UNLOCKED · '+newBadges.map(a=>a.title).join(' · '):'';badgeNote.hidden=!newBadges.length;trackAnalytics('game_complete',{flight_score:score,flight_destination:stage.name,questions_completed:history.length});show('finish');renderFinishAd();renderFlightDebrief(stage);renderQuestionAnalysis();const rank=rankForScore(score);$('finishRank').textContent=rank;$('finishTitle').innerHTML=score>=605?'YOU WENT<br><em>WAY OUT.</em>':score>=290?'THE SKY WAS<br><em>NOT THE LIMIT.</em>':'THE SKY IS<br><em>STILL WAITING.</em>';$('finishText').textContent=`${score} points. You made it to ${stage.name}. ${score>=605?'That is absurdly far.':score>=290?'Earth is a long way behind you.':'Run it back and try some stranger answers.'}`;$('finalScore').innerHTML=String(score).padStart(3,'0')+' <span>/ 700</span>';let best=score;try{best=Math.max(score,Number(localStorage.getItem('ascent-best')||0));localStorage.setItem('ascent-best',best)}catch(e){}$('bestScore').textContent=String(best).padStart(3,'0');updateMissionControl()
 }
 $('flightLogRoute').addEventListener('click',e=>{const node=e.target.closest('[data-at]');if(node)showGalaxyStop(Number(node.dataset.at))});$('flightLogRoute').addEventListener('keydown',e=>{const node=e.target.closest('[data-at]');if(node&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showGalaxyStop(Number(node.dataset.at))}});$('startButton').addEventListener('click',beginBigQuiz);$('dailyQuizButton').addEventListener('click',beginDailyQuiz);$('answerForm').addEventListener('submit',e=>{e.preventDefault();const raw=$('answerInput').value.trim();if(raw)lockAnswer(raw)});$('answerInput').addEventListener('input',()=>{if(pendingCorrection)clearCorrectionPreview();$('answerInput').parentNode.style.borderColor='';$('hintText').style.color='';const prompt=deck[round];$('hintText').textContent=answerModeFor(prompt)==='precision'?'Fixed-answer fact · one accepted answer is worth a full 100 points.':prompt?.hint||'';});$('replayButton').addEventListener('click',replayFlight);$('resultContinueButton').addEventListener('click',continueAfterResult);$('flightLogButton').addEventListener('click',openFlightLog);$('closeFlightLog').addEventListener('click',closeFlightLog);$('pauseButton').addEventListener('click',()=>{if(isPaused)resumeFlight();else pauseFlight()});$('resumeButton').addEventListener('click',resumeFlight);$('soundButton').addEventListener('click',()=>setSoundEnabled(!soundEnabled,{preview:true}));$('analyticsAcceptButton').addEventListener('click',()=>{setAnalyticsConsent('granted');$('analyticsConsent').classList.add('is-hidden')});$('analyticsRejectButton').addEventListener('click',()=>{setAnalyticsConsent('denied');$('analyticsConsent').classList.add('is-hidden')});$('certificateButton').addEventListener('click',downloadFlightCertificate);$('shareButton').addEventListener('click',async()=>{let text=`ASCENT ✦ ${score}/700 points. I made it to ${current().name}. Think rare. Fly farther.`;try{await navigator.clipboard.writeText(text);$('shareButton').textContent='COPIED ✓'}catch(e){$('shareButton').textContent='COPY UNAVAILABLE'}setTimeout(()=>$('shareButton').textContent='COPY RESULT',2200)});
 const modal=$('helpModal'),flightLogModal=$('flightLogModal');$('helpButton').addEventListener('click',()=>{modal.classList.remove('is-hidden');$('closeHelp').focus()});$('closeHelp').addEventListener('click',()=>modal.classList.add('is-hidden'));modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.add('is-hidden')});flightLogModal.addEventListener('click',e=>{if(e.target===flightLogModal)closeFlightLog()});document.addEventListener('keydown',e=>{const typing=Boolean(e.target?.matches?.('input, textarea, select')||e.target?.isContentEditable);if(isPaused&&e.key==='Tab'){e.preventDefault();$('resumeButton').focus({preventScroll:true});return}if(e.key==='Escape'){if(isPaused){e.preventDefault();resumeFlight();return}modal.classList.add('is-hidden');closeFlightLog();return}if((e.key==='p'||e.key==='P')&&state==='play'&&!typing&&modal.classList.contains('is-hidden')&&flightLogModal.classList.contains('is-hidden')){e.preventDefault();if(isPaused)resumeFlight();else pauseFlight()}});window.addEventListener('resize',view);
