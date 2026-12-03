@@ -22,7 +22,8 @@
 <script>window.ASCENT_ADS={client:'ca-pub-9868427903124193',slot:'5692231139'};</script>
 <!-- Google Analytics loads only after the visitor chooses analytics. Gameplay answers are never sent to analytics. -->
 <script>window.ASCENT_ANALYTICS={measurementId:'G-G987KT8K4C'};window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>
-<style>:root{--ink:#f6f8ff;--soft:#abbad5;--dim:#71839e;--cyan:#81eaf0;--red:#ff425d;--orange:#ffb69b;--glass:#081326d4;--line:#cce9ff2b;--font:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+<link rel="stylesheet" href="shared.css">
+<style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;min-width:320px}body{background:#060a18;color:var(--ink);font-family:var(--font);overflow:hidden}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}.is-hidden{display:none!important}
 .scene{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 55% 40%,#12254a 0%,#080e25 45%,#030712 100%);pointer-events:none;isolation:isolate}.world{position:absolute;inset:0 auto auto 0;width:100%;height:4000px;will-change:transform;transition:transform 2.6s cubic-bezier(.2,.74,.1,1);background:linear-gradient(to bottom,#040713 0%,#080d25 28%,#101338 49%,#111840 63%,#112a53 76%,#132d50 100%)}.world:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 45% 16% at 15% 25%,#41276760,transparent 95%),radial-gradient(ellipse 36% 15% at 84% 42%,#1c4d8270,transparent 95%),radial-gradient(ellipse 55% 12% at 12% 61%,#355d8750,transparent 95%)}.nebula{position:absolute;border-radius:50%;filter:blur(65px);mix-blend-mode:screen}.nebula-one{width:52vw;height:510px;background:#43357555;top:690px;left:20%}.nebula-two{width:75vw;height:430px;background:#166d9650;top:1770px;left:-20%}.atmosphere{position:absolute;inset:2350px 0 auto;height:1650px;background-image:url('assets/atmosphere.webp');background-size:cover;background-position:center 78%;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 15%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 15%,#000 100%)}.atmosphere:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,#10184100,#070c1d17 25%,transparent 70%)}.horizon-glow{position:absolute;top:3440px;left:-25%;height:430px;width:150%;background:radial-gradient(ellipse at center,#75e1e453,transparent 68%);filter:blur(65px)}
 .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 8px #d0ecff;opacity:.7}.star.big{width:3px;height:3px;box-shadow:0 0 13px 3px #9bdfff8c}.star.cross:after,.star.cross:before{content:"";position:absolute;left:50%;top:50%;background:#d2edff9c;transform:translate(-50%,-50%)}.star.cross:before{width:1px;height:15px}.star.cross:after{width:15px;height:1px}
@@ -1448,6 +1449,8 @@ function scheduleTurnAdvance(callback,correctionLift=false){
  if(!delay){callback();return}
  setAnswerControlsDisabled(true);advanceTimer=setTimeout(callback,delay);
 }
+const CHECKPOINT_AUTO_MS=1500;let checkpointAutoId=null;
+function clearCheckpointAuto(){clearTimeout(checkpointAutoId);checkpointAutoId=null}
 function renderCheckpoint(){
  if(!pendingTurn)return;
  const {answer,earned,corrected,answerMode,checkpoints,index,finalRound}=pendingTurn,stage=checkpoints[index],level=stageLevel(stage),totalLevels=landmarks.length-1,nextCheckpoint=checkpoints[index+1],[lead,target]=checkpointHeading(stage),checkpointNumber=index+1,profile=scoreProfile(earned,answerMode);
@@ -1467,9 +1470,11 @@ function renderCheckpoint(){
  const button=$('resultContinueButton');button.querySelector('span').textContent='STILL FLYING';button.setAttribute('aria-label',`Continue from ${stage.name}`);
  show('result');
  requestAnimationFrame(()=>{if(state==='result')button.focus({preventScroll:true})});
+ clearCheckpointAuto();checkpointAutoId=setTimeout(()=>{checkpointAutoId=null;if(state==='result')continueAfterResult()},CHECKPOINT_AUTO_MS);
 }
 function queueCheckpoints(passed,turn){hideFlightToast();pendingTurn={...turn,checkpoints:[...passed].sort((a,b)=>a.at-b.at),index:0};renderCheckpoint()}
 function continueAfterResult(event){
+ clearCheckpointAuto();
  if(!pendingTurn||(event&&event.detail>1))return;
  pendingTurn.index++;
  if(pendingTurn.index<pendingTurn.checkpoints.length){renderCheckpoint();return}
@@ -1527,7 +1532,7 @@ function playRound(){
  $('answerDock').dataset.answerMode=answerMode;$('answerInput').value='';setAnswerControlsDisabled(false);$('answerInput').placeholder=precision?'Enter the exact answer...':'Type your answer...';$('answerInput').parentNode.style.borderColor='';progress();deadline=performance.now()+25000;tick();timerId=setInterval(tick,100);setTimeout(()=>{if(state==='play'&&!isPaused)$('answerInput').focus({preventScroll:true})},100)
 }
 function start(mode='big'){
- stopTimer();clearPause();clearTimeout(advanceTimer);clearTimeout(toastTimer);clearTimeout(toastHideTimer);clearTimeout(rareThrustId);clearTimeout(correctionLiftTimer);clearTimeout(rarityDockTimer);hideFlightToast();hideFlightWhisper();clearCorrectionPreview();lastSignalSector='';$('answerDock').dataset.rarity='0';document.body.classList.remove('boosting','rare-thrust','correction-lift');pendingTurn=null;flightMode=mode==='daily'?'daily':'big';round=0;score=0;history=[];deck=flightMode==='daily'?chooseDailyDeck():chooseDeck();updateMissionControl();trackAnalytics('game_start',{flight_question_count:deck.length});show('play');playRound()
+ stopTimer();clearPause();clearCheckpointAuto();clearTimeout(advanceTimer);clearTimeout(toastTimer);clearTimeout(toastHideTimer);clearTimeout(rareThrustId);clearTimeout(correctionLiftTimer);clearTimeout(rarityDockTimer);hideFlightToast();hideFlightWhisper();clearCorrectionPreview();lastSignalSector='';$('answerDock').dataset.rarity='0';document.body.classList.remove('boosting','rare-thrust','correction-lift');pendingTurn=null;flightMode=mode==='daily'?'daily':'big';round=0;score=0;history=[];deck=flightMode==='daily'?chooseDailyDeck():chooseDeck();updateMissionControl();trackAnalytics('game_start',{flight_question_count:deck.length});show('play');playRound()
 }
 function ascend(earned=0,{correctionLift=false}={}){
  const animateCorrection=correctionLift&&canAnimate();

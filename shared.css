@@ -1,0 +1,8 @@
+/* ASCENT shared design tokens. Every page loads this file before its own styles. */
+:root{--ink:#f6f8ff;--soft:#abbad5;--dim:#71839e;--cyan:#81eaf0;--red:#ff425d;--orange:#ffb69b;--glass:#081326d4;--line:#cce9ff2b;--font:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+
+/* Mobile footer links and consent buttons: 11 px labels and tap targets of at least 44 px. */
+@media (max-width:760px){
+  .bottom-info a,.foot a,.footer a,.brand a,.nav a{font-size:11px;padding-block:16px}
+  button[id^="analytics"]{min-height:44px;font-size:11px}
+}
