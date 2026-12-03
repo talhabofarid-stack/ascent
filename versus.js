@@ -673,10 +673,28 @@
     renderChips($('resultYourAnswers'), answerMap[self?.id] || []);
     renderChips($('resultOpponentAnswers'), answerMap[other?.id] || []);
     const host = Boolean(roomState.you?.is_host);
-    $('nextSprintButton').classList.toggle('is-hidden', !host);
+    const series = roomState.series || null;
+    const finished = Boolean(series?.finished);
+    const wins = series?.wins || {};
+    const ownWins = Number(wins[self?.id] || 0);
+    const otherWins = Number(wins[other?.id] || 0);
+    if (series) {
+      const banner = $('seriesBanner');
+      banner.classList.remove('is-hidden');
+      if (finished) {
+        const verdict = series.draw ? 'BEST-OF-THREE DRAWN.' : series.winner_id === self?.id ? 'YOU WON THE BEST-OF-THREE.' : 'THEY WON THE BEST-OF-THREE.';
+        banner.textContent = `${verdict} ROUNDS WON · ${ownWins} — ${otherWins}`;
+      } else {
+        banner.textContent = `BEST OF ${series.length} · ROUND ${String(Number(series.rounds_done) + 1).padStart(2, '0')} OF ${series.length} · ROUNDS WON ${ownWins} — ${otherWins}`;
+      }
+    } else {
+      $('seriesBanner').classList.add('is-hidden');
+    }
+    $('nextSprintButton').classList.toggle('is-hidden', !host || finished);
     $('nextSprintButton').querySelector('span').textContent = `NEXT ${mode.title}`;
-    $('resultGuestNote').classList.toggle('is-hidden', host);
-    $('resultGuestNote').textContent = 'HOST IS ARMING THE NEXT ROUND.';
+    $('rematchButton').classList.toggle('is-hidden', !finished);
+    $('resultGuestNote').classList.toggle('is-hidden', host && !finished);
+    $('resultGuestNote').textContent = finished ? 'PRESS REMATCH TO PLAY A NEW BEST-OF-THREE.' : 'HOST IS ARMING THE NEXT ROUND.';
     showScreen('results');
   }
 
@@ -927,6 +945,26 @@
     }
   }
 
+  async function requestRematch() {
+    if (!session) return;
+    const button = $('rematchButton');
+    button.disabled = true;
+    setStatus('STARTING A NEW BEST-OF-THREE…');
+    try {
+      const next = await rpc('ascent_versus_rematch', {
+        p_room_code: session.roomCode,
+        p_player_secret: session.playerSecret
+      });
+      renderState(next);
+      pokeRealtime();
+      setStatus('');
+    } catch (error) {
+      setStatus(friendlyError(error), 'error');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   async function submitAnswer(event) {
     event.preventDefault();
     if (!session || roomState?.phase !== 'playing') return;
@@ -1092,6 +1130,7 @@
     $('joinCode').addEventListener('input', event => { event.target.value = cleanRoomCode(event.target.value); });
     $('startSprintButton').addEventListener('click', startSprint);
     $('nextSprintButton').addEventListener('click', startSprint);
+    $('rematchButton').addEventListener('click', requestRematch);
     $('answerForm').addEventListener('submit', submitAnswer);
     $('reactionButton').addEventListener('click', submitReaction);
     $('roomCodeCopy').addEventListener('click', copyRoomCode);
