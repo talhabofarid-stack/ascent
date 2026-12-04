@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="nl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vectormeetkunde H8 · vwo wiskunde D</title>
+<style>
+:root{
+  --bg:#f7f4f4; --bg2:#f0ecec; --paper:#ffffff; --ink:#1c1717; --muted:#6b5c5c; --faint:#9a8b8b;
+  --line:#ece4e4; --line2:#f3eded;
+  --acc:#dc2626; --acc2:#ef4444; --acc-soft:#fdecec; --acc-ink:#b91c1c;
+  --ok:#16a34a; --ok-soft:#e9f7ee; --ok-ink:#15803d;
+  --warn:#d97706; --warn-soft:#fdf3e3;
+  --purple:#059669; --purple-soft:#e6f7f1;
+  --rose:#e11d48;
+  --shadow-sm:0 1px 2px rgba(28,23,23,.05);
+  --shadow:0 1px 2px rgba(28,23,23,.04),0 10px 30px -12px rgba(28,23,23,.14);
+  --shadow-lg:0 24px 60px -24px rgba(220,38,38,.35);
+  --r:18px; --r-sm:12px;
+  --grad:linear-gradient(135deg,#dc2626 0%,#ef4444 55%,#f87171 100%);
+  --grad-mix:linear-gradient(120deg,#dc2626 0%,#ef4444 45%,#16a34a 100%);
+}
+html[data-theme="dark"]{
+  --bg:#140f0f; --bg2:#1a1313; --paper:#201818; --ink:#f5ecec; --muted:#c0a8a8; --faint:#8a7676;
+  --line:#3a2c2c; --line2:#2c2222;
+  --acc:#f87171; --acc2:#fca5a5; --acc-soft:#3a1d1d; --acc-ink:#fca5a5;
+  --ok:#4ade80; --ok-soft:#14301f; --ok-ink:#86efac;
+  --warn:#f0a860; --warn-soft:#2e2317;
+  --purple:#34d399; --purple-soft:#12302a;
+  --rose:#fb7185;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 14px 40px -16px rgba(0,0,0,.6);
+  --shadow-lg:0 24px 60px -24px rgba(0,0,0,.7);
+  --grad:linear-gradient(135deg,#b91c1c 0%,#dc2626 55%,#ef4444 100%);
+  --grad-mix:linear-gradient(120deg,#b91c1c 0%,#dc2626 45%,#15803d 100%);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);
+  font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:
+    radial-gradient(1100px 520px at 88% -8%, var(--acc-soft) 0%, transparent 60%),
+    radial-gradient(900px 480px at -6% 4%, var(--purple-soft) 0%, transparent 55%),
+    linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:var(--acc);color:#fff}
+.wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:36px;max-width:1280px;margin:0 auto;padding:0 26px}
+/* ---------- sidebar ---------- */
+aside{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:26px 0 40px;scrollbar-width:thin}
+.brand{font-weight:800;font-size:15px;letter-spacing:.02em;text-transform:uppercase;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted);font-size:12.5px;margin-top:5px;-webkit-text-fill-color:var(--muted)}
+nav{margin-top:20px;font-size:14px}
+nav a{display:block;padding:7px 12px;border-radius:10px;color:var(--muted);text-decoration:none;transition:.15s;border-left:2px solid transparent}
+nav a:hover{background:var(--acc-soft);color:var(--acc-ink);text-decoration:none}
+nav a.sub{padding-left:26px;font-size:13px;color:var(--faint)}
+nav a.active{background:var(--acc-soft);color:var(--acc-ink);font-weight:600;border-left-color:var(--acc)}
+nav .grp{margin:18px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);padding:0 12px;font-weight:700}
+.side-tools{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px;padding:0 6px}
+/* ---------- main ---------- */
+main{padding:30px 0 100px;min-width:0}
+header.hero{position:relative;overflow:hidden;color:#fff;border-radius:24px;padding:38px 40px;background:var(--grad);box-shadow:var(--shadow-lg)}
+header.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(620px 320px at 0% 0%,rgba(255,255,255,.20),transparent 60%),
+             radial-gradient(560px 400px at 100% 100%,rgba(22,163,74,.55),transparent 62%)}
+header.hero>*{position:relative;z-index:1}
+header.hero .hero-art{position:absolute;right:-10px;top:50%;transform:translateY(-50%);width:250px;height:auto;opacity:.32;z-index:0;pointer-events:none}
+header.hero h1{margin:0 0 10px;font-size:34px;line-height:1.15;font-weight:800;letter-spacing:-.01em;max-width:22ch}
+header.hero p{margin:10px 0 0;color:rgba(255,255,255,.9);max-width:64ch;font-size:15.5px}
+header.hero h4{margin:22px 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.85)}
+header.hero ol{margin:8px 0 0;padding-left:20px;color:rgba(255,255,255,.92);font-size:14.5px}
+header.hero li{margin:6px 0}
+header.hero a{color:#fff;text-decoration:underline}
+header.hero .small{color:rgba(255,255,255,.8)}
+.pill{display:inline-block;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.25);
+  border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:600;margin:0 7px 7px 0;backdrop-filter:blur(4px)}
+.notice{margin-top:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+  border-radius:14px;padding:13px 16px;font-size:14px;color:rgba(255,255,255,.95)}
+.notice b{color:#fff}
+/* ---------- sections ---------- */
+section.par{margin-top:30px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:30px 34px;box-shadow:var(--shadow)}
+section.par>h2{margin:2px 0 4px;font-size:26px;font-weight:800;letter-spacing:-.01em}
+.par-kicker{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);
+  background:var(--acc-soft);padding:4px 11px;border-radius:999px;margin-bottom:10px}
+.lead{color:var(--muted);margin:8px 0 20px;font-size:15.5px;max-width:70ch}
+h3.sub{margin:34px 0 12px;font-size:19px;font-weight:700;padding-top:18px;border-top:1px solid var(--line2);display:flex;align-items:center;gap:10px}
+h3.sub::before{content:"";width:8px;height:22px;border-radius:4px;background:var(--grad);flex:0 0 auto}
+h3.sub:first-of-type{border-top:0;padding-top:0}
+h4{margin:20px 0 8px;font-size:15.5px;font-weight:700}
+p{margin:10px 0}
+.theory{font-family:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif;font-size:17px;color:var(--ink)}
+.theory p{margin:12px 0}
+ul,ol{margin:10px 0;padding-left:22px}
+li{margin:5px 0}
+b,strong{font-weight:700}
+/* ---------- formula / tip / example ---------- */
+.formula{background:linear-gradient(180deg,var(--acc-soft),transparent 140%);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:var(--r-sm);padding:16px 18px;margin:16px 0}
+.formula .lbl{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
+.formula .eq{font-size:18px;text-align:center;margin:8px 0}
+.tip{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:var(--r-sm);padding:12px 16px;margin:16px 0;font-size:14.5px}
+.tip b{color:var(--ok-ink)}
+.example{background:var(--purple-soft);border:1px solid var(--line);border-radius:var(--r-sm);padding:16px 18px;margin:18px 0}
+.example .lbl{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--purple);margin-bottom:8px}
+.example ol{padding-left:20px}
+/* ---------- video ---------- */
+.video{border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden;margin:16px 0;background:var(--paper);box-shadow:var(--shadow-sm);transition:.2s}
+.video:hover{box-shadow:var(--shadow);border-color:var(--acc)}
+.vhead{display:flex;align-items:center;gap:14px;padding:14px 16px;flex-wrap:wrap;
+  background:linear-gradient(120deg,var(--acc-soft),var(--purple-soft))}
+.vplay{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:0;background:var(--grad);color:#fff;font-size:17px;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 18px -6px rgba(220,38,38,.55);transition:.18s}
+.vplay:hover{transform:scale(1.07)}
+.vplay:disabled{opacity:.5;cursor:default;transform:none}
+.vmeta{min-width:0;flex:1}
+.vtitle{font-weight:700;font-size:14.5px;line-height:1.35}
+.vsub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.vlink{font-size:13px;white-space:nowrap;font-weight:600}
+.vframe{position:relative;padding-top:56.25%;background:#000}
+.vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* ---------- opgaven ---------- */
+.boekkop{margin:38px 0 8px;font-size:21px;font-weight:800;padding-top:22px;border-top:2px solid var(--acc);display:flex;align-items:center;gap:10px}
+.boeksub{margin:24px 0 10px;font-size:13px;color:var(--acc);font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+.ex{border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:var(--r-sm);padding:15px 18px;margin:13px 0;background:var(--paper);transition:.18s;box-shadow:var(--shadow-sm)}
+.ex:hover{border-left-color:var(--ok-ink);box-shadow:var(--shadow)}
+.exq{font-size:15.5px}
+.ex .nr{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;font-weight:800;font-size:13px;color:#fff;background:var(--grad);border-radius:8px;margin-right:9px;vertical-align:middle}
+.ex ol.abc{list-style:lower-alpha;padding-left:20px}
+details.sol{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+details.sol>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ok-ink);list-style:none;user-select:none;display:inline-flex;align-items:center;gap:6px;background:var(--ok-soft);border:1px solid var(--line);border-radius:999px;padding:6px 15px;transition:.15s}
+details.sol>summary:hover{border-color:var(--ok);box-shadow:var(--shadow-sm)}
+details.sol>summary::-webkit-details-marker{display:none}
+details.sol>summary::before{content:"▸";font-size:11px;transition:.15s}
+details.sol[open]>summary::before{content:"▾"}
+details.sol .body{font-size:15px;padding:12px 2px 2px;color:var(--ink)}
+details.sol .body ol{padding-left:20px}
+details.sol .body li{margin:7px 0}
+.answer{background:var(--ok-soft);border:1px solid var(--line);border-radius:10px;padding:9px 13px;margin-top:12px;font-weight:700;font-size:14.5px;color:var(--ok-ink)}
+/* ---------- toets ---------- */
+.toets{border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;margin:22px 0;background:linear-gradient(180deg,var(--bg2),var(--paper) 120%)}
+.toets h4{margin:0 0 4px;font-size:17px;font-weight:800}
+.q{border-top:1px solid var(--line);padding:14px 0}
+.q:first-of-type{border-top:0}
+.q .qt{font-weight:600;margin-bottom:10px}
+.opt{display:block;padding:8px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer;background:var(--paper);font-size:15px;transition:.13s}
+.opt:hover{border-color:var(--acc);background:var(--acc-soft)}
+.opt input{margin-right:9px;accent-color:var(--acc)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--rose);background:rgba(225,29,72,.08)}
+.numin{width:140px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-size:15px;transition:.13s}
+.numin:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.unit{color:var(--muted);font-size:14px;margin-left:7px}
+.fb{margin-top:10px;font-size:14px;display:none;border-radius:10px;padding:9px 13px}
+.fb.show{display:block}
+.fb.good{background:var(--ok-soft);color:var(--ink)}
+.fb.bad{background:rgba(225,29,72,.09);color:var(--ink)}
+.score{margin-top:14px;font-weight:800;font-size:16px;display:none}
+.score.show{display:block}
+/* ---------- buttons ---------- */
+button.btn,.btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;
+  padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block;transition:.15s}
+button.btn:hover,.btn:hover{border-color:var(--acc);color:var(--acc);text-decoration:none;box-shadow:var(--shadow-sm)}
+button.btn.primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 6px 18px -8px rgba(220,38,38,.6)}
+button.btn.primary:hover{filter:brightness(1.07);color:#fff}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:14px}
+/* ---------- wiskunde-notatie ---------- */
+.cv{display:inline-flex;vertical-align:middle;margin:0 .2em;line-height:1.2}
+.cv::before,.cv::after{content:"";width:.34em;border:1.5px solid currentColor;flex:0 0 auto}
+.cv::before{border-right:0;border-radius:.45em 0 0 .45em}
+.cv::after{border-left:0;border-radius:0 .45em .45em 0}
+.cv>span{padding:.14em .32em;text-align:center}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .18em;line-height:1.25}
+.fr>span:first-child{border-bottom:1.4px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.rq{border-top:1.3px solid currentColor;padding:0 .15em}
+i.v{font-style:italic;font-weight:600}
+.eqline{margin:7px 0;font-size:16.5px}
+.small{font-size:13.5px;color:var(--muted)}
+table.fl{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+table.fl td{border-bottom:1px solid var(--line2);padding:10px 9px;vertical-align:top}
+table.fl tr:hover td{background:var(--acc-soft)}
+table.fl td:first-child{width:34%;color:var(--muted);font-weight:600}
+.done{display:flex;align-items:center;gap:9px;margin-top:22px;font-size:13.5px;color:var(--muted);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.done input{accent-color:var(--ok);width:16px;height:16px}
+footer{margin-top:36px;color:var(--faint);font-size:13px;text-align:center}
+/* ---------- scrollbar ---------- */
+aside::-webkit-scrollbar{width:8px}
+aside::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+/* ---------- responsive + print ---------- */
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr;gap:0;padding:0 15px}
+  aside{position:static;height:auto;padding:18px 0 0}
+  aside nav{display:none}
+  aside.open nav{display:block}
+  main{padding-top:18px}
+  section.par{padding:22px 18px;border-radius:16px}
+  header.hero{padding:26px 22px;border-radius:18px}
+  header.hero h1{font-size:27px;max-width:none}
+  header.hero .hero-art{display:none}
+}
+@media print{
+  aside,.side-tools,.vhead,.row,.notice,.done{display:none!important}
+  body{background:#fff}
+  .wrap{display:block;max-width:none;padding:0}
+  header.hero{background:#fff;color:#000;box-shadow:none;border:1px solid #ccc}
+  header.hero p,header.hero ol,header.hero .small{color:#333}
+  section.par{break-inside:auto;box-shadow:none;border:0;padding:0;margin-top:18px}
+  details.sol{display:block}
+  details.sol .body{display:block!important}
+  body{font-size:11.5pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside>
+  <div class="brand">Wiskunde D · H8<small>Vectormeetkunde · vwo · Getal en Ruimte</small></div>
+  <button class="btn" id="navToggle" style="margin-top:12px">☰ Inhoud</button>
+  <nav>
+<div class="grp">Start</div>
+<a href="#top">Over deze site</a>
+<a href="#pvk">Voorkennis · vectoren in 2D</a>
+<div class="grp">Hoofdstuk 8</div>
+<a href="#p81">8.1 Coördinaten in de ruimte</a>
+<a class="sub" href="#s81a">A · Het Oxyz-assenstelsel</a>
+<a class="sub" href="#s81b">B · Hoek tussen vectoren</a>
+<a class="sub" href="#s81c">C · Snijpunten berekenen</a>
+<a href="#p82">8.2 Vergelijkingen van vlakken</a>
+<a class="sub" href="#s82a">A · Vlak en normaalvector</a>
+<a class="sub" href="#s82b">B · Het uitproduct</a>
+<a class="sub" href="#s82c">C · Uitproduct → vergelijking</a>
+<a href="#p83">8.3 Hoeken in de ruimte</a>
+<a class="sub" href="#s83a">A · Lijn – lijn</a>
+<a class="sub" href="#s83b">B · Lijn – vlak</a>
+<a class="sub" href="#s83c">C · Vlak – vlak</a>
+<a href="#p84">8.4 Afstanden in de ruimte</a>
+<a class="sub" href="#s84a">A · Punt – lijn</a>
+<a class="sub" href="#s84b">B · Punt – vlak</a>
+<a class="sub" href="#s84c">C · Kruisende lijnen</a>
+<div class="grp">Oefenen &amp; naslag</div>
+<a href="#t81">Oefentoets 8.1</a>
+<a href="#t82">Oefentoets 8.2</a>
+<a href="#t83">Oefentoets 8.3</a>
+<a href="#t84">Oefentoets 8.4</a>
+<a href="#dtoets">📝 Diagnostische toets (boek)</a>
+<a href="#gemengde">🧩 Gemengde opgaven (boek)</a>
+<a href="#formules">📄 Formuleblad</a>
+</nav>
+  <div class="side-tools">
+    <button class="btn" id="themeBtn">🌙 Donker</button>
+    <button class="btn" id="expandBtn" data-open="0">Alle uitwerkingen open</button>
+    <button class="btn" onclick="window.print()">🖨 Print</button>
+  </div>
+</aside>
+<main>
+<header class="hero" id="top">
+<svg class="hero-art" viewBox="0 0 200 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M85 35 H165 M165 35 V115" stroke="#fff" stroke-width="2" opacity=".55"/>
+  <path d="M50 70 H130 V150 H50 Z" stroke="#fff" stroke-width="2.5"/>
+  <path d="M50 70 L85 35 M130 70 L165 35 M130 150 L165 115" stroke="#fff" stroke-width="2.5"/>
+  <path d="M85 35 V115 M85 115 H165 M50 150 L85 115" stroke="#fff" stroke-width="1.8" stroke-dasharray="4 4" opacity=".5"/>
+  <path d="M50 150 L165 35" stroke="#fff" stroke-width="3"/>
+  <path d="M165 35 l-14 2.5 M165 35 l-2.5 14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="50" cy="150" r="4" fill="#fff"/><circle cx="165" cy="35" r="4" fill="#fff"/>
+</svg>
+<h1>Vectormeetkunde · hoofdstuk 8</h1>
+<p><b>vwo wiskunde D</b> — complete leerlijn bij Getal en Ruimte: per paragraaf de theorie, een uitlegvideo van
+Bob Pruiksma per onderdeel, de <b>opgaven uit je boek</b> met onder elke opgave een knop <b>Uitwerken</b>,
+een oefentoets per paragraaf en een formuleblad.</p>
+<div style="margin-top:14px">
+<span class="pill">15 video's van Bob Pruiksma</span>
+<span class="pill">83 boekopgaven met uitwerking</span>
+<span class="pill">4 oefentoetsen · 20 vragen</span>
+<span class="pill">formuleblad</span>
+</div>
+<div class="notice"><b>Wat dit is.</b> De theorie is in eigen woorden geschreven. Daaronder staan de opgaven
+uit jouw boek (Getal en Ruimte, vwo D, 11e editie) met hun eigen nummer, elk met een volledige stap-voor-stap
+uitwerking die je openklapt met <b>Uitwerken</b>. De antwoorden zijn nagerekend. Waar het uitwerkingenboek een
+rekenfout maakt, is dat bij de opgave vermeld.</div>
+<h4 style="margin-top:18px">Zo gebruik je deze site</h4>
+<ol>
+<li>Kies een paragraaf in het menu en lees de theorie (A, dan B, dan C).</li>
+<li>Klik op ▶ bij het onderdeel om de video van Bob Pruiksma te laden (internet nodig).</li>
+<li>Maak de boekopgaven in je schrift en klap daarna per opgave de uitwerking open met <b>Uitwerken</b>.</li>
+<li>Doe de oefentoets onderaan de paragraaf en kijk na. Onder de 80%? Bekijk de video nog eens.</li>
+<li>Vink de paragraaf af — je voortgang blijft bewaard in je browser.</li>
+</ol>
+<p class="small" id="progressText"></p>
+</header>
+<section class="par" id="pvk">
+<div class="par-kicker">Voorkennis</div>
+<h2>Vectoren in het platte vlak</h2>
+<p class="lead">Alles uit wiskunde B dat je nodig hebt voordat je de ruimte in gaat. Sla dit over als je het nog weet — maar maak dan wel de boekopgaven.</p>
+
+<h3 class="sub">Theorie A · Optellen en aftrekken</h3>
+<div class="theory">
+<p>Een <b>vector</b> is een pijl met een lengte en een richting. In coördinaten schrijf je hem als kolomvector:
+<span class="cv"><span>3<br>-2</span></span> betekent 3 naar rechts en 2 naar beneden. Je kunt met vectoren rekenen alsof het gewone getallen zijn, alleen doe je alles per component.</p>
+<p>De vector van punt <i>A</i> naar punt <i>B</i> vind je door <b>eindpunt min beginpunt</b> te doen. Dat is de belangrijkste rekenregel van dit hele hoofdstuk, en hij blijft in de ruimte precies zo.</p>
+</div>
+<div class="formula"><div class="lbl">Rekenregels in het platte vlak</div><div class="eq"><span class="cv"><span>a₁<br>a₂</span></span> + <span class="cv"><span>b₁<br>b₂</span></span> = <span class="cv"><span>a₁+b₁<br>a₂+b₂</span></span></div><div class="eq">λ · <span class="cv"><span>a₁<br>a₂</span></span> = <span class="cv"><span>λa₁<br>λa₂</span></span></div><div class="eq">|<i class="v">a</i>| = √<span class="rq">a₁² + a₂²</span></div><div class="eq">AB = <span class="cv"><span>b₁ − a₁<br>b₂ − a₂</span></span></div></div>
+<div class="video" data-id="SpJXZGh7HrE" data-title="vwo D 8.1 VK1 Vectoren in het platte vlak optellen en aftrekken">
+  <div class="vhead">
+    <button class="vplay" aria-label="Video afspelen">▶</button>
+    <div class="vmeta">
+      <div class="vtitle">vwo D 8.1 VK1 Vectoren in het platte vlak optellen en aftrekken</div>
+      <div class="vsub">Bob Pruiksma · 17:13 · klik op ▶ om te laden</div>
+    </div>
+    <a class="vlink" href="https://www.youtube.com/watch?v=SpJXZGh7HrE" target="_blank" rel="noopener">Open op YouTube ↗</a>
+  </div>
+</div>
+
+<h3 class="sub">Theorie B · Hoeken en het inproduct</h3>
+<div class="theory"><p>Twee vectoren staan <b>loodrecht</b> op elkaar als hun <b>inproduct</b> nul is. In het platte vlak is dat inproduct gewoon de som van de producten van de componenten — in 8.1B gebruik je precies hetzelfde, maar dan met drie componenten. Met het inproduct en de lengtes bereken je de hoek tussen twee vectoren.</p></div>
+<div class="formula"><div class="lbl">Inproduct en hoek in het platte vlak</div><div class="eq"><i class="v">a</i> · <i class="v">b</i> = a₁b₁ + a₂b₂</div><div class="eq">cos φ = <span class="fr"><span><i class="v">a</i> · <i class="v">b</i></span><span>|<i class="v">a</i>| · |<i class="v">b</i>|</span></span></div><div class="eq"><i class="v">a</i> ⊥ <i class="v">b</i>  ⇔  <i class="v">a</i> · <i class="v">b</i> = 0</div></div>
+<div class="video" data-id="3gK46Tks57M" data-title="vwo D 8.1 VK2 Hoeken en vectoren in het platte vlak">
+  <div class="vhead">
+    <button class="vplay" aria-label="Video afspelen">▶</button>
+    <div class="vmeta">
+      <div class="vtitle">vwo D 8.1 VK2 Hoeken en vectoren in het platte vlak</div>
+      <div class="vsub">Bob Pruiksma · 11:07 · klik op ▶ om te laden</div>
+    </div>
+    <a class="vlink" href="https://www.youtube.com/watch?v=3gK46Tks57M" target="_blank" rel="noopener">Open op YouTube ↗</a>
+  </div>
+</div>
+
+<h3 class="sub">Vectorvoorstelling van een lijn</h3>
+<div class="theory">
+<p>Een <b>vectorvoorstelling (vv)</b> van een lijn beschrijft élk punt van die lijn: je begint bij een vast punt (de <b>steunvector</b>) en loopt een willekeurig aantal stappen in een vaste richting (de <b>richtingsvector</b>). Dat aantal stappen heet de <b>parameter</b>, meestal λ.</p>
+</div>
+<div class="formula"><div class="lbl">Vectorvoorstelling van een lijn</div><div class="eq"><span class="cv"><span>x<br>y</span></span> = <span class="cv"><span>s₁<br>s₂</span></span> + λ<span class="cv"><span>r₁<br>r₂</span></span></div></div>
+<div class="tip"><b>Tip.</b> Elke lijn heeft oneindig veel vectorvoorstellingen: elk punt van de lijn mag als steunvector dienen, en elke veelvoud van <i class="v">r</i> mag als richtingsvector. Twee vv's die er anders uitzien kunnen dus dezelfde lijn zijn.</div>
+<div class="video" data-id="XdVGNlDgivg" data-title="vwo D 8.VK C Vectorvoorstelling van een lijn">
+  <div class="vhead">
+    <button class="vplay" aria-label="Video afspelen">▶</button>
+    <div class="vmeta">
+      <div class="vtitle">vwo D 8.VK C Vectorvoorstelling van een lijn</div>
+      <div class="vsub">Bob Pruiksma · 7:56 · klik op ▶ om te laden</div>
+    </div>
+    <a class="vlink" href="https://www.youtube.com/watch?v=XdVGNlDgivg" target="_blank" rel="noopener">Open op YouTube ↗</a>
+  </div>
+</div>
+
+<h3 class="boekkop">📖 Boekopgaven voorkennis</h3><p class="small">Opgaven 1–4 horen bij theorie A, 5–7 bij theorie B, 8–10 bij de vectorvoorstelling van een lijn. Klik op <b>Uitwerken</b> voor de volledige uitwerking.</p><div class="ex"><div class="exq"><span class="nr">1</span>Bereken de lengte van <span class="cv"><span>4<br>-3</span></span>, <span class="cv"><span>-√3<br>√10</span></span> en 0,8·<span class="cv"><span>-14<br>-2</span></span>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>|<span class="cv"><span>4<br>-3</span></span>| = √<span class="rq">4² + (−3)²</span> = √<span class="rq">25</span> = 5.</li><li>|<span class="cv"><span>-√3<br>√10</span></span>| = √<span class="rq">3 + 10</span> = √<span class="rq">13</span>.</li><li>0,8·<span class="cv"><span>-14<br>-2</span></span> = <span class="cv"><span>-11,2<br>-1,6</span></span>; lengte = 0,8·√<span class="rq">14² + 2²</span> = 0,8·√<span class="rq">200</span> = 8√<span class="rq">2</span> ≈ 11,31.</li></ol><div class="answer">Antwoord: 5, √<span class="rq">13</span>, 8√<span class="rq">2</span></div></div></details></div><div class="ex"><div class="exq"><span class="nr">2</span>Gegeven (-1, 3) = <span class="cv"><span>-1<br>3</span></span> en (1, -2) = <span class="cv"><span>1<br>-2</span></span>. Bereken de kentallen van (-1, 3)−(1, -2), 3(-1, 3)−2(1, -2) en 1½(-1, 3) + 2½(1, -2).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>(-1, 3)−(1, -2) = <span class="cv"><span>-2<br>5</span></span> = <span class="cv"><span>-2<br>5</span></span>.</li><li>3(-1, 3)−2(1, -2) = <span class="cv"><span>-3<br>9</span></span> − <span class="cv"><span>2<br>-4</span></span> = <span class="cv"><span>-5<br>13</span></span>.</li><li>1½(-1, 3) + 2½(1, -2) = <span class="cv"><span>-1,5<br>4,5</span></span> + <span class="cv"><span>2,5<br>-5</span></span> = <span class="cv"><span>1<br>-0,5</span></span>.</li></ol><div class="answer">Antwoord: <span class="cv"><span>-2<br>5</span></span>, <span class="cv"><span>-5<br>13</span></span>, <span class="cv"><span>1<br>-0,5</span></span></div></div></details></div><div class="ex"><div class="exq"><span class="nr">3</span>Teken in de figuur met (-1, 3) en (1, -2): (-1, 3) + 2(1, -2), (1, -2) − 1½(-1, 3) en 2(-1, 3) − 3(1, -2).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><p>Gebruik de kop-staartconstructie: teken eerst de eerste vector, zet daarna de staart van de tweede vector aan de kop van de eerste. De somvector loopt van de vrije staart naar de vrije kop.</p><p>Voor 2b teken je b twee keer achter elkaar; voor −1½a teken je a anderhalf keer in de tegengestelde richting. Trek je een vector af, dan teken je zijn tegengestelde op.</p><p>Controle: de drie resultaatvectoren moeten dezelfde richting en lengte hebben als wanneer je per component rekent.</p><div class="answer">Antwoord: zie tekening; controleer met kentallen</div></div></details></div><div class="ex"><div class="exq"><span class="nr">4</span>Bereken exact de omtrek van Δ<i>ABC</i> met <i>A</i>(5, 0), <i>B</i>(2, 3) en <i>C</i>(0, 5) met behulp van vectoren.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>AB = <span class="cv"><span>-3<br>3</span></span>, |AB| = √<span class="rq">9+9</span> = 3√<span class="rq">2</span>.</li><li>BC = <span class="cv"><span>-2<br>2</span></span>, |BC| = √<span class="rq">4+4</span> = 2√<span class="rq">2</span>.</li><li>CA = <span class="cv"><span>5<br>-5</span></span>, |CA| = √<span class="rq">25+25</span> = 5√<span class="rq">2</span>.</li><li>Omtrek = 3√<span class="rq">2</span> + 2√<span class="rq">2</span> + 5√<span class="rq">2</span> = 10√<span class="rq">2</span>.</li></ol><div class="answer">Antwoord: 10√<span class="rq">2</span></div></div></details></div><div class="ex"><div class="exq"><span class="nr">5</span>Bereken de hoek tussen <span class="cv"><span>2<br>5</span></span> en <span class="cv"><span>3<br>-1</span></span>, en tussen <span class="cv"><span>-1<br>4</span></span> en <span class="cv"><span>2<br>-3</span></span>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>(2, 5)·(3, -1) = 6 − 5 = 1; |(2, 5)| = √<span class="rq">29</span>, |(3, -1)| = √<span class="rq">10</span>. cos φ = 1/√<span class="rq">290</span> → φ ≈ 86,6°.</li><li>(-1, 4)·(2, -3) = −2 − 12 = −14; |(-1, 4)| = √<span class="rq">17</span>, |(2, -3)| = √<span class="rq">13</span>. cos φ = −14/√<span class="rq">221</span> → φ ≈ 160,3°.</li></ol><div class="answer">Antwoord: 86,6° en 160,3°</div></div></details></div><div class="ex"><div class="exq"><span class="nr">6</span>Gegeven <i>A</i>(3, 2), <i>B</i>(5, 3), <i>C</i>(1, 8). Bereken AB en AC, en daarna ∠<i>BAC</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>AB = <span class="cv"><span>2<br>1</span></span> en AC = <span class="cv"><span>-2<br>6</span></span>.</li><li>AB·AC = 2; |AB| = √<span class="rq">5</span>, |AC| = √<span class="rq">40</span>.</li><li>cos ∠BAC = 2/(√<span class="rq">5</span>·√<span class="rq">40</span>) = 2/√<span class="rq">200</span> → ∠BAC ≈ 81,9°.</li></ol><div class="answer">Antwoord: AB = <span class="cv"><span>2<br>1</span></span>, AC = <span class="cv"><span>-2<br>6</span></span>, ∠BAC ≈ 81,9°</div></div></details></div><div class="ex"><div class="exq"><span class="nr">7</span><b>a</b> Leg uit waarom twee vectoren loodrecht op elkaar staan als hun inproduct 0 is. <b>b</b> Voor welke <i>p</i> staat <span class="cv"><span>p<br>-5</span></span> loodrecht op <span class="cv"><span>2<br>6</span></span>? <b>c</b> Voor welke <i>p</i> staat AB loodrecht op AC als A(3, −3), B(p, 0) en C(1, 11)?</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>Als a·b = 0, dan is cos φ = 0/(|a||b|) = 0, dus φ = 90°.</li><li><span class="cv"><span>p<br>-5</span></span>·<span class="cv"><span>2<br>6</span></span> = 2p − 30 = 0 → p = 15.</li><li>AB = <span class="cv"><span>p−3<br>3</span></span>, AC = <span class="cv"><span>-2<br>14</span></span>. Inproduct = (p−3)(−2) + 3·14 = −2p + 6 + 42 = −2p + 48. Gelijk aan 0: −2p + 48 = 0 → p = 24.</li><li>Let op: in het uitwerkingenboek staat p = 3; daar is de term 3·14 = 42 vergeten. Correct is p = 24.</li></ol><div class="answer">Antwoord: a: cos φ = 0; b: p = 15; c: p = 24 (uitwerkingenboek: p = 3, rekenfout)</div></div></details></div><div class="ex"><div class="exq"><span class="nr">8</span>Stel een vectorvoorstelling op van <b>a</b> lijn <i>k</i> door <i>A</i>(4, −1) en <i>B</i>(1, 2), en <b>b</b> lijn <i>l</i> door <i>C</i>(0, 5) en <i>D</i>(−3, 0).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>k: <span class="cv"><span>x<br>y</span></span> = <span class="cv"><span>4<br>-1</span></span> + λ(<span class="cv"><span>1<br>2</span></span> − <span class="cv"><span>4<br>-1</span></span>) = <span class="cv"><span>4<br>-1</span></span> + λ<span class="cv"><span>-3<br>3</span></span>.</li><li>l: <span class="cv"><span>x<br>y</span></span> = <span class="cv"><span>0<br>5</span></span> + λ(<span class="cv"><span>-3<br>0</span></span> − <span class="cv"><span>0<br>5</span></span>) = <span class="cv"><span>0<br>5</span></span> + λ<span class="cv"><span>-3<br>-5</span></span>.</li></ol><div class="answer">Antwoord: k: <span class="cv"><span>4<br>-1</span></span> + λ<span class="cv"><span>-3<br>3</span></span>; l: <span class="cv"><span>0<br>5</span></span> + λ<span class="cv"><span>-3<br>-5</span></span></div></div></details></div><div class="ex"><div class="exq"><span class="nr">9</span>Teken in één figuur de lijnstukken met vv <span class="cv"><span>x<br>y</span></span> = <span class="cv"><span>3<br>1</span></span> + λ<span class="cv"><span>-1<br>2</span></span> voor −1 ≤ λ ≤ 2 en <span class="cv"><span>x<br>y</span></span> = <span class="cv"><span>-2<br>3</span></span> + μ<span class="cv"><span>3<br>1</span></span> voor −1 ≤ μ ≤ 1.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>Eerste lijnstuk: λ = −1 geeft (4, −1); λ = 2 geeft (1, 5). Teken het lijnstuk tussen die punten.</li><li>Tweede lijnstuk: μ = −1 geeft (−5, 2); μ = 1 geeft (1, 4). Teken het lijnstuk tussen die punten.</li></ol><div class="answer">Antwoord: eindpunten (4, −1)–(1, 5) en (−5, 2)–(1, 4)</div></div></details></div><div class="ex"><div class="exq"><span class="nr">10</span>Onderzoek of <i>A</i>(−2, 6), <i>B</i>(0, −7) en <i>C</i>(13, −19) op lijn <i>k</i>: <span class="cv"><span>x<br>y</span></span> = <span class="cv"><span>3<br>1</span></span> + λ<span class="cv"><span>-1<br>2</span></span> liggen.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>Voor A: 3 − λ = −2 → λ = 5. Dan y = 1 + 2·5 = 11 ≠ 6, dus A ligt niet op k.</li><li>Voor B: 3 − λ = 0 → λ = 3. Dan y = 1 + 2·3 = 7 ≠ −7, dus B ligt niet op k.</li><li>Voor C: 3 − λ = 13 → λ = −10. Dan y = 1 + 2·(−10) = −19 ✓, dus C ligt wel op k.</li></ol><div class="answer">Antwoord: A niet, B niet, C wel (λ = −10)</div></div></details></div>
+<label class="done"><input type="checkbox" data-progress="VK"> Ik heb paragraaf VK doorgelezen en geoefend</label>
+</section><section class="par" id="p81">
+<div class="par-kicker">Paragraaf 8.1</div>
+<h2>Coördinaten in de ruimte</h2>
+<p class="lead">Van twee naar drie coördinaten: punten en vectoren in de ruimte, rekenen met vectoren, de hoek tussen twee vectoren en snijpunten berekenen.</p>
+
+<h3 class="sub" id="s81a">Theorie A · Het Oxyz-assenstelsel</h3>
+<div class="theory">
+<p>In de ruimte heb je drie assen: de <i>x</i>-as, de <i>y</i>-as en de <i>z</i>-as, alle drie loodrecht op elkaar en door de oorsprong <i>O</i>(0, 0, 0). Een punt leg je vast met drie getallen: <i>P</i>(<i>p</i>₁, <i>p</i>₂, <i>p</i>₃). Loop vanuit <i>O</i> eerst <i>p</i>₁ langs de <i>x</i>-as, dan <i>p</i>₂ langs de <i>y</i>-as en dan <i>p</i>₃ omhoog.</p>
+<p>De assen staan in een <b>rechtshandig</b> stelsel: duim = <i>x</i>, wijsvinger = <i>y</i>, middelvinger = <i>z</i> van je rechterhand. In een plaatje kijkt de <i>x</i>-as meestal naar je toe, de <i>y</i>-as naar rechts en de <i>z</i>-as omhoog.</p>
+<p>De drie <b>coördinaatvlakken</b> zijn het <i>xy</i>-vlak (alle punten met <i>z</i> = 0), het <i>xz</i>-vlak (<i>y</i> = 0) en het <i>yz</i>-vlak (<i>x</i> = 0). Het <i>xy</i>-vlak is de "grond".</p>
+<p>Alle rekenregels uit het platte vlak gelden nog steeds, alleen met drie componenten. De lengte van een vector volgt uit de stelling van Pythagoras, twee keer toegepast.</p>
+</div>
+<div class="formula"><div class="lbl">Vectoren in de ruimte</div><div class="eq">AB = OB − OA = <span class="cv"><span>b₁ − a₁<br>b₂ − a₂<br>b₃ − a₃</span></span></div><div class="eq">|<i class="v">a</i>| = √<span class="rq">a₁² + a₂² + a₃²</span></div><div class="eq">midden van AB:  M = <span class="fr"><span>1</span><span>2</span></span>(<span class="cv"><span>a₁<br>a₂<br>a₃</span></span> + <span class="cv"><span>b₁<br>b₂<br>b₃</span></span>)</div><div class="eq">zwaartepunt ΔABC:  Z = <span class="fr"><span>1</span><span>3</span></span>(A + B + C)</div></div>
+<div class="formula"><div class="lbl">Vectorvoorstelling van een lijn in de ruimte</div><div class="eq"><span class="cv"><span>x<br>y<br>z</span></span> = <span class="cv"><span>s₁<br>s₂<br>s₃</span></span> + λ<span class="cv"><span>r₁<br>r₂<br>r₃</span></span></div><div class="eq">parametervoorstelling:  x = s₁ + λr₁,  y = s₂ + λr₂,  z = s₃ + λr₃</div></div>
+<div class="example"><div class="lbl">De vaste figuur uit je boek</div>
+<p>In de boekopgaven komt steeds dezelfde <b>kubus OABC.DEFG</b> terug (ribbe bijvoorbeeld 6):</p>
+<p><i>O</i>(0,0,0), <i>A</i>(6,0,0), <i>B</i>(6,6,0), <i>C</i>(0,6,0), <i>D</i>(0,0,6), <i>E</i>(6,0,6), <i>F</i>(6,6,6), <i>G</i>(0,6,6).</p>
+<p>OABC is het grondvlak, DEFG het bovenvlak, en OD, AE, BF, CG zijn de opstaande ribben. Een <b>balk</b> heeft dezelfde letters, maar dan met verschillende riblengtes langs de assen.</p></div>
+<div class="tip"><b>Tip.</b> Teken altijd eerst een assenstelsel en zet de punten erin. Bij een kubus of balk kies je de oorsprong handig in een hoekpunt, met de ribben langs de assen — dan zijn alle coördinaten meteen bekend.</div>
+<div class="example"><div class="lbl">Voorbeeld</div><p>Bereken de vector OF en de lengte ervan in de kubus (ribbe 6).</p>
+<ol><li>OF = F − O = (6−0, 6−0, 6−0) = <span class="cv"><span>6<br>6<br>6</span></span>.</li>
+<li>|OF| = √<span class="rq">6² + 6² + 6²</span> = √<span class="rq">108</span> = 6√<span class="rq">3</span> ≈ 10,39.</li></ol>
+<p>De vv van lijn OF is dan <span class="cv"><span>x<br>y<br>z</span></span> = λ<span class="cv"><span>1<br>1<br>1</span></span> — je mag de richtingsvector vereenvoudigen tot <span class="cv"><span>1<br>1<br>1</span></span>.</p></div>
+<div class="video" data-id="rSToTBaCX40" data-title="vwo D 8.1 A Het Oxyz-assenstelsel">
+  <div class="vhead">
+    <button class="vplay" aria-label="Video afspelen">▶</button>
+    <div class="vmeta">
+      <div class="vtitle">vwo D 8.1 A Het Oxyz-assenstelsel</div>
+      <div class="vsub">Bob Pruiksma · 8:18 · klik op ▶ om te laden</div>
+    </div>
+    <a class="vlink" href="https://www.youtube.com/watch?v=rSToTBaCX40" target="_blank" rel="noopener">Open op YouTube ↗</a>
+  </div>
+</div>
+
+<h3 class="sub" id="s81b">Theorie B · De hoek tussen twee vectoren (inproduct)</h3>
+<div class="theory">
+<p>Om met hoeken te rekenen heb je een gereedschap nodig dat twee vectoren combineert tot één <b>getal</b>: het <b>inproduct</b> (ook wel inwendig of scalair product). Je vermenigvuldigt de overeenkomstige componenten en telt op. Let op: de uitkomst is een getal, géén vector.</p>
+<p>Het inproduct vertelt je iets over de hoek γ tussen de twee vectoren. Is het 0, dan staan ze loodrecht. Is het positief, dan is de hoek scherp; negatief betekent een stompe hoek. Met de lengtes erbij kun je de hoek zelf uitrekenen.</p>
+</div>
+<div class="formula"><div class="lbl">Inproduct en hoek</div><div class="eq"><i class="v">a</i> · <i class="v">b</i> = a₁b₁ + a₂b₂ + a₃b₃</div><div class="eq">cos γ = <span class="fr"><span><i class="v">a</i> · <i class="v">b</i></span><span>|<i class="v">a</i>| · |<i class="v">b</i>|</span></span></div><div class="eq"><i class="v">a</i> · <i class="v">b</i> = 0 ⇔ γ = 90°     <i class="v">a</i> · <i class="v">b</i> > 0 ⇔ γ < 90°     <i class="v">a</i> · <i class="v">b</i> < 0 ⇔ γ > 90°</div></div>
+<div class="formula"><div class="lbl">Eigenschappen van het inproduct</div><div class="eq"><i class="v">a</i> · <i class="v">b</i> = <i class="v">b</i> · <i class="v">a</i></div><div class="eq"><i class="v">a</i> · (<i class="v">b</i> + <i class="v">c</i>) = <i class="v">a</i> · <i class="v">b</i> + <i class="v">a</i> · <i class="v">c</i></div><div class="eq">(k<i class="v">a</i>) · <i class="v">b</i> = k(<i class="v">a</i> · <i class="v">b</i>)</div><div class="eq"><i class="v">a</i> · <i class="v">a</i> = |<i class="v">a</i>|²</div></div>
+<div class="tip"><b>Tip.</b> Reken op de GR: acos(...). Staat je GR in radialen en wil je graden, zet hem op Degree. Een hoek tussen twee vectoren kan stomp zijn (tot 180°) — dat is anders dan de hoek tussen twee <i>lijnen</i>, zie 8.3A.</div>
+<div class="example"><div class="lbl">Voorbeeld</div><p>Bereken de hoek tussen <i class="v">a</i> = <span class="cv"><span>2<br>-1<br>2</span></span> en <i class="v">b</i> = <span class="cv"><span>1<br>3<br>1</span></span>.</p>
+<ol><li><i class="v">a</i> · <i class="v">b</i> = 2·1 + (−1)·3 + 2·1 = 2 − 3 + 2 = 1.</li>
+<li>|<i class="v">a</i>| = √<span class="rq">4+1+4</span> = 3, |<i class="v">b</i>| = √<span class="rq">1+9+1</span> = √<span class="rq">11</span>.</li>
+<li>cos γ = <span class="fr"><span>1</span><span>3√<span class="rq">11</span></span></span> ≈ 0,1005 → γ ≈ 84,2°.</li></ol></div>
+<div class="video" data-id="muRII5V22tw" data-title="vwo D 8.1 B De hoek tussen twee vectoren">
+  <div class="vhead">
+    <button class="vplay" aria-label="Video afspelen">▶</button>
+    <div class="vmeta">
+      <div class="vtitle">vwo D 8.1 B De hoek tussen twee vectoren</div>
+      <div class="vsub">Bob Pruiksma · 11:12 · klik op ▶ om te laden</div>
+    </div>
+    <a class="vlink" href="https://www.youtube.com/watch?v=muRII5V22tw" target="_blank" rel="noopener">Open op YouTube ↗</a>
+  </div>
+</div>
+
+<h3 class="sub" id="s81c">Theorie C · Coördinaten van snijpunten berekenen</h3>
+<div class="theory">
+<p>Een snijpunt berekenen is altijd hetzelfde trucje: <b>stel de voorwaarden op als vergelijkingen en los ze op</b>. Bij een snijpunt met een coördinaatvlak is één coördinaat 0. Bij twee lijnen moeten alle drie de coördinaten gelijk zijn.</p>
+<p>Twee verschillende lijnen in de ruimte kunnen op vier manieren liggen: <b>snijdend</b> (één gemeenschappelijk punt), <b>evenwijdig</b> (richtingsvectoren zijn veelvouden, geen gemeenschappelijk punt), <b>samenvallend</b> (dezelfde lijn) of <b>kruisend</b> (niet evenwijdig én geen snijpunt — ze "missen" elkaar in de diepte). Die laatste mogelijkheid bestaat in het platte vlak niet.</p>
+</div>
+<div class="formula"><div class="lbl">Snijpunt van twee lijnen</div><div class="eq">lijn l: steun₁ + λ·richting₁ &nbsp;&nbsp; lijn m: steun₂ + μ·richting₂</div><div class="eq">gebruik TWEE verschillende parameters: λ en μ</div><div class="eq">los 2 van de 3 vergelijkingen op → controleer met de 3e</div></div>
+<div class="tip"><b>Tip.</b> Gebruik nooit dezelfde letter voor beide parameters. Met λ in beide lijnen ga je er onterecht van uit dat je "op hetzelfde moment" in het snijpunt bent, en dan mis je snijpunten.</div>
+<div class="example"><div class="lbl">Voorbeeld</div><p><i>l</i>: <span class="cv"><span>x<br>y<br>z</span></span> = <span class="cv"><span>1<br>2<br>3</span></span> + λ<span class="cv"><span>2<br>-1<br>4</span></span> en <i>m</i>: <span class="cv"><span>x<br>y<br>z</span></span> = <span class="cv"><span>1<br>-1<br>11</span></span> + μ<span class="cv"><span>1<br>1<br>-2</span></span>.</p>
+<ol><li>Gelijkstellen: 1 + 2λ = 1 + μ &nbsp;|&nbsp; 2 − λ = −1 + μ &nbsp;|&nbsp; 3 + 4λ = 11 − 2μ.</li>
+<li>Uit de eerste: μ = 2λ. In de tweede: 2 − λ = −1 + 2λ → 3 = 3λ → λ = 1, dus μ = 2.</li>
+<li>Controle derde: 3 + 4·1 = 7 en 11 − 2·2 = 7 ✓ klopt.</li>
+<li>Invullen in <i>l</i>: (1+2, 2−1, 3+4) = (3, 1, 7).</li></ol>
+<p>Snijpunt <i>S</i>(3, 1, 7). Was de derde vergelijking niet uitgekomen, dan waren de lijnen kruisend geweest.</p></div>
+<div class="video" data-id="QNMRYjuhVb0" data-title="vwo D 8.1 C Coördinaten van snijpunten in een ruimtelijk assenstelsel berekenen">
+  <div class="vhead">
+    <button class="vplay" aria-label="Video afspelen">▶</button>
+    <div class="vmeta">
+      <div class="vtitle">vwo D 8.1 C Coördinaten van snijpunten in een ruimtelijk assenstelsel berekenen</div>
+      <div class="vsub">Bob Pruiksma · 7:59 · klik op ▶ om te laden</div>
+    </div>
+    <a class="vlink" href="https://www.youtube.com/watch?v=QNMRYjuhVb0" target="_blank" rel="noopener">Open op YouTube ↗</a>
+  </div>
+</div>
+
+<h3 class="boekkop">📖 Boekopgaven 8.1</h3><p class="small">De opgaven uit je boek (11e editie), met onder elke opgave een knop <b>Uitwerken</b> die de volledige uitwerking openklapt.</p><h4 class="boeksub">Theorie A · opgaven 1–4</h4><div class="ex"><div class="exq"><span class="nr">1</span>Gegeven balk <i>ABCD.EFGH</i> met ribben 5, 4 en 3. Noteer de drie getallen waarmee je de punten <i>M</i> (midden <i>EF</i>), <i>N</i> (midden <i>FG</i>), <i>B</i>, <i>G</i>, <i>E</i> en <i>C</i> ten opzichte van <i>D</i> vastlegt.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><p>Kies <i>D</i> als startpunt. Tel dan: naar voren (x), naar rechts (y), omhoog (z).</p><p><i>M</i>: 4 naar voren, 2 naar rechts, 3 omhoog → (4, 2, 3).<br><i>N</i>: 2 naar voren, 5 naar rechts, 3 omhoog → (2, 5, 3).<br><i>B</i>: 4 naar voren, 5 naar rechts, 0 omhoog → (4, 5, 0).<br><i>G</i>: 0 naar voren, 5 naar rechts, 3 omhoog → (0, 5, 3).<br><i>E</i>: 4 naar voren, 0 naar rechts, 3 omhoog → (4, 0, 3).<br><i>C</i>: 0 naar voren, 5 naar rechts, 0 omhoog → (0, 5, 0).</p><div class="answer">Antwoord: M(4,2,3), N(2,5,3), B(4,5,0), G(0,5,3), E(4,0,3), C(0,5,0)</div></div></details></div><div class="ex"><div class="exq"><span class="nr">2</span>Gegeven balk <i>OABC.DEFG</i> met <i>A</i>(4, 0, 0), <i>C</i>(0, 6, 0), <i>D</i>(0, 0, 3). <b>a</b> Teken de balk. <b>b</b> Geef de coördinaten van de overige hoekpunten. <b>c</b> Teken <i>P</i>(4, 2, 3) en <i>Q</i>(4, 6, 2). <b>d</b> Bereken het midden <i>M</i> van <i>PQ</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>Teken O in de oorsprong, A op de x-as, C op de y-as en D op de z-as; maak de balk af.</li><li>O(0, 0, 0), B(4, 6, 0), E(4, 0, 3), F(4, 6, 3), G(0, 6, 3).</li><li>P ligt op ribbe EF (x = 4, z = 3, y = 2); Q ligt op ribbe BF (x = 4, y = 6, z = 2).</li><li>M = ½(P + Q) = ½(<span class="cv"><span>4<br>2<br>3</span></span> + <span class="cv"><span>4<br>6<br>2</span></span>) = <span class="cv"><span>4<br>4<br>2½</span></span>.</li></ol><div class="answer">Antwoord: O(0,0,0), B(4,6,0), E(4,0,3), F(4,6,3), G(0,6,3); M(4, 4, 2½)</div></div></details></div><div class="ex"><div class="exq"><span class="nr">3</span>Kubus <i>OABC.DEFG</i> met ribbe 6. <i>P</i> is het midden van <i>EF</i>, <i>Q</i> het midden van <i>AE</i>. <b>a</b> Bereken het midden <i>M</i> van <i>CF</i>. <b>b</b> Bereken het midden <i>R</i> van <i>PQ</i>. <b>c</b> Bereken <i>d</i>(<i>C</i>, <i>Q</i>).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>C(0, 6, 0), F(6, 6, 6) → M = ½(C + F) = <span class="cv"><span>3.0<br>6.0<br>3.0</span></span>.</li><li>P(6.0, 3.0, 6.0), Q(6.0, 0.0, 3.0) → R = ½(P + Q) = <span class="cv"><span>6<br>1½<br>4½</span></span>.</li><li>CQ = Q − C = <span class="cv"><span>6<br>-6<br>3</span></span>; d(C,Q) = √<span class="rq">36+36+9</span> = √<span class="rq">81</span> = 9.</li></ol><div class="answer">Antwoord: M(3.0, 6.0, 3.0), R(6, 1½, 4½), d(C,Q) = 9</div></div></details></div><div class="ex"><div class="exq"><span class="nr">4</span>Regelmatige vierzijdige piramide <i>T.OABC</i> met <i>A</i>(6, 0, 0), <i>C</i>(0, 6, 0) en hoogte <i>TS</i> = 8. <i>M</i> is het midden van <i>BT</i>. <b>a</b> Bereken <i>M</i>. <b>b</b> Bereken het midden <i>P</i> van <i>CM</i>. <b>c</b> Bereken exact <i>d</i>(<i>M</i>, <i>S</i>).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>S(3, 3, 0), T(3, 3, 8). M = ½(B + T) = ½(<span class="cv"><span>6<br>6<br>0</span></span> + <span class="cv"><span>3<br>3<br>8</span></span>) = <span class="cv"><span>4½<br>4½<br>4</span></span>.</li><li>P = ½(C + M) = ½(<span class="cv"><span>0<br>6<br>0</span></span> + <span class="cv"><span>4½<br>4½<br>4</span></span>) = <span class="cv"><span>2¼<br>5¼<br>2</span></span>.</li><li>MS = S − M = <span class="cv"><span>-1½<br>-1½<br>-4</span></span>; d(M,S) = √<span class="rq">2¼ + 2¼ + 16</span> = √<span class="rq">20½</span> = ½√<span class="rq">82</span>.</li></ol><div class="answer">Antwoord: M(4½, 4½, 4), P(2¼, 5¼, 2), d(M,S) = ½√<span class="rq">82</span></div></div></details></div><h4 class="boeksub">Theorie B · opgaven 5–9</h4><div class="ex"><div class="exq"><span class="nr">5</span>Kubus <i>OABC.DEFG</i> met <i>A</i>(2, 0, 0), <i>C</i>(0, 2, 0), <i>D</i>(0, 0, 2). <i>M</i> is het midden van <i>DG</i>, <i>N</i> het midden van <i>BC</i>. <b>a</b> Licht toe dat MA = <span class="cv"><span>2<br>-1<br>-2</span></span> en MN = <span class="cv"><span>1<br>1<br>-2</span></span>. <b>b</b> Bereken |MA| en |MN|.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>M = ½(D + G) = <span class="cv"><span>0.0<br>1.0<br>2.0</span></span>, N = ½(B + C) = <span class="cv"><span>1.0<br>2.0<br>0.0</span></span>.</li><li>MA = A − M = <span class="cv"><span>2.0<br>-1.0<br>-2.0</span></span>; MN = N − M = <span class="cv"><span>1.0<br>1.0<br>-2.0</span></span>.</li><li>|MA| = √<span class="rq">4+1+4</span> = 3; |MN| = √<span class="rq">1+1+4</span> = √<span class="rq">6</span>.</li></ol><div class="answer">Antwoord: |MA| = 3, |MN| = √<span class="rq">6</span></div></div></details></div><div class="ex"><div class="exq"><span class="nr">6</span>In het voorbeeld is ∠<i>ANG</i> berekend met <span class="cv"><span>2<br>-4<br>0</span></span> en <span class="cv"><span>-2<br>0<br>4</span></span>. Licht toe dat je dezelfde hoek krijgt met <span class="cv"><span>1<br>-2<br>0</span></span> en <span class="cv"><span>-1<br>0<br>2</span></span>, maar niet met <span class="cv"><span>1<br>-2<br>0</span></span> en <span class="cv"><span>1<br>0<br>-2</span></span>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><p>De eerste twee vectoren zijn positieve veelvouden van de oorspronkelijke vectoren (factor ½). Ze hebben dus dezelfde richting, en de hoek tussen de vectoren verandert niet.</p><p>In het tweede geval is de tweede vector vervangen door zijn tegengestelde. Daardoor verandert de hoek in zijn supplement (180° − φ), dus die hoek is niet dezelfde.</p><div class="answer">Antwoord: positieve veelvouden: zelfde hoek; tegengestelde vector: supplement</div></div></details></div><div class="ex"><div class="exq"><span class="nr">7</span>Toon met de cosinusregel aan dat cos φ = <span class="fr"><span>a·b</span><span>|a|·|b|</span></span> voor de hoek φ tussen (2, 5) en (3, -1).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>Neem driehoek OAB met OA = a, OB = b en AB = b − a. De cosinusregel geeft |b − a|² = |a|² + |b|² − 2|a||b| cos φ.</li><li>Werk links uit: |b − a|² = (b₁−a₁)² + (b₂−a₂)² + (b₃−a₃)² = |a|² + |b|² − 2(a₁b₁ + a₂b₂ + a₃b₃).</li><li>Vergelijk beide uitdrukkingen: −2|a||b| cos φ = −2(a·b), dus cos φ = (a·b)/(|a||b|).</li></ol><div class="answer">Antwoord: aangetoond met de cosinusregel</div></div></details></div><div class="ex"><div class="exq"><span class="nr">8</span>Gegeven de kubus uit het voorbeeld (ribbe 4, <i>N</i> midden van <i>BC</i>). Bereken ∠<i>ENG</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>NE = E − N = <span class="cv"><span>2<br>-4<br>4</span></span>, NG = G − N = <span class="cv"><span>-2<br>0<br>4</span></span>.</li><li>NE·NG = 12; |NE| = 6, |NG| = √<span class="rq">20</span>.</li><li>cos ∠ENG = 12/(6·√<span class="rq">20</span>) = 2/√<span class="rq">20</span> → ∠ENG ≈ 63,4°.</li></ol><div class="answer">Antwoord: ∠ENG ≈ 63,4°</div></div></details></div><div class="ex"><div class="exq"><span class="nr">9</span>Prisma <i>OCGD.ABFE</i> met <i>A</i>(6, 0, 0), <i>C</i>(0, 4, 0), <i>D</i>(0, 0, 3), <i>G</i>(0, 4, 2). Bereken <b>a</b> ∠(BD, CE) en <b>b</b> ∠<i>BGD</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>BD = <span class="cv"><span>-6<br>-4<br>3</span></span>, CE = <span class="cv"><span>6<br>-4<br>3</span></span>. Inproduct = -11, beide lengtes √<span class="rq">61</span>. cos = −11/61 → ∠(BD,CE) ≈ 100,4°.</li><li>GB = <span class="cv"><span>6<br>0<br>-2</span></span>, GD = <span class="cv"><span>0<br>-4<br>1</span></span>. Inproduct = -2; |GB| = √<span class="rq">40</span>, |GD| = √<span class="rq">17</span>. cos = −2/√<span class="rq">680</span> → ∠BGD ≈ 94,4°.</li></ol><div class="answer">Antwoord: a ≈ 100,4°, b ≈ 94,4°</div></div></details></div><h4 class="boeksub">Theorie C · opgaven 10–13</h4><div class="ex"><div class="exq"><span class="nr">10</span>Het bouwwerk bestaat uit een kubus met ribbe 6 en een regelmatige vierzijdige piramide met hoogte 4. De oorsprong is het middelpunt van het grondvlak; de x-as gaat door het midden van <i>AD</i>, de y-as door het midden van <i>AB</i>, de z-as door <i>T</i>. <b>a</b> Geef de coördinaten van de hoekpunten. <b>b</b> Licht toe dat HT: <span class="cv"><span>x<br>y<br>z</span></span> = <span class="cv"><span>0<br>0<br>10</span></span> + λ<span class="cv"><span>3<br>-3<br>-4</span></span>. <b>c</b> Waarom is z<sub>P</sub> = 0? <b>d</b> Hoe volgt daaruit λ = 2½? <b>e</b> Bereken <i>P</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>Hoekpunten: A(3, 3, 0), B(3, −3, 0), C(−3, −3, 0), D(−3, 3, 0), E(3, 3, 6), F(3, −3, 6), G(−3, −3, 6), H(−3, 3, 6), T(0, 0, 10).</li><li>T(0, 0, 10) ligt op HT; de richting van HT is een veelvoud van (3, −3, −4). Dus de gegeven vv is juist.</li><li>P ligt in het Oxy-vlak, en elk punt daarvan heeft z = 0.</li><li>z = 10 − 4λ = 0 → 4λ = 10 → λ = 2½.</li><li>λ = 2½ invullen: P(7½, -7½, 0).</li></ol><div class="answer">Antwoord: P(7½, -7½, 0)</div></div></details></div><div class="ex"><div class="exq"><span class="nr">11</span><b>a</b> In het voorbeeld staat y<sub>Q</sub> = 0. Licht dit toe. <b>b</b> Wat geldt voor de x-coördinaat van alle punten in het Oyz-vlak?</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><p>Q ligt in het Oxz-vlak. Elk punt in het Oxz-vlak heeft y = 0, dus y_Q = 0.</p><p>Alle punten in het Oyz-vlak hebben x = 0.</p><div class="answer">Antwoord: a: Oxz-vlak ⇒ y = 0; b: x = 0</div></div></details></div><div class="ex"><div class="exq"><span class="nr">12</span>Balk <i>OABC.DEFG</i> met <i>A</i>(4, 0, 0), <i>C</i>(0, 5, 0), <i>D</i>(0, 0, 3). <i>M</i> is het midden van <i>AE</i>; <i>P</i>(0, 1, 3), <i>Q</i>(4, 5, 2). Lijn <i>MP</i> snijdt het Oxy-vlak in <i>T</i>, lijn <i>PQ</i> snijdt het Oxy-vlak in <i>U</i>. Bereken <i>T</i> en <i>U</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>M(4, 0, 1½). MP: <span class="cv"><span>x<br>y<br>z</span></span> = <span class="cv"><span>4<br>0<br>1½</span></span> + λ<span class="cv"><span>-4<br>1<br>1½</span></span>. z = 0 geeft 1½ + 1½λ = 0 → λ = −1. Dan T(8, -1, 0).</li><li>PQ: <span class="cv"><span>x<br>y<br>z</span></span> = <span class="cv"><span>0<br>1<br>3</span></span> + λ<span class="cv"><span>4<br>4<br>-1</span></span>. z = 0 geeft 3 − λ = 0 → λ = 3. Dan U(12, 13, 0).</li></ol><div class="answer">Antwoord: T(8, -1, 0), U(12, 13, 0)</div></div></details></div><div class="ex"><div class="exq"><span class="nr">13</span>Piramide <i>T.OABC</i> met <i>A</i>(6, 0, 0), <i>C</i>(0, 6, 0), hoogte 8. <i>M</i> is het midden van <i>CT</i>; <i>P</i> ligt op <i>BT</i> met BP = ¼BT; <i>Q</i> ligt op <i>AT</i> met AQ = ¾AT. <b>a</b> <i>MP</i> snijdt Oxy in <i>D</i>. <b>b</b> <i>QP</i> snijdt Oyz in <i>E</i>. <b>c</b> <i>QM</i> snijdt Oxz in <i>F</i>. Bereken de coördinaten.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>M(1½, 4½, 4), P(5¼, 5¼, 2), Q(3¾, 2¼, 6).</li><li>MP: M + λ(P − M) = <span class="cv"><span>1½<br>4½<br>4</span></span> + λ<span class="cv"><span>3¾<br>¾<br>-2</span></span>. z = 0 → λ = 2 → D(9, 6, 0).</li><li>QP: Q + λ(P − Q) = <span class="cv"><span>3¾<br>2¼<br>6</span></span> + λ<span class="cv"><span>1½<br>3<br>-4</span></span>. x = 0 → λ = −2½ → E(0, -5¼, 16).</li><li>QM: Q + λ(M − Q) = <span class="cv"><span>3¾<br>2¼<br>6</span></span> + λ<span class="cv"><span>-2¼<br>2¼<br>-2</span></span>. y = 0 → λ = −1 → F(6, 0, 8).</li></ol><div class="answer">Antwoord: D(9, 6, 0), E(0, -5¼, 16), F(6, 0, 8)</div></div></details></div>
+<div class="toets" id="t81">
+<h4>🧪 Oefentoets 8.1 — Coördinaten in de ruimte</h4>
+<p class="small">5 vragen · 10 punten · rond af op 2 decimalen waar nodig. </p>
+<div class="q" data-type="mc" data-pts="2" data-answer="a"
+ data-expl="AB = eindpunt − beginpunt = (5−2, 2−(−1), −1−3) = (3, 3, −4)."><div class="qt">Wat is AB met <i>A</i>(2, −1, 3) en <i>B</i>(5, 2, −1)?</div><label class="opt"><input type="radio" name="t81q1" value="a"><span class="cv"><span>3<br>3<br>-4</span></span></label><label class="opt"><input type="radio" name="t81q1" value="b"><span class="cv"><span>-3<br>-3<br>4</span></span></label><label class="opt"><input type="radio" name="t81q1" value="c"><span class="cv"><span>7<br>1<br>2</span></span></label><label class="opt"><input type="radio" name="t81q1" value="d"><span class="cv"><span>10<br>-2<br>-3</span></span></label><div class="fb"></div></div><div class="q" data-type="num" data-pts="2" data-answer="7" data-tol="0.01"
+ data-expl="|&lt;i class=&quot;v&quot;&gt;a&lt;/i&gt;| = √(4 + 9 + 36) = √49 = 7."><div class="qt">Bereken |<i class="v">a</i>| voor <i class="v">a</i> = <span class="cv"><span>2<br>-3<br>6</span></span>.</div>
+<input class="numin" type="text" inputmode="decimal" placeholder="antwoord"><span class="unit"></span>
+<div class="fb"></div></div><div class="q" data-type="num" data-pts="2" data-answer="45" data-tol="0.1"
+ data-expl="inproduct = 1, lengtes √2 en 1 → cos γ = 1/√2 → γ = 45°."><div class="qt">Bereken de hoek tussen <span class="cv"><span>1<br>0<br>1</span></span> en <span class="cv"><span>1<br>0<br>0</span></span> in graden.</div>
+<input class="numin" type="text" inputmode="decimal" placeholder="antwoord"><span class="unit">°</span>
+<div class="fb"></div></div><div class="q" data-type="num" data-pts="2" data-answer="9" data-tol="0.01"
+ data-expl="z = 0 geeft 8 − 2λ = 0 → λ = 4 → x = 1 + 2·4 = 9."><div class="qt">Lijn <span class="cv"><span>1<br>2<br>8</span></span> + λ<span class="cv"><span>2<br>-1<br>-2</span></span> snijdt het <i>xy</i>-vlak. Wat is de <i>x</i>-coördinaat van dat snijpunt?</div>
+<input class="numin" type="text" inputmode="decimal" placeholder="antwoord"><span class="unit"></span>
+<div class="fb"></div></div><div class="q" data-type="mc" data-pts="2" data-answer="a"
+ data-expl="Uit z: λ = 3. Uit x: μ = 2. Controle y: 1 + 3 = 4 en 6 − 2 = 4 ✓ → S(3, 4, 3)."><div class="qt">Snijpunt van <i>l</i>: <span class="cv"><span>0<br>1<br>0</span></span> + λ<span class="cv"><span>1<br>1<br>1</span></span> en <i>m</i>: <span class="cv"><span>1<br>6<br>3</span></span> + μ<span class="cv"><span>1<br>-1<br>0</span></span>?</div><label class="opt"><input type="radio" name="t81q5" value="a">(3, 4, 3)</label><label class="opt"><input type="radio" name="t81q5" value="b">(1, 2, 1)</label><label class="opt"><input type="radio" name="t81q5" value="c">(2, 3, 2)</label><label class="opt"><input type="radio" name="t81q5" value="d">ze snijden elkaar niet</label><div class="fb"></div></div>
+<div class="row"><button class="btn primary gradeBtn">Nakijken</button><button class="btn resetBtn">Opnieuw</button></div>
+<div class="score"></div></div>
+<label class="done"><input type="checkbox" data-progress="8.1"> Ik heb paragraaf 8.1 doorgelezen en geoefend</label>
+</section><section class="par" id="p82">
+<div class="par-kicker">Paragraaf 8.2</div>
+<h2>Vergelijkingen van vlakken</h2>
+<p class="lead">Een vlak beschrijven met een vergelijking of met een vectorvoorstelling, en het uitproduct als snelste weg naar een normaalvector.</p>
+
+<h3 class="sub" id="s82a">Theorie A · Vergelijking en normaalvector van een vlak</h3>
+<div class="theory">
+<p>Een vlak in de ruimte kun je op twee manieren vastleggen. De eerste is een <b>vergelijking</b> van de vorm <i>ax</i> + <i>by</i> + <i>cz</i> = <i>d</i>. De tweede is een <b>vectorvoorstelling</b>: één steunvector plus twee richtingsvectoren, met twee parameters λ en μ.</p>
+<p>Het mooiste aan de vergelijking is dat je de coëfficiënten meteen als vector kunt lezen: <i class="v">n</i> = <span class="cv"><span>a<br>b<br>c</span></span> is een <b>normaalvector</b> van het vlak, een vector die er loodrecht op staat. Dat is precies wat je nodig hebt voor hoeken (8.3) en afstanden (8.4).</p>
+<p>Een vlak ligt vast door drie punten die niet op één lijn liggen, of door één punt en twee niet-evenwijdige richtingsvectoren, of door één punt en een normaalvector.</p>
+</div>
+<div class="formula"><div class="lbl">Vlak: vergelijking en normaalvector</div><div class="eq">V: ax + by + cz = d   met normaalvector <i class="v">n</i> = <span class="cv"><span>a<br>b<br>c</span></span></div><div class="eq">vlak door P met normaalvector <i class="v">n</i>:  a(x − p₁) + b(y − p₂) + c(z − p₃) = 0</div><div class="eq">vectorvoorstelling: <span class="cv"><span>x<br>y<br>z</span></span> = <span class="cv"><span>s₁<br>s₂<br>s₃</span></span> + λ<span class="cv"><span>r₁<br>r₂<br>r₃</span></span> + μ<span class="cv"><span>t₁<br>t₂<br>t₃</span></span></div></div>
+<div class="formula"><div class="lbl">Normaalvector uit twee richtingsvectoren</div><div class="eq"><i class="v">n</i> · <i class="v">r</i> = 0  en  <i class="v">n</i> · <i class="v">t</i> = 0  →  stelsel oplossen voor <i class="v">n</i></div><div class="eq">of sneller: <i class="v">n</i> = <i class="v">r</i> × <i class="v">t</i>  (uitproduct, zie B)</div></div>
+<div class="tip"><b>Tip.</b> Een normaalvector mag je altijd vereenvoudigen door te delen door een getal ≠ 0: <span class="cv"><span>36<br>36<br>36</span></span> en <span class="cv"><span>1<br>1<br>1</span></span> beschrijven dezelfde richting. Het getal <i>d</i> in de vergelijking verandert dan wel mee!</div>
+<div class="example"><div class="lbl">Voorbeeld</div><p>Stel een vergelijking op van het vlak door <i>A</i>(4,0,0), <i>B</i>(0,3,0) en <i>C</i>(0,0,6).</p>
+<ol><li>Een vlak door drie "as-punten" heeft de vorm <span class="fr"><span>x</span><span>4</span></span> + <span class="fr"><span>y</span><span>3</span></span> + <span class="fr"><span>z</span><span>6</span></span> = 1.</li>
+<li>Vermenigvuldig met 12 (kgv van 4, 3 en 6): 3<i>x</i> + 4<i>y</i> + 2<i>z</i> = 12.</li>
+<li>Controleer alle drie: A: 12 ✓, B: 12 ✓, C: 12 ✓.</li>
+<li>Normaalvector: <i class="v">n</i> = <span class="cv"><span>3<br>4<br>2</span></span>.</li></ol></div>
+<div class="video" data-id="POy48-EDEPw" data-title="vwo D 8.2 A Vergelijking en normaalvector van een vlak">
+  <div class="vhead">
+    <button class="vplay" aria-label="Video afspelen">▶</button>
+    <div class="vmeta">
+      <div class="vtitle">vwo D 8.2 A Vergelijking en normaalvector van een vlak</div>
+      <div class="vsub">Bob Pruiksma · 21:56 · klik op ▶ om te laden</div>
+    </div>
+    <a class="vlink" href="https://www.youtube.com/watch?v=POy48-EDEPw" target="_blank" rel="noopener">Open op YouTube ↗</a>
+  </div>
+</div>
+
+<h3 class="sub" id="s82b">Theorie B · Het uitproduct van twee vectoren</h3>
+<div class="theory">
+<p>Naast het inproduct (uitkomst: een getal) is er het <b>uitproduct</b> of kruisproduct (uitkomst: een <b>vector</b>). Het uitproduct <i class="v">a</i> × <i class="v">b</i> staat <b>loodrecht op beide</b> vectoren. Precies wat je zoekt als je een normaalvector van een vlak nodig hebt.</p>
+<p>De richting volgt de <b>rechterhandregel</b>: vingers van <i class="v">a</i> naar <i class="v">b</i>, duim wijst langs <i class="v">a</i> × <i class="v">b</i>. De lengte |<i class="v">a</i> × <i class="v">b</i>| is gelijk aan |<i class="v">a</i>|·|<i class="v">b</i>|·sin γ, en dat is precies de <b>oppervlakte van het parallellogram</b> dat de twee vectoren opspannen. Voor een driehoek neem je de helft.</p>
+</div>
+<div class="formula"><div class="lbl">Uitproduct</div><div class="eq"><i class="v">a</i> × <i class="v">b</i> = <span class="cv"><span>a₂b₃ − a₃b₂<br>a₃b₁ − a₁b₃<br>a₁b₂ − a₂b₁</span></span></div><div class="eq"><i class="v">a</i> × <i class="v">b</i> ⊥ <i class="v">a</i>  en  <i class="v">a</i> × <i class="v">b</i> ⊥ <i class="v">b</i></div><div class="eq">|<i class="v">a</i> × <i class="v">b</i>| = |<i class="v">a</i>| · |<i class="v">b</i>| · sin γ = oppervlakte parallellogram</div><div class="eq">oppervlakte Δ = <span class="fr"><span>1</span><span>2</span></span> |<i class="v">a</i> × <i class="v">b</i>|</div></div>
+<div class="formula"><div class="lbl">Eigenschappen</div><div class="eq"><i class="v">b</i> × <i class="v">a</i> = −(<i class="v">a</i> × <i class="v">b</i>)   (orde is belangrijk!)</div><div class="eq"><i class="v">a</i> × <i class="v">a</i> = <span class="cv"><span>0<br>0<br>0</span></span></div><div class="eq"><i class="v">a</i> × <i class="v">b</i> = <span class="cv"><span>0<br>0<br>0</span></span> ⇔ <i class="v">a</i> en <i class="v">b</i> zijn evenwijdig</div></div>
+<div class="tip"><b>Tip.</b> Onthoud de formule met het ezelsbruggetje "middelste weglaten": bij de eerste component laat je de <i>x</i>-en weg, bij de tweede de <i>y</i>-en, bij de derde de <i>z</i>-en — en bij de middelste draai je het verschil om. Controleer je antwoord altijd: het inproduct met beide originele vectoren moet 0 zijn.</div>
+<div class="example"><div class="lbl">Voorbeeld</div><p>Bereken <i class="v">a</i> × <i class="v">b</i> met <i class="v">a</i> = <span class="cv"><span>2<br>1<br>-1</span></span> en <i class="v">b</i> = <span class="cv"><span>1<br>-2<br>3</span></span>.</p>
+<ol><li>component 1: 1·3 − (−1)·(−2) = 3 − 2 = 1</li>
+<li>component 2: (−1)·1 − 2·3 = −1 − 6 = −7</li>
+<li>component 3: 2·(−2) − 1·1 = −4 − 1 = −5</li></ol>
+<p>Dus <i class="v">a</i> × <i class="v">b</i> = <span class="cv"><span>1<br>-7<br>-5</span></span>. Controle: <span class="cv"><span>1<br>-7<br>-5</span></span> · <span class="cv"><span>2<br>1<br>-1</span></span> = 2 − 7 + 5 = 0 ✓ en · <span class="cv"><span>1<br>-2<br>3</span></span> = 1 + 14 − 15 = 0 ✓.</p></div>
+<div class="video" data-id="KFkZJbbOnMM" data-title="vwo D 8.2 B Het uitproduct van twee vectoren">
+  <div class="vhead">
+    <button class="vplay" aria-label="Video afspelen">▶</button>
+    <div class="vmeta">
+      <div class="vtitle">vwo D 8.2 B Het uitproduct van twee vectoren</div>
+      <div class="vsub">Bob Pruiksma · 7:08 · klik op ▶ om te laden</div>
+    </div>
+    <a class="vlink" href="https://www.youtube.com/watch?v=KFkZJbbOnMM" target="_blank" rel="noopener">Open op YouTube ↗</a>
+  </div>
+</div>
+
+<h3 class="sub" id="s82c">Theorie C · Het uitproduct en een vergelijking van een vlak</h3>
+<div class="theory">
+<p>Nu komen A en B samen. Wil je een vergelijking van een vlak en heb je twee richtingsvectoren (of drie punten)? Dan is het uitproduct de snelste route: het geeft in één keer de normaalvector, zonder stelsel oplossen.</p>
+</div>
+<div class="formula"><div class="lbl">Stappenplan: van punten of vv naar vergelijking</div><div class="eq">1. maak twee richtingsvectoren: <i class="v">r</i> en <i class="v">t</i>  (bij 3 punten: AB en AC)</div><div class="eq">2. normaalvector: <i class="v">n</i> = <i class="v">r</i> × <i class="v">t</i></div><div class="eq">3. d = n · steunpunt  (vul één bekend punt in)</div><div class="eq">4. vergelijking: ax + by + cz = d   → controleer met de andere punten</div></div>
+<div class="example"><div class="lbl">Voorbeeld</div><p>Vlak door <i>P</i>(1,1,1), <i>Q</i>(3,2,1) en <i>R</i>(1,4,2).</p>
+<ol><li>PQ = <span class="cv"><span>2<br>1<br>0</span></span>, PR = <span class="cv"><span>0<br>3<br>1</span></span>.</li>
+<li><i class="v">n</i> = PQ × PR = <span class="cv"><span>1<br>-2<br>6</span></span>.</li>
+<li><i>d</i> = <span class="cv"><span>1<br>-2<br>6</span></span> · (1,1,1) = 1 − 2 + 6 = 5.</li>
+<li>Vlak: <i>x</i> − 2<i>y</i> + 6<i>z</i> = 5. Controle Q: 3 − 4 + 6 = 5 ✓, R: 1 − 8 + 12 = 5 ✓.</li></ol></div>
+<div class="video" data-id="GYi9V89iWIU" data-title="vwo D 8.2 C Het uitproduct en een vergelijking van een vlak">
+  <div class="vhead">
+    <button class="vplay" aria-label="Video afspelen">▶</button>
+    <div class="vmeta">
+      <div class="vtitle">vwo D 8.2 C Het uitproduct en een vergelijking van een vlak</div>
+      <div class="vsub">Bob Pruiksma · 4:44 · klik op ▶ om te laden</div>
+    </div>
+    <a class="vlink" href="https://www.youtube.com/watch?v=GYi9V89iWIU" target="_blank" rel="noopener">Open op YouTube ↗</a>
+  </div>
+</div>
+
+<h3 class="boekkop">📖 Boekopgaven 8.2</h3><p class="small">De opgaven uit je boek, met onder elke opgave een knop <b>Uitwerken</b>.</p><h4 class="boeksub">Theorie A · opgaven 14–18</h4><div class="ex"><div class="exq"><span class="nr">14</span>Vlak <i>V</i> gaat door <i>A</i>(3, 0, 0), <i>B</i>(0, 4, 0), <i>C</i>(0, 0, 5). <b>a</b> Controleer dat 20x + 15y + 12z = 60. <b>b</b> Schrijf dit als x/3 + y/4 + z/5 = 1. <b>c</b> Hoe herken je de snijpunten met de assen?</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>Invullen: A: 20·3 = 60 ✓; B: 15·4 = 60 ✓; C: 12·5 = 60 ✓.</li><li>Deel beide leden door 60: 20x/60 + 15y/60 + 12z/60 = 1 → x/3 + y/4 + z/5 = 1.</li><li>De noemers zijn precies de coördinaten van de snijpunten met de assen: (3,0,0), (0,4,0), (0,0,5).</li></ol><div class="answer">Antwoord: x/3 + y/4 + z/5 = 1; noemers = assnijpunten</div></div></details></div><div class="ex"><div class="exq"><span class="nr">15</span>Gegeven vlak <i>V</i>: ax + by + cz = d. <b>a</b> Druk de snijpunten met de assen uit in a, b, c, d. <b>b</b> Toon aan dat <span class="cv"><span>a<br>b<br>c</span></span> ⊥ AB en ⊥ AC. <b>c</b> Waarom is <span class="cv"><span>a<br>b<br>c</span></span> een normaalvector?</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>x-as: y = z = 0 → ax = d → A(d/a, 0, 0). Evenzo B(0, d/b, 0) en C(0, 0, d/c).</li><li>AB = <span class="cv"><span>-d/a<br>d/b<br>0</span></span>. Inproduct met (a,b,c) = −d + d + 0 = 0. AC = <span class="cv"><span>-d/a<br>0<br>d/c</span></span>; inproduct = −d + 0 + d = 0.</li><li>De vector staat loodrecht op twee snijdende lijnen in V, dus loodrecht op het hele vlak: het is een normaalvector.</li></ol><div class="answer">Antwoord: A(d/a,0,0), B(0,d/b,0), C(0,0,d/c); normaalvector (a,b,c)</div></div></details></div><div class="ex"><div class="exq"><span class="nr">16</span>Kubus <i>OABC.DEFG</i> met ribbe 4. <i>M</i> is het midden van <i>AB</i>, <i>N</i> het midden van <i>BC</i>. <b>a</b> Normaalvector van <i>ACD</i>. <b>b</b> Toon aan dat <i>CMD</i> de x-as snijdt in (8,0,0) en bereken een normaalvector. <b>c</b> Bereken de snijpunten van <i>MN</i> met de assen en een normaalvector van <i>MND</i>. <b>d</b> Normaalvector van <i>MNF</i>. <b>e</b> Lijn <i>l</i> door <i>D</i> loodrecht op <i>MNF</i>: bereken het snijpunt.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>ACD: x + y + z = 4 → n = (1, 1, 1).</li><li>Van C naar M ga je +4 in x en −2 in y; vanaf M nog eens +4 en −2 geeft (8, 0, 0). CMD: x/8 + y/4 + z/4 = 1 → x + 2y + 2z = 8 → n = (1, 2, 2).</li><li>MN snijdt de x-as in (6,0,0) en de y-as in (0,6,0). MND: x/6 + y/6 + z/4 = 1 → 2x + 2y + 3z = 12 → n = (2, 2, 3).</li><li>MNF: x/6 + y/6 + z/r = 1 met F(4,4,4) geeft r = −12 → 2x + 2y − z = 12 → n = (2, 2, −1).</li><li>l: <span class="cv"><span>x<br>y<br>z</span></span> = <span class="cv"><span>0<br>0<br>4</span></span> + λ<span class="cv"><span>2<br>2<br>-1</span></span>. Invullen in 2x + 2y − z = 12: 4λ + 4λ − (4 − λ) = 12 → 9λ = 16 → λ = 16/9. Snijpunt (32/9, 32/9, 20/9).</li></ol><div class="answer">Antwoord: a (1,1,1); b (1,2,2); c (2,2,3); d (2,2,−1); e (32/9, 32/9, 20/9)</div></div></details></div><div class="ex"><div class="exq"><span class="nr">17</span>Balk <i>OABC.DEFG</i> met <i>A</i>(5, 0, 0), <i>C</i>(0, 6, 0), <i>D</i>(0, 0, 4). <i>M</i> midden <i>AB</i>, <i>N</i> midden <i>CG</i>. <b>a</b> Vergelijking van <i>ACD</i>. <b>b</b> Normaalvector van <i>CMD</i>. <b>c</b> Snijpunt van lijn <i>BD</i> en vlak <i>ACF</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>ACD: x/5 + y/6 + z/4 = 1 → 12x + 10y + 15z = 60.</li><li>CM snijdt de x-as in (10,0,0). CMD: x/10 + y/6 + z/4 = 1 → 6x + 10y + 15z = 60 → n = (6, 10, 15).</li><li>ACF: x/5 + y/6 − z/4 = 1 → 12x + 10y − 15z = 60. BD: <span class="cv"><span>5<br>6<br>0</span></span> + λ<span class="cv"><span>-5<br>-6<br>4</span></span>. Invullen: 120 − 180λ = 60 → λ = ⅓. Snijpunt (10/3, 4, 4/3).</li></ol><div class="answer">Antwoord: a 12x+10y+15z=60; b (6,10,15); c (10/3, 4, 4/3)</div></div></details></div><div class="ex"><div class="exq"><span class="nr">18</span>Piramide <i>T.OABC</i> met <i>A</i>(4, 0, 0), <i>B</i>(4, 6, 0), <i>C</i>(0, 6, 0), <i>T</i>(2, 3, 5). <i>M</i> midden <i>AB</i>, <i>N</i> midden <i>BC</i>, <i>P</i> midden <i>OT</i>. <b>a</b> Vergelijking van <i>ACP</i>. <b>b</b> Normaalvector van <i>MNP</i>. <b>c</b> Lijn door <i>P</i> loodrecht op <i>ANT</i>: bereken het snijpunt.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>ACP: x/4 + y/6 + z/r = 1. P(1, 1½, 2½) invullen geeft r = 5 → 15x + 10y + 12z = 60.</li><li>MNP snijdt de x-as in (6,0,0) en de y-as in (0,9,0); met P volgt 15x + 10y + 24z = 90 → n = (15, 10, 24).</li><li>ANT: 15x + 5y + 3z = 60, normaal (15, 5, 3). Lijn: P + λ(15,5,3). Invullen geeft 30 + 259λ = 60 → λ = 30/259. Snijpunt ≈ (2,737, 2,079, 2,847).</li></ol><div class="answer">Antwoord: a 15x+10y+12z=60; b (15,10,24); c ≈ (2,737, 2,079, 2,847)</div></div></details></div><h4 class="boeksub">Theorie B · opgaven 19–23</h4><div class="ex"><div class="exq"><span class="nr">19</span>Toon aan dat <span class="cv"><span>a₁<br>a₂<br>a₃</span></span> · (<span class="cv"><span>a₂b₃−ab₂<br>a₃b₁−a₁b₃<br>a₁b₂−a₂b₁</span></span>) = 0 en dat <span class="cv"><span>b₁<br>b₂<br>b₃</span></span> met diezelfde vector ook inproduct 0 heeft.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><p>Werk het eerste inproduct uit: a₁(a₂b₃−a₃b₂) + a₂(a₃b₁−a₁b₃) + a₃(a₁b₂−a₂b₁). Alle zes termen vallen paarsgewijs weg tegen elkaar, dus de som is 0.</p><p>Doe hetzelfde met b₁, b₂, b₃: ook daar vallen alle termen weg. Dus de vector staat loodrecht op a én op b.</p><div class="answer">Antwoord: beide inproducten zijn 0</div></div></details></div><div class="ex"><div class="exq"><span class="nr">20</span>Gegeven (3, 1, 2) = <span class="cv"><span>3<br>1<br>2</span></span>, (1, 2, 3) = <span class="cv"><span>1<br>2<br>3</span></span>, (12, 4, 8) = <span class="cv"><span>12<br>4<br>8</span></span>, (-3, -1, -2) = <span class="cv"><span>-3<br>-1<br>-2</span></span>, (2, 4, 6) = <span class="cv"><span>2<br>4<br>6</span></span>. Bereken <b>a</b> a×b, <b>b</b> a×c, <b>c</b> b×d, <b>d</b> b×e, <b>e</b> b×a, <b>f</b> d×b.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>a×b = <span class="cv"><span>-1<br>-7<br>5</span></span>.</li><li>a×c = <span class="cv"><span>0<br>0<br>0</span></span> (c = 4a, dus evenwijdig).</li><li>b×d = <span class="cv"><span>-1<br>-7<br>5</span></span>.</li><li>b×e = <span class="cv"><span>0<br>0<br>0</span></span> (e = 2b).</li><li>b×a = <span class="cv"><span>1<br>7<br>-5</span></span> = −(a×b).</li><li>d×b = <span class="cv"><span>1<br>7<br>-5</span></span>.</li></ol><div class="answer">Antwoord: a <span class="cv"><span>-1<br>-7<br>5</span></span>; b <span class="cv"><span>0<br>0<br>0</span></span>; c <span class="cv"><span>-1<br>-7<br>5</span></span>; d <span class="cv"><span>0<br>0<br>0</span></span>; e <span class="cv"><span>1<br>7<br>-5</span></span>; f <span class="cv"><span>1<br>7<br>-5</span></span></div></div></details></div><div class="ex"><div class="exq"><span class="nr">21</span><b>a</b> Is a·b = b·a voor elk tweetal vectoren? <b>b</b> Is a×b = b×a voor elk tweetal vectoren?</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><p>Ja. a·b = a₁b₁ + a₂b₂ + a₃b₃ = b₁a₁ + b₂a₂ + b₃a₃ = b·a.</p><p>Nee. Bij opgave 20 zie je a×b = (−1,−7,5) en b×a = (1,7,−5): precies tegengesteld. In het algemeen geldt a×b = −(b×a).</p><div class="answer">Antwoord: a: ja; b: nee, a×b = −(b×a)</div></div></details></div><div class="ex"><div class="exq"><span class="nr">22</span>Bereken een vector die loodrecht staat op <b>a</b> <span class="cv"><span>3<br>-1<br>2</span></span> en <span class="cv"><span>4<br>-2<br>1</span></span>, <b>b</b> <span class="cv"><span>0<br>5<br>1</span></span> en <span class="cv"><span>2<br>0<br>1</span></span>, <b>c</b> <span class="cv"><span>1<br>1<br>1</span></span> en <span class="cv"><span>0<br>1<br>0</span></span>, <b>d</b> <span class="cv"><span>1<br>0<br>0</span></span> en <span class="cv"><span>0<br>1<br>0</span></span>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>a: <span class="cv"><span>3<br>-1<br>2</span></span> × <span class="cv"><span>4<br>-2<br>1</span></span> = <span class="cv"><span>3<br>5<br>-2</span></span>.</li><li>b: <span class="cv"><span>0<br>5<br>1</span></span> × <span class="cv"><span>2<br>0<br>1</span></span> = <span class="cv"><span>5<br>2<br>-10</span></span>.</li><li>c: <span class="cv"><span>1<br>1<br>1</span></span> × <span class="cv"><span>0<br>1<br>0</span></span> = <span class="cv"><span>-1<br>0<br>1</span></span>.</li><li>d: <span class="cv"><span>1<br>0<br>0</span></span> × <span class="cv"><span>0<br>1<br>0</span></span> = <span class="cv"><span>0<br>0<br>1</span></span>.</li></ol><div class="answer">Antwoord: a <span class="cv"><span>3<br>5<br>-2</span></span>; b <span class="cv"><span>5<br>2<br>-10</span></span>; c <span class="cv"><span>-1<br>0<br>1</span></span>; d <span class="cv"><span>0<br>0<br>1</span></span></div></div></details></div><div class="ex"><div class="exq"><span class="nr">23</span>Stel een vv op van de lijn <i>l</i> door <i>A</i>(2, 2, −1) die loodrecht staat op de lijnen met richtingsvectoren <span class="cv"><span>2<br>-1<br>2</span></span> en <span class="cv"><span>1<br>1<br>1</span></span>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>Een richtingsvector van l moet loodrecht op beide staan: neem het uitproduct <span class="cv"><span>2<br>-1<br>2</span></span> × <span class="cv"><span>1<br>1<br>1</span></span> = <span class="cv"><span>-3<br>0<br>3</span></span>. Vereenvoudig tot <span class="cv"><span>-1<br>0<br>1</span></span>.</li><li>l: <span class="cv"><span>x<br>y<br>z</span></span> = <span class="cv"><span>2<br>2<br>-1</span></span> + λ<span class="cv"><span>-1<br>0<br>1</span></span>.</li></ol><div class="answer">Antwoord: l: <span class="cv"><span>2<br>2<br>-1</span></span> + λ<span class="cv"><span>-1<br>0<br>1</span></span></div></div></details></div><h4 class="boeksub">Theorie C · opgaven 24–27</h4><div class="ex"><div class="exq"><span class="nr">24</span>Kubus <i>OABC.DEFG</i> met ribbe 2. <i>M</i> is het midden van <i>CG</i>. <b>a</b> Bereken AB × BM en licht toe dat <span class="cv"><span>2<br>0<br>4</span></span> een normaalvector van <i>ABM</i> is. <b>b</b> Stel een vergelijking van <i>ABM</i> op.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>AB = <span class="cv"><span>0<br>2<br>0</span></span>, BM = <span class="cv"><span>-2<br>0<br>1</span></span>. AB × BM = <span class="cv"><span>2<br>0<br>4</span></span>.</li><li>Het uitproduct staat loodrecht op AB en BM, dus loodrecht op het vlak ABM. Daarom is (2,0,4) een normaalvector.</li><li>ABM: 2x + 4z = d. A(2,0,0) invullen geeft d = 4. Dus 2x + 4z = 4, ofwel x + 2z = 2.</li></ol><div class="answer">Antwoord: a <span class="cv"><span>2<br>0<br>4</span></span>; b x + 2z = 2</div></div></details></div><div class="ex"><div class="exq"><span class="nr">25</span>Kubus <i>OABC.DEFG</i> met ribbe 5. <i>P</i>(5, 5, 3) ligt op <i>BF</i>. Stel een vergelijking op van <b>a</b> <i>EGP</i>, <b>b</b> <i>OEF</i>, <b>c</b> <i>DEP</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>EGP: normaal (2, 2, 5). Door E(5,0,5): 2·5 + 0 + 5·5 = 35 → 2x + 2y + 5z = 35.</li><li>OEF: AD staat loodrecht op OEF; AD = (−5,0,5) ≙ (−1,0,1). Door O: −x + z = 0, ofwel x − z = 0.</li><li>DEP: normaal (0, 2, 5). Door D(0,0,5): 25 → 2y + 5z = 25.</li></ol><div class="answer">Antwoord: a 2x+2y+5z=35; b x−z=0; c 2y+5z=25</div></div></details></div><div class="ex"><div class="exq"><span class="nr">26</span>Regelmatige vierzijdige piramide <i>T.ABCD</i> met <i>A</i>(2, −2, 0), <i>B</i>(2, 2, 0), <i>C</i>(−2, 2, 0), <i>T</i>(0, 0, 6). <i>M</i> is het midden van <i>CT</i>. Stel een vergelijking op van <b>a</b> <i>ACT</i>, <b>b</b> <i>ABM</i>, <b>c</b> <i>BDM</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>ACT: BD staat loodrecht op ACT; BD ≙ (1,1,0). Door A: x + y = 0.</li><li>ABM: AB = (0,4,0), AM = (−3,3,3). Uitproduct ≙ (1,0,1). Door B(2,2,0): x + z = 2.</li><li>BDM: B(2,2,0), D(−2,−2,0), M(−1,1,3). BD = (−4,−4,0), BM = (−3,−1,3). Uitproduct = (−12,12,−8) ≙ (3,−3,2). Door B: 3·2 − 3·2 + 0 = 0 → 3x − 3y + 2z = 0.</li></ol><div class="answer">Antwoord: a x+y=0; b x+z=2; c 3x−3y+2z=0</div></div></details></div><div class="ex"><div class="exq"><span class="nr">27</span>Balk <i>OABC.DEFG</i> met <i>A</i>(5, 0, 0), <i>C</i>(0, 6, 0), <i>D</i>(0, 0, 4). <b>a</b> Stel een vergelijking op van <i>ACG</i>. <b>b</b> Bereken een normaalvector van <i>BEG</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>ACG bevat de verticale richting; in het grondvlak is de lijn AC: x/5 + y/6 = 1 → 6x + 5y = 30. Omdat G recht boven C ligt, geldt dezelfde vergelijking: 6x + 5y = 30.</li><li>B(5,6,0), E(5,0,4), G(0,6,4). BE = <span class="cv"><span>0<br>-6<br>4</span></span>, BG = <span class="cv"><span>-5<br>0<br>4</span></span>. BE × BG = <span class="cv"><span>-24<br>-20<br>-30</span></span> ≙ <span class="cv"><span>12<br>10<br>15</span></span>.</li></ol><div class="answer">Antwoord: a 6x+5y=30; b <span class="cv"><span>12<br>10<br>15</span></span></div></div></details></div>
+<div class="toets" id="t82">
+<h4>🧪 Oefentoets 8.2 — Vergelijkingen van vlakken</h4>
+<p class="small">5 vragen · 10 punten · rond af op 2 decimalen waar nodig. </p>
+<div class="q" data-type="mc" data-pts="2" data-answer="a"
+ data-expl="De coëfficiënten van x, y en z vormen de normaalvector."><div class="qt">Een normaalvector van <i>V</i>: 3<i>x</i> − 2<i>y</i> + <i>z</i> = 7 is:</div><label class="opt"><input type="radio" name="t82q1" value="a"><span class="cv"><span>3<br>-2<br>1</span></span></label><label class="opt"><input type="radio" name="t82q1" value="b"><span class="cv"><span>3<br>2<br>1</span></span></label><label class="opt"><input type="radio" name="t82q1" value="c"><span class="cv"><span>-2<br>1<br>3</span></span></label><label class="opt"><input type="radio" name="t82q1" value="d"><span class="cv"><span>7<br>7<br>7</span></span></label><div class="fb"></div></div><div class="q" data-type="num" data-pts="2" data-answer="7" data-tol="0.01"
+ data-expl="d = 1·2 + (−1)·1 + 2·3 = 2 − 1 + 6 = 7."><div class="qt">Vlak door <i>P</i>(2,1,3) met <i class="v">n</i> = <span class="cv"><span>1<br>-1<br>2</span></span>: <i>x</i> − <i>y</i> + 2<i>z</i> = <i>d</i>. Wat is <i>d</i>?</div>
+<input class="numin" type="text" inputmode="decimal" placeholder="antwoord"><span class="unit"></span>
+<div class="fb"></div></div><div class="q" data-type="mc" data-pts="2" data-answer="a"
+ data-expl="component 1: 0·1 − 2·2 = −4; component 2: 2·0 − 1·1 = −1; component 3: 1·2 − 0·0 = 2."><div class="qt"><span class="cv"><span>1<br>0<br>2</span></span> × <span class="cv"><span>0<br>2<br>1</span></span> = ?</div><label class="opt"><input type="radio" name="t82q3" value="a"><span class="cv"><span>-4<br>-1<br>2</span></span></label><label class="opt"><input type="radio" name="t82q3" value="b"><span class="cv"><span>4<br>1<br>-2</span></span></label><label class="opt"><input type="radio" name="t82q3" value="c"><span class="cv"><span>-4<br>1<br>2</span></span></label><label class="opt"><input type="radio" name="t82q3" value="d"><span class="cv"><span>0<br>0<br>2</span></span></label><div class="fb"></div></div><div class="q" data-type="num" data-pts="2" data-answer="12" data-tol="0.01"
+ data-expl="uitproduct = (0,0,12), lengte 12. Of gewoon 3 × 4 = 12."><div class="qt">Oppervlakte van het parallellogram opgespannen door <span class="cv"><span>3<br>0<br>0</span></span> en <span class="cv"><span>0<br>4<br>0</span></span>.</div>
+<input class="numin" type="text" inputmode="decimal" placeholder="antwoord"><span class="unit"></span>
+<div class="fb"></div></div><div class="q" data-type="mc" data-pts="2" data-answer="a"
+ data-expl="AB × AC = (6,3,2) en d = 6·1 = 6 → 6x + 3y + 2z = 6."><div class="qt">Vergelijking van het vlak door <i>A</i>(1,0,0), <i>B</i>(0,2,0), <i>C</i>(0,0,3):</div><label class="opt"><input type="radio" name="t82q5" value="a">6x + 3y + 2z = 6</label><label class="opt"><input type="radio" name="t82q5" value="b">2x + 3y + 6z = 6</label><label class="opt"><input type="radio" name="t82q5" value="c">x + y + z = 6</label><label class="opt"><input type="radio" name="t82q5" value="d">3x + 2y + z = 6</label><div class="fb"></div></div>
+<div class="row"><button class="btn primary gradeBtn">Nakijken</button><button class="btn resetBtn">Opnieuw</button></div>
+<div class="score"></div></div>
+<label class="done"><input type="checkbox" data-progress="8.2"> Ik heb paragraaf 8.2 doorgelezen en geoefend</label>
+</section><section class="par" id="p83">
+<div class="par-kicker">Paragraaf 8.3</div>
+<h2>Hoeken in de ruimte</h2>
+<p class="lead">Drie soorten hoeken, drie formules. Het enige wat je hoeft te kiezen is: welke vectoren stop ik erin — richtingsvectoren of normaalvectoren?</p>
+<div class="theory">
+<p>Een <b>lijn</b> wordt beschreven door een richtingsvector <i class="v">r</i>, een <b>vlak</b> door een normaalvector <i class="v">n</i>. Voor hoeken geldt altijd: de hoek tussen twee lijnen of twee vlakken reken je met <b>cos</b>, de hoek tussen een lijn en een vlak met <b>sin</b>. En je neemt altijd de <b>absolute waarde</b> van het inproduct, want zo'n hoek is per afspraak nooit groter dan 90°.</p>
+</div>
+<div class="formula"><div class="lbl">Overzicht hoeken</div><div class="eq">lijn – lijn:  cos φ = <span class="fr"><span>|<i class="v">r₁</i> · <i class="v">r₂</i>|</span><span>|<i class="v">r₁</i>| · |<i class="v">r₂</i>|</span></span></div><div class="eq">lijn – vlak:  sin φ = <span class="fr"><span>|<i class="v">r</i> · <i class="v">n</i>|</span><span>|<i class="v">r</i>| · |<i class="v">n</i>|</span></span></div><div class="eq">vlak – vlak:  cos φ = <span class="fr"><span>|<i class="v">n₁</i> · <i class="v">n₂</i>|</span><span>|<i class="v">n₁</i>| · |<i class="v">n₂</i>|</span></span></div></div>
+
+<h3 class="sub" id="s83a">Theorie A · De hoek tussen twee lijnen</h3>
+<div class="theory">
+<p>Twee lijnen in de ruimte kunnen elkaar ook <b>kruisen</b> zonder elkaar te raken. Toch spreken we dan van een hoek: schuif één lijn evenwijdig naar je toe tot ze elkaar snijden. Daarom heb je alleen de <b>richtingsvectoren</b> nodig — de steunvectoren doen niet mee.</p>
+<p>Bij vectoren (8.1B) mag de hoek stomp zijn. Bij <b>lijnen</b> spreken we af dat we de scherpe hoek nemen: die zit tussen 0° en 90°. Vandaar de absolute waarde in de formule.</p>
+</div>
+<div class="formula"><div class="lbl">Hoek tussen twee lijnen</div><div class="eq">cos φ = <span class="fr"><span>|<i class="v">r₁</i> · <i class="v">r₂</i>|</span><span>|<i class="v">r₁</i>| · |<i class="v">r₂</i>|</span></span>,  met 0° ≤ φ ≤ 90°</div></div>
+<div class="tip"><b>Tip.</b> Komt er zonder absolute waarde een stompe hoek uit (bijv. 116,4°), dan is de hoek tussen de lijnen 180° − 116,4° = 63,6°. Met de absolute waarde krijg je dat meteen goed.</div>
+<div class="example"><div class="lbl">Voorbeeld</div><p>Lijn <i>l</i> met <i class="v">r₁</i> = <span class="cv"><span>1<br>1<br>0</span></span> en lijn <i>m</i> met <i class="v">r₂</i> = <span class="cv"><span>0<br>1<br>1</span></span>.</p>
+<ol><li><i class="v">r₁</i> · <i class="v">r₂</i> = 0 + 1 + 0 = 1.</li>
+<li>|<i class="v">r₁</i>| = √<span class="rq">2</span>, |<i class="v">r₂</i>| = √<span class="rq">2</span>, product = 2.</li>
+<li>cos φ = ½ → φ = 60°.</li></ol></div>
+<div class="video" data-id="VPpD3Ufj_iQ" data-title="vwo D 8.3 A De hoek tussen twee lijnen">
+  <div class="vhead">
+    <button class="vplay" aria-label="Video afspelen">▶</button>
+    <div class="vmeta">
+      <div class="vtitle">vwo D 8.3 A De hoek tussen twee lijnen</div>
+      <div class="vsub">Bob Pruiksma · 15:01 · klik op ▶ om te laden</div>
+    </div>
+    <a class="vlink" href="https://www.youtube.com/watch?v=VPpD3Ufj_iQ" target="_blank" rel="noopener">Open op YouTube ↗</a>
+  </div>
+</div>
+
+<h3 class="sub" id="s83b">Theorie B · Hoek tussen lijn en vlak</h3>
+<div class="theory">
+<p>De hoek tussen een lijn en een vlak is de hoek tussen de lijn en zijn <b>loodrechte projectie</b> op dat vlak — de "schaduw" van de lijn als het licht recht van boven komt. Die hoek is 0° als de lijn evenwijdig aan het vlak loopt, en 90° als de lijn loodrecht op het vlak staat.</p>
+<p>Let op de valkuil: de normaalvector staat <b>loodrecht</b> op het vlak. De hoek tussen <i class="v">r</i> en <i class="v">n</i> is dus niet de gezochte hoek, maar zijn complement (90° − φ). Daarom staat er <b>sin</b> in de formule in plaats van cos.</p>
+</div>
+<div class="formula"><div class="lbl">Hoek tussen lijn en vlak</div><div class="eq">sin φ = <span class="fr"><span>|<i class="v">r</i> · <i class="v">n</i>|</span><span>|<i class="v">r</i>| · |<i class="v">n</i>|</span></span>,  met 0° ≤ φ ≤ 90°</div><div class="eq"><i class="v">r</i> = richtingsvector van de lijn,  <i class="v">n</i> = normaalvector van het vlak</div></div>
+<div class="tip"><b>Tip.</b> Controleer je antwoord altijd logisch: ligt de richtingsvector in het vlak (inproduct met n is 0), dan moet φ = 0° uitkomen. Is de richtingsvector een veelvoud van n, dan moet φ = 90° zijn.</div>
+<div class="example"><div class="lbl">Voorbeeld</div><p>Lijn met <i class="v">r</i> = <span class="cv"><span>1<br>2<br>2</span></span> en vlak <i>V</i>: <i>z</i> = 5 (dus <i class="v">n</i> = <span class="cv"><span>0<br>0<br>1</span></span>).</p>
+<ol><li>|<i class="v">r</i> · <i class="v">n</i>| = |2| = 2.</li><li>|<i class="v">r</i>| = 3, |<i class="v">n</i>| = 1.</li>
+<li>sin φ = <span class="fr"><span>2</span><span>3</span></span> → φ ≈ 41,8°.</li></ol></div>
+<div class="video" data-id="_5yEjMd4skA" data-title="vwo D 8.3 B Hoek tussen lijn en vlak">
+  <div class="vhead">
+    <button class="vplay" aria-label="Video afspelen">▶</button>
+    <div class="vmeta">
+      <div class="vtitle">vwo D 8.3 B Hoek tussen lijn en vlak</div>
+      <div class="vsub">Bob Pruiksma · 7:02 · klik op ▶ om te laden</div>
+    </div>
+    <a class="vlink" href="https://www.youtube.com/watch?v=_5yEjMd4skA" target="_blank" rel="noopener">Open op YouTube ↗</a>
+  </div>
+</div>
+
+<h3 class="sub" id="s83c">Theorie C · Hoek tussen vlakken</h3>
+<div class="theory">
+<p>Twee vlakken die elkaar snijden, doen dat langs een lijn. De hoek tussen de vlakken meet je in een vlakje loodrecht op die snijlijn. Rekenkundig is het simpeler: het is de hoek tussen de twee <b>normaalvectoren</b> (weer met absolute waarde, dus maximaal 90°).</p>
+</div>
+<div class="formula"><div class="lbl">Hoek tussen twee vlakken</div><div class="eq">cos φ = <span class="fr"><span>|<i class="v">n₁</i> · <i class="v">n₂</i>|</span><span>|<i class="v">n₁</i>| · |<i class="v">n₂</i>|</span></span></div><div class="eq">evenwijdige vlakken: φ = 0°   loodrechte vlakken: φ = 90°</div></div>
+<div class="example"><div class="lbl">Voorbeeld</div><p>Vlak <i>V</i>: <i>x</i> + <i>y</i> + <i>z</i> = 6 en vlak <i>W</i>: <i>z</i> = 0.</p>
+<ol><li><i class="v">n₁</i> = <span class="cv"><span>1<br>1<br>1</span></span>, <i class="v">n₂</i> = <span class="cv"><span>0<br>0<br>1</span></span>.</li>
+<li>|inproduct| = 1, |n₁| = √<span class="rq">3</span>, |n₂| = 1.</li>
+<li>cos φ = <span class="fr"><span>1</span><span>√<span class="rq">3</span></span></span> → φ ≈ 54,7°.</li></ol></div>
+<div class="video" data-id="lz9jAPlvk6g" data-title="vwo D 8.3 C Hoek tussen vlakken">
+  <div class="vhead">
+    <button class="vplay" aria-label="Video afspelen">▶</button>
+    <div class="vmeta">
+      <div class="vtitle">vwo D 8.3 C Hoek tussen vlakken</div>
+      <div class="vsub">Bob Pruiksma · 9:27 · klik op ▶ om te laden</div>
+    </div>
+    <a class="vlink" href="https://www.youtube.com/watch?v=lz9jAPlvk6g" target="_blank" rel="noopener">Open op YouTube ↗</a>
+  </div>
+</div>
+
+<h3 class="boekkop">📖 Boekopgaven 8.3</h3><p class="small">De opgaven uit je boek, met onder elke opgave een knop <b>Uitwerken</b>.</p><h4 class="boeksub">Theorie A · opgaven 28–32</h4><div class="ex"><div class="exq"><span class="nr">28</span>Kubus <i>OABC.DEFG</i> met ribbe 2. <i>M</i> midden <i>DG</i>, <i>N</i> midden <i>BC</i>. <b>a</b> Bereken de hoek tussen MA en MN. <b>b</b> Licht toe dat je daarmee de hoek tussen de lijnen <i>AM</i> en <i>MN</i> hebt berekend.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>MA = <span class="cv"><span>2<br>-1<br>-2</span></span>, MN = <span class="cv"><span>1<br>1<br>-2</span></span>. Inproduct = 5; |MA| = 3, |MN| = √<span class="rq">6</span>. cos = 5/(3√<span class="rq">6</span>) → hoek ≈ 47,1°.</li><li>De benen van de hoek tussen de vectoren liggen langs de lijnen AM en MN, en de hoek is scherp. Dat is precies de afgesproken hoek tussen de lijnen.</li></ol><div class="answer">Antwoord: a ≈ 47,1°; b: scherpe hoek langs de lijnen</div></div></details></div><div class="ex"><div class="exq"><span class="nr">29</span>Kubus <i>OABC.DEFG</i> met ribbe 4. <i>M</i> midden <i>DG</i>, <i>N</i> midden <i>BC</i>. Bereken <b>a</b> ∠(<i>CE</i>, <i>MN</i>), <b>b</b> ∠(<i>AG</i>, <i>BM</i>), <b>c</b> ∠<i>AMC</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>CE ≙ <span class="cv"><span>1<br>-1<br>1</span></span>, MN ≙ <span class="cv"><span>1<br>1<br>-2</span></span>. |inproduct| = 2, lengtes √<span class="rq">3</span> en √<span class="rq">6</span>. cos = 2/√<span class="rq">18</span> → ∠ ≈ 61,9°.</li><li>AG ≙ <span class="cv"><span>1<br>1<br>1</span></span>, BM ≙ <span class="cv"><span>-2<br>-1<br>2</span></span>. |inproduct| = 1, lengtes √<span class="rq">3</span> en 3. cos = 1/(3√<span class="rq">3</span>) → ∠ ≈ 54,7°.</li><li>MA ≙ <span class="cv"><span>2<br>-1<br>-2</span></span>, MC ≙ <span class="cv"><span>0<br>1<br>-2</span></span>. Inproduct = 3, lengtes 3 en √<span class="rq">5</span>. cos = 1/√<span class="rq">5</span> → ∠AMC ≈ 63,4°.</li></ol><div class="answer">Antwoord: a ≈ 61,9°, b ≈ 54,7°, c ≈ 63,4°</div></div></details></div><div class="ex"><div class="exq"><span class="nr">30</span>Prisma <i>OCGD.ABFE</i> met <i>A</i>(6, 0, 0), <i>C</i>(0, 4, 0), <i>D</i>(0, 0, 3), <i>G</i>(0, 4, 2). <i>M</i> midden <i>DG</i>. Bereken <b>a</b> ∠(<i>AM</i>, <i>CE</i>), <b>b</b> ∠(<i>AF</i>, <i>EG</i>), <b>c</b> ∠<i>EMC</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>AM ≙ <span class="cv"><span>-12<br>4<br>5</span></span>, CE = <span class="cv"><span>6<br>-4<br>3</span></span>. |inproduct| = 73, lengtes √<span class="rq">185</span> en √<span class="rq">61</span>. cos = 73/√<span class="rq">11285</span> → ∠ ≈ 46,6°.</li><li>AF ≙ <span class="cv"><span>0<br>2<br>1</span></span>, EG = <span class="cv"><span>-6<br>4<br>-1</span></span>. |inproduct| = 7, lengtes √<span class="rq">5</span> en √<span class="rq">53</span>. cos = 7/√<span class="rq">265</span> → ∠ ≈ 64,5°.</li><li>ME ≙ <span class="cv"><span>12<br>-4<br>1</span></span>, MC ≙ <span class="cv"><span>0<br>4<br>-5</span></span>. Inproduct = −21, lengtes √<span class="rq">161</span> en √<span class="rq">41</span>. cos = −21/√<span class="rq">6601</span> → ∠EMC ≈ 105,0°.</li></ol><div class="answer">Antwoord: a ≈ 46,6°, b ≈ 64,5°, c ≈ 105,0°</div></div></details></div><div class="ex"><div class="exq"><span class="nr">31</span>Piramide <i>T.OABC</i> met <i>A</i>(4, 0, 0), <i>C</i>(0, 4, 0), <i>T</i>(2, 2, 6). <i>M</i> midden <i>CT</i>. Bereken <b>a</b> ∠(<i>AM</i>, <i>BM</i>), <b>b</b> ∠(<i>AM</i>, <i>BT</i>), <b>c</b> ∠<i>OMB</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>AM ≙ <span class="cv"><span>-1<br>1<br>1</span></span>, BM = <span class="cv"><span>-3<br>-1<br>3</span></span>. Inproduct = 5, lengtes √<span class="rq">3</span> en √<span class="rq">19</span>. cos = 5/√<span class="rq">57</span> → ∠ ≈ 48,5°.</li><li>BT ≙ <span class="cv"><span>-1<br>-1<br>3</span></span>. Inproduct met AM = 3, lengtes √<span class="rq">3</span> en √<span class="rq">11</span>. cos = 3/√<span class="rq">33</span> → ∠ ≈ 58,5°.</li><li>MO = <span class="cv"><span>-1<br>-3<br>-3</span></span>, MB = <span class="cv"><span>3<br>1<br>-3</span></span>. Inproduct = 3, beide lengtes √<span class="rq">19</span>. cos = 3/19 → ∠OMB ≈ 80,9°.</li></ol><div class="answer">Antwoord: a ≈ 48,5°, b ≈ 58,5°, c ≈ 80,9°</div></div></details></div><div class="ex"><div class="exq"><span class="nr">32</span>Piramide van opgave 31. Voor een punt <i>P</i> op <i>OT</i> geldt <i>P</i>(λ, λ, 3λ) met 0 ≤ λ ≤ 2. <b>a</b> Licht dit toe. <b>b</b> Bereken exact <i>P</i> als BP ⊥ OT. <b>c</b> Welke waarden kan ∠(<i>BP</i>, <i>OT</i>) aannemen? <b>d</b> Bereken <i>P</i> in één decimaal als ∠(<i>BP</i>, <i>OT</i>) = 55°.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>OT heeft richtingsvector (1,1,3); vanaf O geeft λ(1,1,3) = (λ,λ,3λ). λ = 0 is O, λ = 2 is T.</li><li>BP = (λ−4, λ−4, 3λ). BP·OT = (λ−4)+(λ−4)+9λ = 11λ−8 = 0 → λ = 8/11. P(8/11, 8/11, 24/11).</li><li>De hoek is maximaal 90° (bij λ = 8/11) en minimaal bij P = O of P = T. ∠BOT ≈ 64,8°, ∠BTO ≈ 50,5°. Dus de hoek loopt van ≈ 50,5° tot 90°.</li><li>Los |11λ−8|/(√(11λ²−16λ+32)·√11) = cos 55° op. De oplossing op OT is λ ≈ 1,8075. P ≈ (1,81, 1,81, 5,42).</li></ol><div class="answer">Antwoord: b P(8/11, 8/11, 24/11); c ≈ 50,5° t/m 90°; d P ≈ (1,81, 1,81, 5,42)</div></div></details></div><h4 class="boeksub">Theorie B · opgaven 33–35</h4><div class="ex"><div class="exq"><span class="nr">33</span>Balk <i>OABC.DEFG</i> met <i>A</i>(4, 0, 0), <i>C</i>(0, 3, 0), <i>D</i>(0, 0, 2). Bereken <b>a</b> ∠(<i>OF</i>, <i>ACD</i>) en <b>b</b> ∠(<i>CE</i>, <i>OBG</i>).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>ACD: 3x + 4y + 6z = 12 → n = <span class="cv"><span>3<br>4<br>6</span></span>. OF = <span class="cv"><span>4<br>3<br>2</span></span>. sin φ = |OF·n|/(|OF||n|) = 36/√<span class="rq">1769</span> → φ ≈ 58,9°.</li><li>OBG heeft normaal <span class="cv"><span>3<br>-4<br>6</span></span>. CE = <span class="cv"><span>4<br>-3<br>2</span></span>. sin φ = 36/√<span class="rq">1769</span> → φ ≈ 58,9°.</li></ol><div class="answer">Antwoord: a ≈ 58,9°, b ≈ 58,9°</div></div></details></div><div class="ex"><div class="exq"><span class="nr">34</span>Kubus <i>OABC.DEFG</i> met ribbe 4. <i>M</i> midden <i>AB</i>. Bereken <b>a</b> ∠(<i>AG</i>, <i>EBG</i>), <b>b</b> ∠(<i>DM</i>, <i>ACD</i>), <b>c</b> ∠(<i>GM</i>, <i>CDM</i>).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>EBG heeft normaal <span class="cv"><span>1<br>1<br>1</span></span>. AG = G − A = <span class="cv"><span>-4<br>4<br>4</span></span> ≙ <span class="cv"><span>-1<br>1<br>1</span></span>. sin φ = |AG·n|/(|AG||n|) = 1/(√<span class="rq">3</span>·√<span class="rq">3</span>) = 1/3 → φ ≈ 19,5°.</li><li>DM ≙ <span class="cv"><span>2<br>1<br>-2</span></span>, n_ACD = <span class="cv"><span>1<br>1<br>1</span></span>. sin φ = 1/(3·√<span class="rq">3</span>) → φ ≈ 11,1°.</li><li>GM ≙ <span class="cv"><span>2<br>-1<br>-2</span></span>, n_CDM ≙ <span class="cv"><span>1<br>2<br>2</span></span>. sin φ = 2/(3·3) = 2/9 → φ ≈ 26,4°.</li></ol><div class="answer">Antwoord: a ≈ 19,5°, b ≈ 11,1°, c ≈ 26,4°</div></div></details></div><div class="ex"><div class="exq"><span class="nr">35</span>Op een dak met zonnepanelen is de overspanning (breedte) 6,0 m en de schuine zijde 3,8 m. Bereken de hellingshoek van het dak.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>De doorsnede is een gelijkbenige driehoek. De hellingshoek φ is de hoek aan de basis; de aanliggende rechthoekszijde is de halve overspanning: 6,0/2 = 3,0 m.</li><li>cos φ = aanliggende/schuine = 3,0/3,8.</li><li>φ = arccos(3,0/3,8) ≈ 37,9°.</li></ol><div class="answer">Antwoord: ≈ 37,9°</div></div></details></div><h4 class="boeksub">Theorie C · opgaven 36–39</h4><div class="ex"><div class="exq"><span class="nr">36</span>In het voorbeeld is n<sub>MND</sub> met een uitproduct berekend. Bereken dezelfde normaalvector met de assenvergelijking van <i>MND</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>MND snijdt de assen in (6,0,0), (0,6,0) en (0,0,4).</li><li>Assenvergelijking: x/6 + y/6 + z/4 = 1. Vermenigvuldig met 12: 2x + 2y + 3z = 12.</li><li>De coëfficiënten geven de normaalvector: <span class="cv"><span>2<br>2<br>3</span></span>.</li></ol><div class="answer">Antwoord: <span class="cv"><span>2<br>2<br>3</span></span></div></div></details></div><div class="ex"><div class="exq"><span class="nr">37</span>Kubus uit het voorbeeld (ribbe 4, <i>M</i> midden <i>AB</i>, <i>N</i> midden <i>BC</i>). Bereken <b>a</b> ∠(<i>MNF</i>, <i>OND</i>) en <b>b</b> ∠(<i>MND</i>, <i>OMD</i>).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>n_MNF = <span class="cv"><span>2<br>2<br>-1</span></span>, n_OND ≙ <span class="cv"><span>2<br>-1<br>0</span></span>. cos φ = |4−2|/(√<span class="rq">9</span>·√<span class="rq">5</span>) = 2/(3√<span class="rq">5</span>) → φ ≈ 72,7°.</li><li>n_MND = <span class="cv"><span>2<br>2<br>3</span></span>, n_OMD ≙ <span class="cv"><span>1<br>-2<br>0</span></span>. cos φ = |2−4|/(√<span class="rq">17</span>·√<span class="rq">5</span>) = 2/√<span class="rq">85</span> → φ ≈ 77,5°.</li></ol><div class="answer">Antwoord: a ≈ 72,7°, b ≈ 77,5°</div></div></details></div><div class="ex"><div class="exq"><span class="nr">38</span>Balk <i>OABC.DEFG</i> met <i>A</i>(5, 0, 0), <i>C</i>(0, 6, 0), <i>D</i>(0, 0, 4). <i>M</i> midden <i>DG</i>, <i>N</i> midden <i>CG</i>. Bereken <b>a</b> ∠(<i>AMN</i>, <i>OAM</i>) en <b>b</b> ∠(<i>EMN</i>, <i>BCD</i>).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>AMN: 18x + 10y + 15z = 90 → n = <span class="cv"><span>18<br>10<br>15</span></span>. OAM: n = OA × OM = <span class="cv"><span>0<br>-20<br>15</span></span> ≙ <span class="cv"><span>0<br>-4<br>3</span></span>. cos φ = |n_AMN·n_OAM|/(|n_AMN||n_OAM|) → φ ≈ 87,8°.</li><li>EMN: 6x + 10y + 15z = 90 → n = <span class="cv"><span>6<br>10<br>15</span></span>. BCD: n ≙ <span class="cv"><span>2<br>0<br>3</span></span>. cos φ = |0 + 20 + 45|/(|n_EMN||n_BCD|) = 65/(19·√<span class="rq">13</span>) → φ ≈ 18,4°.</li></ol><div class="answer">Antwoord: a ≈ 87,8°, b ≈ 18,4°</div></div></details></div><div class="ex"><div class="exq"><span class="nr">39</span>Piramide <i>T.ABCD</i> met <i>A</i>(2, −2, 0), <i>B</i>(2, 2, 0), <i>C</i>(−2, 2, 0), <i>T</i>(0, 0, 3). <i>M</i> midden <i>AD</i>, <i>N</i> midden <i>CT</i>. Bereken <b>a</b> ∠(<i>DT</i>, <i>ABN</i>), <b>b</b> ∠(<i>MN</i>, <i>CT</i>), <b>c</b> ∠(<i>ABN</i>, <i>ACT</i>), <b>d</b> ∠<i>MBN</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>DT = <span class="cv"><span>2<br>2<br>3</span></span>, n_ABN ≙ <span class="cv"><span>1<br>0<br>2</span></span>. sin φ = |2+0+6|/(√<span class="rq">17</span>·√<span class="rq">5</span>) = 8/√<span class="rq">85</span> → φ ≈ 60,2°.</li><li>MN ≙ <span class="cv"><span>-2<br>6<br>3</span></span>, CT = <span class="cv"><span>2<br>-2<br>3</span></span>. |inproduct| = |−4−12+9| = 7, lengtes 7 en √<span class="rq">17</span>. cos = 1/√<span class="rq">17</span> → φ ≈ 76,0°.</li><li>n_ABN ≙ <span class="cv"><span>1<br>0<br>2</span></span>, n_ACT = <span class="cv"><span>1<br>1<br>0</span></span>. cos φ = 1/(√<span class="rq">5</span>·√<span class="rq">2</span>) = 1/√<span class="rq">10</span> → φ ≈ 71,6°.</li><li>BM = <span class="cv"><span>-2<br>-4<br>0</span></span>, BN = <span class="cv"><span>-3<br>-1<br>1½</span></span>. Inproduct = 6 + 4 + 0 = 10; |BM| = √<span class="rq">20</span>, |BN| = √<span class="rq">12¼</span>. cos = 10/√<span class="rq">245</span> → ∠MBN ≈ 50,3°.</li></ol><div class="answer">Antwoord: a ≈ 60,2°, b ≈ 76,0°, c ≈ 71,6°, d ≈ 50,3°</div></div></details></div>
+<div class="toets" id="t83">
+<h4>🧪 Oefentoets 8.3 — Hoeken in de ruimte</h4>
+<p class="small">5 vragen · 10 punten · rond af op 2 decimalen waar nodig. </p>
+<div class="q" data-type="num" data-pts="2" data-answer="45" data-tol="0.1"
+ data-expl="cos φ = 1/(1·√2) → φ = 45°."><div class="qt">Hoek tussen twee lijnen met <i class="v">r₁</i> = <span class="cv"><span>1<br>0<br>0</span></span> en <i class="v">r₂</i> = <span class="cv"><span>1<br>1<br>0</span></span>.</div>
+<input class="numin" type="text" inputmode="decimal" placeholder="antwoord"><span class="unit">°</span>
+<div class="fb"></div></div><div class="q" data-type="mc" data-pts="2" data-answer="b"
+ data-expl="Lijn–vlak gaat met sin, omdat de normaalvector loodrecht op het vlak staat."><div class="qt">Welke formule hoort bij de hoek tussen een lijn en een vlak?</div><label class="opt"><input type="radio" name="t83q2" value="a">cos φ = |<i class="v">r</i> · <i class="v">n</i>| / (|<i class="v">r</i>|·|<i class="v">n</i>|)</label><label class="opt"><input type="radio" name="t83q2" value="b">sin φ = |<i class="v">r</i> · <i class="v">n</i>| / (|<i class="v">r</i>|·|<i class="v">n</i>|)</label><label class="opt"><input type="radio" name="t83q2" value="c">sin φ = |<i class="v">r</i> × <i class="v">n</i>| / (|<i class="v">r</i>|·|<i class="v">n</i>|)</label><label class="opt"><input type="radio" name="t83q2" value="d">cos φ = |<i class="v">n₁</i> · <i class="v">n₂</i>| / (|<i class="v">n₁</i>|·|<i class="v">n₂</i>|)</label><div class="fb"></div></div><div class="q" data-type="num" data-pts="2" data-answer="90" data-tol="0.1"
+ data-expl="r is een veelvoud van n = (0,0,1): sin φ = 1 → φ = 90°."><div class="qt">Hoek tussen de lijn met <i class="v">r</i> = <span class="cv"><span>0<br>0<br>5</span></span> en het vlak <i>z</i> = 0.</div>
+<input class="numin" type="text" inputmode="decimal" placeholder="antwoord"><span class="unit">°</span>
+<div class="fb"></div></div><div class="q" data-type="num" data-pts="2" data-answer="54.74" data-tol="0.15"
+ data-expl="cos φ = |1|/(√3·1) = 1/√3 → φ ≈ 54,7°."><div class="qt">Hoek tussen de vlakken <i>x</i> + <i>y</i> + <i>z</i> = 6 en <i>x</i> = 0.</div>
+<input class="numin" type="text" inputmode="decimal" placeholder="antwoord"><span class="unit">°</span>
+<div class="fb"></div></div><div class="q" data-type="num" data-pts="2" data-answer="0" data-tol="0.1"
+ data-expl="inproduct met n = (0,0,1) is 0 → sin φ = 0 → φ = 0°: de lijn loopt evenwijdig aan het vlak."><div class="qt">Hoek tussen de lijn met <i class="v">r</i> = <span class="cv"><span>3<br>4<br>0</span></span> en het vlak <i>z</i> = 7.</div>
+<input class="numin" type="text" inputmode="decimal" placeholder="antwoord"><span class="unit">°</span>
+<div class="fb"></div></div>
+<div class="row"><button class="btn primary gradeBtn">Nakijken</button><button class="btn resetBtn">Opnieuw</button></div>
+<div class="score"></div></div>
+<label class="done"><input type="checkbox" data-progress="8.3"> Ik heb paragraaf 8.3 doorgelezen en geoefend</label>
+</section><section class="par" id="p84">
+<div class="par-kicker">Paragraaf 8.4</div>
+<h2>Afstanden in de ruimte</h2>
+<p class="lead">Afstand betekent altijd: de <b>kortste</b> afstand, dus loodrecht. Van punt tot lijn, van punt tot vlak, en tussen twee kruisende lijnen.</p>
+<div class="theory">
+<p>Bij afstanden kies je steeds een punt en een "doel". De kortste verbinding staat loodrecht op dat doel. Voor een lijn gebruik je het uitproduct of een loodpunt; voor een vlak is er een kant-en-klare formule; voor twee kruisende lijnen combineer je beide ideeën.</p>
+</div>
+
+<h3 class="sub" id="s84a">Theorie A · De afstand van een punt tot een lijn</h3>
+<div class="theory">
+<p>Neem een punt <i>A</i> op de lijn en maak de vector AP. Die vector heeft een stuk langs de lijn en een stuk loodrecht erop. Dat loodrechte stuk is precies de afstand die je zoekt. Er zijn twee standaardmanieren om het te vinden.</p>
+<p><b>Methode 1 (uitproduct, snelst):</b> de lengte van AP × <i class="v">r</i> is de oppervlakte van het parallellogram met basis <i class="v">r</i>. Deel die oppervlakte door de lengte van de basis en je hebt de hoogte — en dat is de afstand.</p>
+<p><b>Methode 2 (loodpunt):</b> zoek het punt <i>Q</i> op de lijn waarvoor PQ ⊥ <i class="v">r</i>. Dat geeft één vergelijking in λ. Los op en bereken |PQ|. Deze methode is handiger als je het voetpunt <i>Q</i> ook nodig hebt.</p>
+</div>
+<div class="formula"><div class="lbl">Afstand punt P tot lijn l (door A, richting r)</div><div class="eq">d(P, l) = <span class="fr"><span>|AP × <i class="v">r</i>|</span><span>|<i class="v">r</i>|</span></span></div><div class="eq">of: zoek Q = A + λ<i class="v">r</i> met PQ · <i class="v">r</i> = 0, dan d(P, l) = |PQ|</div><div class="eq">of met Pythagoras: d = √<span class="rq">|AP|² − (AP · <i class="v">r</i> / |<i class="v">r</i>|)²</span></div></div>
+<div class="tip"><b>Tip.</b> Methode 2 is foutgevoeliger maar geeft extra informatie (het voetpunt). Methode 1 is één regel. Kies methode 1 tenzij de opgave om het voetpunt of de projectie vraagt.</div>
+<div class="example"><div class="lbl">Voorbeeld</div><p><i>P</i>(1,2,3) en lijn <i>l</i>: <span class="cv"><span>0<br>0<br>1</span></span> + λ<span class="cv"><span>1<br>1<br>0</span></span>.</p>
+<ol><li>Neem <i>A</i>(0,0,1) op <i>l</i>. AP = <span class="cv"><span>1<br>2<br>2</span></span>.</li>
+<li>AP × <i class="v">r</i> = <span class="cv"><span>1<br>2<br>2</span></span> × <span class="cv"><span>1<br>1<br>0</span></span> = <span class="cv"><span>-2<br>2<br>-1</span></span>, lengte √<span class="rq">4+4+1</span> = 3.</li>
+<li>|<i class="v">r</i>| = √<span class="rq">2</span>.</li>
+<li>d = <span class="fr"><span>3</span><span>√<span class="rq">2</span></span></span> = 1,5√<span class="rq">2</span> ≈ 2,12.</li></ol></div>
+<div class="video" data-id="yjiUGnCe2cI" data-title="vwo D 8.4 A De afstand van een punt tot een lijn">
+  <div class="vhead">
+    <button class="vplay" aria-label="Video afspelen">▶</button>
+    <div class="vmeta">
+      <div class="vtitle">vwo D 8.4 A De afstand van een punt tot een lijn</div>
+      <div class="vsub">Bob Pruiksma · 7:22 · klik op ▶ om te laden</div>
+    </div>
+    <a class="vlink" href="https://www.youtube.com/watch?v=yjiUGnCe2cI" target="_blank" rel="noopener">Open op YouTube ↗</a>
+  </div>
+</div>
+
+<h3 class="sub" id="s84b">Theorie B · Afstand van een punt tot een vlak</h3>
+<div class="theory">
+<p>Hier is een formule die je zo mag gebruiken. Vul het punt in de linkerkant van de vlakvergelijking in, trek <i>d</i> eraf, neem de absolute waarde en deel door de lengte van de normaalvector. Klaar.</p>
+<p>Waarom werkt dat? Je projecteert de vector van een vlakpunt naar <i>P</i> op de normaalvector — dat is precies de loodrechte afstand. De deling door |<i class="v">n</i>| corrigeert voor de lengte van de normaalvector die je toevallig gekozen hebt.</p>
+</div>
+<div class="formula"><div class="lbl">Afstand punt P tot vlak V: ax + by + cz = d</div><div class="eq">d(P, V) = <span class="fr"><span>|a·p₁ + b·p₂ + c·p₃ − d|</span><span>√<span class="rq">a² + b² + c²</span></span></span></div><div class="eq">alternatief: loodlijn door P met richting <i class="v">n</i>, snijpunt Q met V, dan d = |PQ|</div></div>
+<div class="tip"><b>Tip.</b> Vergeet de absolute waarde niet en let op het minteken van <i>d</i>: staat er <i>x</i> + <i>y</i> = −3, dan is <i>d</i> = −3 en wordt de teller |… + 3|.</div>
+<div class="example"><div class="lbl">Voorbeeld</div><p><i>P</i>(4,2,3) tot <i>V</i>: <i>x</i> + <i>y</i> + <i>z</i> = 6.</p>
+<ol><li>Invullen: 4 + 2 + 3 = 9.</li><li>Teller: |9 − 6| = 3.</li>
+<li>Noemer: |<i class="v">n</i>| = √<span class="rq">3</span>.</li><li>d = <span class="fr"><span>3</span><span>√<span class="rq">3</span></span></span> = √<span class="rq">3</span> ≈ 1,73.</li></ol></div>
+<div class="video" data-id="KfqFBi6HQXY" data-title="vwo D 8.4 B Afstand van een punt tot een vlak">
+  <div class="vhead">
+    <button class="vplay" aria-label="Video afspelen">▶</button>
+    <div class="vmeta">
+      <div class="vtitle">vwo D 8.4 B Afstand van een punt tot een vlak</div>
+      <div class="vsub">Bob Pruiksma · 7:55 · klik op ▶ om te laden</div>
+    </div>
+    <a class="vlink" href="https://www.youtube.com/watch?v=KfqFBi6HQXY" target="_blank" rel="noopener">Open op YouTube ↗</a>
+  </div>
+</div>
+
+<h3 class="sub" id="s84c">Theorie C · De afstand tussen twee kruisende lijnen</h3>
+<div class="theory">
+<p>Twee kruisende lijnen raken elkaar niet en zijn niet evenwijdig. Toch is er een kortste verbinding: die staat <b>loodrecht op beide</b> lijnen. Een vector die loodrecht staat op beide richtingsvectoren vind je met het uitproduct.</p>
+<p>De truc: maak een vlak door de ene lijn, evenwijdig aan de andere lijn. De afstand tussen de lijnen is dan de afstand van een willekeurig punt van de tweede lijn tot dat vlak. Uitgewerkt geeft dat de formule hieronder.</p>
+</div>
+<div class="formula"><div class="lbl">Afstand tussen kruisende lijnen l (door A, richting r₁) en m (door B, richting r₂)</div><div class="eq"><i class="v">n</i> = <i class="v">r₁</i> × <i class="v">r₂</i></div><div class="eq">d(l, m) = <span class="fr"><span>|AB · <i class="v">n</i>|</span><span>|<i class="v">n</i>|</span></span></div><div class="eq">controle vooraf: <i class="v">n</i> ≠ <span class="cv"><span>0<br>0<br>0</span></span> (anders zijn ze evenwijdig) en AB · <i class="v">n</i> ≠ 0 (anders snijden ze)</div></div>
+<div class="tip"><b>Tip.</b> Is AB · <i class="v">n</i> = 0, dan is de afstand 0 en snijden de lijnen elkaar toch. Deze formule is dus ook een snelle test of twee lijnen echt kruisen.</div>
+<div class="example"><div class="lbl">Voorbeeld</div><p><i>l</i>: λ<span class="cv"><span>1<br>0<br>0</span></span> (de <i>x</i>-as) en <i>m</i>: <span class="cv"><span>0<br>1<br>2</span></span> + μ<span class="cv"><span>0<br>1<br>0</span></span>.</p>
+<ol><li><i class="v">n</i> = <span class="cv"><span>1<br>0<br>0</span></span> × <span class="cv"><span>0<br>1<br>0</span></span> = <span class="cv"><span>0<br>0<br>1</span></span>.</li>
+<li>AB = (0,1,2) − (0,0,0) = <span class="cv"><span>0<br>1<br>2</span></span>.</li>
+<li>|AB · n| = |2| = 2, |n| = 1 → d = 2.</li></ol>
+<p>Logisch: <i>m</i> ligt op hoogte <i>z</i> = 2, evenwijdig aan het <i>yz</i>-vlak.</p></div>
+<div class="video" data-id="0xAsrr-AKO8" data-title="vwo D 8.4 C De afstand tussen twee kruisende lijnen">
+  <div class="vhead">
+    <button class="vplay" aria-label="Video afspelen">▶</button>
+    <div class="vmeta">
+      <div class="vtitle">vwo D 8.4 C De afstand tussen twee kruisende lijnen</div>
+      <div class="vsub">Bob Pruiksma · 8:50 · klik op ▶ om te laden</div>
+    </div>
+    <a class="vlink" href="https://www.youtube.com/watch?v=0xAsrr-AKO8" target="_blank" rel="noopener">Open op YouTube ↗</a>
+  </div>
+</div>
+
+<h3 class="boekkop">📖 Boekopgaven 8.4</h3><p class="small">De opgaven uit je boek, met onder elke opgave een knop <b>Uitwerken</b>.</p><h4 class="boeksub">Theorie A · opgaven 40–45</h4><div class="ex"><div class="exq"><span class="nr">40</span>Kubus <i>OABC.DEFG</i> met ribbe 12. <i>M</i> midden <i>BF</i>, <i>N</i> midden <i>DE</i>, <i>P</i>(0, 9, 12) op <i>DG</i>. <b>a</b> Toon aan dat x + 2y − z = 6 een vergelijking is van het vlak <i>V</i> door <i>P</i> loodrecht op <i>MN</i>. <b>b</b> Toon aan dat <i>Q</i>(8, 4, 10) het snijpunt van <i>MN</i> en <i>V</i> is. <b>c</b> Bereken <i>d</i>(<i>P</i>, <i>Q</i>) en licht toe dat dit <i>d</i>(<i>P</i>, <i>MN</i>) is.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>MN = N − M = <span class="cv"><span>-6<br>-12<br>6</span></span> ≙ <span class="cv"><span>1<br>2<br>-1</span></span>. Vlak door P met die normaal: x + 2y − z = 0 + 18 − 12 = 6.</li><li>MN: <span class="cv"><span>12<br>12<br>6</span></span> + λ<span class="cv"><span>1<br>2<br>-1</span></span>. Invullen in V: (12+λ) + 2(12+2λ) − (6−λ) = 6 → 30 + 6λ = 6 → λ = −4. Dan Q(8, 4, 10).</li><li>PQ = <span class="cv"><span>8<br>-5<br>-2</span></span>; d(P,Q) = √<span class="rq">64+25+4</span> = √<span class="rq">93</span>. Omdat PQ loodrecht op MN staat en Q op MN ligt, is dit de afstand van P tot de lijn MN.</li></ol><div class="answer">Antwoord: c √<span class="rq">93</span></div></div></details></div><div class="ex"><div class="exq"><span class="nr">41</span>Balk <i>OABC.DEFG</i> met <i>A</i>(4, 0, 0), <i>C</i>(0, 4, 0), <i>D</i>(0, 0, 2). <i>M</i> midden <i>CG</i>, <i>P</i>(3, 0, 2) op <i>DE</i>. Bereken exact <b>a</b> <i>d</i>(<i>M</i>, <i>P</i>), <b>b</b> <i>d</i>(<i>B</i>, <i>DG</i>), <b>c</b> <i>d</i>(<i>F</i>, <i>MP</i>).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>MP = <span class="cv"><span>3<br>-4<br>1</span></span>; d(M,P) = √<span class="rq">9+16+1</span> = √<span class="rq">26</span>.</li><li>DG ligt langs de y-as op hoogte z = 2; het loodpunt vanuit B is G. BG = <span class="cv"><span>-4<br>0<br>2</span></span>; d(B,DG) = √<span class="rq">16+4</span> = 2√<span class="rq">5</span>.</li><li>MP: <span class="cv"><span>0<br>4<br>1</span></span> + λ<span class="cv"><span>3<br>-4<br>1</span></span>. Zoek het loodpunt S vanuit F(4,4,2): FS·MP = 0 geeft λ = ½. S(1½, 2, 1½). d(F,MP) = √42/2.</li></ol><div class="answer">Antwoord: a √<span class="rq">26</span>; b 2√<span class="rq">5</span>; c √42/2</div></div></details></div><div class="ex"><div class="exq"><span class="nr">42</span>Bereken exact de afstand van <b>a</b> <i>P</i>(8, 10, 0) tot <i>k</i>: <span class="cv"><span>4<br>0<br>0</span></span> + λ<span class="cv"><span>0<br>1<br>2</span></span>, <b>b</b> <i>Q</i>(1, 5, 6) tot <i>l</i>: <span class="cv"><span>0<br>1<br>-1</span></span> + μ<span class="cv"><span>-1<br>0<br>3</span></span>, <b>c</b> <i>R</i>(5, 4, 9) tot <i>m</i>: <span class="cv"><span>x<br>y<br>z</span></span> = ν<span class="cv"><span>1<br>6<br>1</span></span>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>Vlak door P loodrecht op k: y + 2z = 10. Snijpunt S(4,2,4). d = 4√6.</li><li>Vlak door Q loodrecht op l: −x + 3z = 17. Snijpunt S(−2,1,5). d = √26.</li><li>Vlak door R loodrecht op m: x + 6y + z = 38. Snijpunt S(1,6,1). d = 2√21.</li></ol><div class="answer">Antwoord: a 4√6; b √26; c 2√21</div></div></details></div><div class="ex"><div class="exq"><span class="nr">43</span>Driehoek <i>ABC</i> met <i>A</i>(−3, 0, 3), <i>B</i>(3, 1, −1), <i>C</i>(0, 1, 1). <b>a</b> Bereken <i>d</i>(<i>A</i>, <i>BC</i>). <b>b</b> Bereken de oppervlakte van Δ<i>ABC</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>BC = <span class="cv"><span>-3<br>0<br>2</span></span>. Vlak door A loodrecht op BC: −3x + 2z = 15. Snijpunt met BC is S(−3,1,3). d(A,BC) = 1.</li><li>|BC| = √<span class="rq">13</span>. Oppervlakte = ½·|BC|·d(A,BC) = ½√<span class="rq">13</span>.</li></ol><div class="answer">Antwoord: a 1; b ½√<span class="rq">13</span></div></div></details></div><div class="ex"><div class="exq"><span class="nr">44</span>Kubus <i>OABC.DEFG</i> met ribbe 8. <i>M</i> midden <i>AE</i>, <i>N</i> midden <i>EF</i>. Bereken exact de oppervlakte van Δ<i>CMN</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>M(8, 0, 4), N(8, 4, 8). MN = <span class="cv"><span>0<br>4<br>4</span></span>.</li><li>d(C,MN) = 2√34 = 2√<span class="rq">34</span>. |MN| = 4√<span class="rq">2</span>.</li><li>Oppervlakte = ½·4√<span class="rq">2</span>·2√<span class="rq">34</span> = 4√<span class="rq">68</span> = 8√<span class="rq">17</span>.</li></ol><div class="answer">Antwoord: 8√<span class="rq">17</span></div></div></details></div><div class="ex"><div class="exq"><span class="nr">45</span>Kubus <i>OABC.DEFG</i> met ribbe 4. <i>M</i> midden <i>DE</i>, <i>P</i> midden <i>BF</i>. <b>a</b> Licht toe dat <i>AMG</i>: 2x + y + z = 8. <b>b</b> Licht toe dat <i>k</i>: <span class="cv"><span>4<br>4<br>2</span></span> + λ<span class="cv"><span>2<br>1<br>1</span></span> door <i>P</i> loodrecht op <i>AMG</i> staat. <b>c</b> Toon aan dat het snijpunt <i>Q</i>(2, 3, 1) is. <b>d</b> Bereken <i>d</i>(<i>P</i>, <i>Q</i>) en licht toe dat dit <i>d</i>(<i>P</i>, <i>AMG</i>) is.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>AM = (−2,0,4), AG = (−4,4,4). Uitproduct ≙ (2,1,1). Door A(4,0,0): 2x + y + z = 8.</li><li>De richtingsvector (2,1,1) is precies de normaalvector van AMG, dus k staat loodrecht op AMG en gaat door P.</li><li>Invullen van k in AMG: 2(4+2λ) + (4+λ) + (2+λ) = 8 → 14 + 6λ = 8 → λ = −1. Dan Q(2,3,1).</li><li>PQ = <span class="cv"><span>-2<br>-1<br>-1</span></span>; d(P,Q) = √<span class="rq">4+1+1</span> = √<span class="rq">6</span>. Omdat PQ loodrecht op AMG staat, is dit de afstand tot het vlak.</li></ol><div class="answer">Antwoord: d √<span class="rq">6</span></div></div></details></div><h4 class="boeksub">Theorie B · opgaven 46–50</h4><div class="ex"><div class="exq"><span class="nr">46</span>Gegeven punt <i>P</i>(x<sub>P</sub>, y<sub>P</sub>, z<sub>P</sub>) en vlak <i>V</i>: ax + by + cz = d. Leid de afstandsformule af.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>De lijn k door P loodrecht op V heeft richtingsvector (a,b,c): (x,y,z) = P + λ(a,b,c).</li><li>Snijpunt Q met V: a(x_P+aλ) + b(y_P+bλ) + c(z_P+cλ) = d → λ = (d − ax_P − by_P − cz_P)/(a²+b²+c²).</li><li>PQ = λ(a,b,c), dus d(P,Q) = |λ|·√(a²+b²+c²) = |ax_P+by_P+cz_P−d|/√(a²+b²+c²).</li><li>Omdat Q het loodpunt is, is d(P,V) = d(P,Q).</li></ol><div class="answer">Antwoord: d(P,V) = |ax_P+by_P+cz_P−d| / √(a²+b²+c²)</div></div></details></div><div class="ex"><div class="exq"><span class="nr">47</span>Balk <i>OABC.DEFG</i> met <i>A</i>(4, 0, 0), <i>C</i>(0, 6, 0), <i>D</i>(0, 0, 3). <i>M</i> midden <i>DE</i>, <i>N</i> midden <i>BF</i>. Bereken <i>d</i>(<i>N</i>, <i>AMG</i>) in twee decimalen.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>AMG: 3x + y + 2z = 12 (normaal (3,1,2)).</li><li>N(4, 6, 1½). d = |3·4 + 6 + 2·1½ − 12|/√(9+1+4) = 9/√<span class="rq">14</span> ≈ 2,41.</li></ol><div class="answer">Antwoord: 9/√<span class="rq">14</span> ≈ 2,41</div></div></details></div><div class="ex"><div class="exq"><span class="nr">48</span>Piramide <i>T.OABC</i> met <i>A</i>(4, 0, 0), <i>C</i>(0, 4, 0), <i>T</i>(2, 2, 6). <i>M</i> midden <i>CT</i>, <i>N</i> midden <i>BT</i>. Bereken exact <i>d</i>(<i>N</i>, <i>ABM</i>).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>ABM: x + z = 4 (normaal (1,0,1)).</li><li>N(3, 3, 3). d = |3 + 3 − 4|/√<span class="rq">2</span> = 2/√<span class="rq">2</span> = √<span class="rq">2</span>.</li></ol><div class="answer">Antwoord: √<span class="rq">2</span></div></div></details></div><div class="ex"><div class="exq"><span class="nr">49</span>Kubus <i>OABC.DEFG</i> met ribbe 4. <i>M</i> midden <i>CG</i>. Bereken exact <i>d</i>(<i>F</i>, <i>BMD</i>).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>BMD: x + y + 2z = 8 (normaal (1,1,2)).</li><li>F(4, 4, 4). d = |4 + 4 + 8 − 8|/√<span class="rq">6</span> = 8/√<span class="rq">6</span> = 8√<span class="rq">6</span>/6 = 4/3√<span class="rq">6</span>.</li></ol><div class="answer">Antwoord: 8/√<span class="rq">6</span> = 4/3√<span class="rq">6</span></div></div></details></div><div class="ex"><div class="exq"><span class="nr">50</span>Kubus <i>OABC.DEFG</i> met ribbe 4. Licht toe dat <span class="cv"><span>2<br>-1<br>1</span></span> een normaalvector is van het vlak <i>V</i> door <i>BD</i> evenwijdig met <i>AF</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>AF ≙ <span class="cv"><span>0<br>1<br>1</span></span>, BD = D − B = <span class="cv"><span>-4<br>-4<br>4</span></span> ≙ <span class="cv"><span>-1<br>-1<br>1</span></span>.</li><li>Een normaal van V staat loodrecht op AF en BD: neem AF × BD = <span class="cv"><span>0<br>1<br>1</span></span> × <span class="cv"><span>-1<br>-1<br>1</span></span> = <span class="cv"><span>2<br>-1<br>1</span></span>.</li><li>Dus (2,−1,1) is een normaalvector van V.</li></ol><div class="answer">Antwoord: <span class="cv"><span>2<br>-1<br>1</span></span> is normaalvector</div></div></details></div><h4 class="boeksub">Theorie C · opgaven 51–55</h4><div class="ex"><div class="exq"><span class="nr">51</span>Kubus <i>OABC.DEFG</i> met ribbe 4. <i>M</i> midden <i>AE</i>. Bereken exact <b>a</b> <i>d</i>(<i>OB</i>, <i>GM</i>) en <b>b</b> <i>d</i>(<i>BG</i>, <i>CM</i>).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>r_OB = <span class="cv"><span>4<br>4<br>0</span></span>, r_GM = <span class="cv"><span>4<br>-4<br>-2</span></span>. n = r_OB × r_GM ≙ <span class="cv"><span>1<br>-1<br>4</span></span>. OG = <span class="cv"><span>0<br>4<br>4</span></span>. d = |OG·n|/|n| = 12/√<span class="rq">18</span> = 2√<span class="rq">2</span>.</li><li>r_BG = <span class="cv"><span>-4<br>0<br>4</span></span>, r_CM = <span class="cv"><span>4<br>-4<br>2</span></span>. n ≙ <span class="cv"><span>2<br>3<br>2</span></span>. d = 8/√<span class="rq">17</span>.</li></ol><div class="answer">Antwoord: a 2√<span class="rq">2</span>; b 8/√<span class="rq">17</span></div></div></details></div><div class="ex"><div class="exq"><span class="nr">52</span>Bereken de afstand tussen de lijnen <i>l</i>: <span class="cv"><span>-1<br>-2<br>0</span></span> + λ<span class="cv"><span>2<br>2<br>1</span></span> en <i>m</i>: <span class="cv"><span>4<br>2<br>3</span></span> + μ<span class="cv"><span>2<br>0<br>-1</span></span>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>n = r_l × r_m = <span class="cv"><span>2<br>2<br>1</span></span> × <span class="cv"><span>2<br>0<br>-1</span></span> = <span class="cv"><span>-2<br>4<br>-4</span></span> ≙ <span class="cv"><span>1<br>-2<br>2</span></span>.</li><li>Vlak door l evenwijdig met m: x − 2y + 2z = 3. Neem P(4,2,3) op m. d = |4 − 4 + 6 − 3|/√<span class="rq">9</span> = 3/3 = 1.</li></ol><div class="answer">Antwoord: 1</div></div></details></div><div class="ex"><div class="exq"><span class="nr">53</span>Balk <i>OABC.DEFG</i> met <i>A</i>(4, 0, 0), <i>C</i>(0, 6, 0), <i>D</i>(0, 0, 3). <b>a</b> Bereken exact <i>d</i>(<i>BD</i>, <i>EG</i>). <b>b</b> <i>P</i> is een variabel punt op <i>BD</i>. Bereken exact de kleinste waarde van de oppervlakte van Δ<i>AFP</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>r_BD = <span class="cv"><span>-4<br>-6<br>3</span></span>, r_EG = <span class="cv"><span>-4<br>0<br>3</span></span>. n ≙ <span class="cv"><span>3<br>2<br>8</span></span>. Vlak door BD evenwijdig met EG: 3x + 2y + 8z = 24. d(E, V) = 12/√<span class="rq">77</span>.</li><li>Voor ΔAFP is AF de basis. De hoogte is minimaal als P het loodpunt is; die hoogte is d(BD, AF). r_AF = <span class="cv"><span>0<br>6<br>3</span></span> ≙ <span class="cv"><span>0<br>2<br>1</span></span>. d(BD,AF) = 6/√<span class="rq">14</span>.</li><li>|AF| = √<span class="rq">45</span> = 3√<span class="rq">5</span>. Kleinste oppervlakte = ½·3√<span class="rq">5</span>·6/√<span class="rq">14</span> = 9√<span class="rq">5</span>/√<span class="rq">14</span> = 9/14√<span class="rq">70</span>.</li></ol><div class="answer">Antwoord: a 12/√<span class="rq">77</span>; b 9/14√<span class="rq">70</span></div></div></details></div><div class="ex"><div class="exq"><span class="nr">54</span>Regelmatige vierzijdige piramide <i>T.ABCD</i> met <i>AB</i> = 4 en hoogte <i>TS</i> = 3. <b>a</b> Bereken exact <i>d</i>(<i>AT</i>, <i>BD</i>). <b>b</b> <i>P</i> is een variabel punt op <i>AT</i>. Bereken exact de kleinste oppervlakte van Δ<i>BCP</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>Kies S(0,0,0), A(2,−2,0), B(2,2,0), C(−2,2,0), D(−2,−2,0), T(0,0,3). r_AT = <span class="cv"><span>-2<br>2<br>3</span></span>, r_BD = <span class="cv"><span>-4<br>-4<br>0</span></span> ≙ <span class="cv"><span>1<br>1<br>0</span></span>. d = 12/√<span class="rq">34</span>.</li><li>Voor ΔBCP is BC de basis (lengte 4). De minimale hoogte is d(AT, BC). r_BC = <span class="cv"><span>-4<br>0<br>0</span></span>. d(AT,BC) = 12/√<span class="rq">13</span>.</li><li>Kleinste oppervlakte = ½·4·12/√<span class="rq">13</span> = 24/√<span class="rq">13</span> = 24/13√<span class="rq">13</span>.</li></ol><div class="answer">Antwoord: a 12/√<span class="rq">34</span>; b 24/13√<span class="rq">13</span></div></div></details></div><div class="ex"><div class="exq"><span class="nr">55</span>Twee vliegtuigen vliegen langs rechte banen. Vliegtuig 1: van Bonn (270, 313) op 9588 m naar Schiphol (120, 487) op −12 m. Vliegtuig 2: van Brussel (87, 313) op 10202 m naar Eelde (230, 560) op 2 m. Bereken in meters nauwkeurig de kortst mogelijke afstand tussen de vliegtuigen.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>Zet de banen als lijnen in de ruimte (x, y in km, z in km): l: (270, 313, 9,588) + λ(−150, 174, −9,6); m: (87, 313, 10,202) + μ(143, 247, −10,2).</li><li>De kortste afstand tussen twee kruisende lijnen is d(l,m) = |(P_m − P_l)·(r_l × r_m)| / |r_l × r_m|.</li><li>Invullen geeft ongeveer 2374 m.</li></ol><div class="answer">Antwoord: ≈ 2374 m</div></div></details></div>
+<div class="toets" id="t84">
+<h4>🧪 Oefentoets 8.4 — Afstanden in de ruimte</h4>
+<p class="small">5 vragen · 10 punten · rond af op 2 decimalen waar nodig. </p>
+<div class="q" data-type="num" data-pts="2" data-answer="1.67" data-tol="0.02"
+ data-expl="|2 − 2 + 4 − 9| / √9 = 5/3 ≈ 1,67."><div class="qt">Afstand van <i>P</i>(1,2,2) tot het vlak 2<i>x</i> − <i>y</i> + 2<i>z</i> = 9.</div>
+<input class="numin" type="text" inputmode="decimal" placeholder="antwoord"><span class="unit"></span>
+<div class="fb"></div></div><div class="q" data-type="num" data-pts="2" data-answer="3" data-tol="0.01"
+ data-expl="De afstand tot de x-as is √(y² + z²) = √9 = 3."><div class="qt">Afstand van <i>P</i>(0,3,0) tot de <i>x</i>-as.</div>
+<input class="numin" type="text" inputmode="decimal" placeholder="antwoord"><span class="unit"></span>
+<div class="fb"></div></div><div class="q" data-type="mc" data-pts="2" data-answer="a"
+ data-expl="Je projecteert AB op de gemeenschappelijke normaalvector r₁ × r₂."><div class="qt">Welke formule geeft de afstand tussen twee kruisende lijnen?</div><label class="opt"><input type="radio" name="t84q3" value="a">|AB · (<i class="v">r₁</i> × <i class="v">r₂</i>)| / |<i class="v">r₁</i> × <i class="v">r₂</i>|</label><label class="opt"><input type="radio" name="t84q3" value="b">|AB · <i class="v">r₁</i>| / |<i class="v">r₁</i>|</label><label class="opt"><input type="radio" name="t84q3" value="c">|<i class="v">r₁</i> × <i class="v">r₂</i>| / |AB|</label><label class="opt"><input type="radio" name="t84q3" value="d">|AB| − |<i class="v">r₁</i> + <i class="v">r₂</i>|</label><div class="fb"></div></div><div class="q" data-type="num" data-pts="2" data-answer="7" data-tol="0.01"
+ data-expl="n = (0,0,1), AB = (0,0,7) → d = 7."><div class="qt">Afstand tussen de <i>x</i>-as en <i>m</i>: <span class="cv"><span>0<br>0<br>7</span></span> + μ<span class="cv"><span>0<br>1<br>0</span></span>.</div>
+<input class="numin" type="text" inputmode="decimal" placeholder="antwoord"><span class="unit"></span>
+<div class="fb"></div></div><div class="q" data-type="num" data-pts="2" data-answer="3.46" data-tol="0.02"
+ data-expl="|0 − 6|/√3 = 6/√3 = 2√3 ≈ 3,46."><div class="qt">Afstand van de oorsprong tot het vlak <i>x</i> + <i>y</i> + <i>z</i> = 6.</div>
+<input class="numin" type="text" inputmode="decimal" placeholder="antwoord"><span class="unit"></span>
+<div class="fb"></div></div>
+<div class="row"><button class="btn primary gradeBtn">Nakijken</button><button class="btn resetBtn">Opnieuw</button></div>
+<div class="score"></div></div>
+<label class="done"><input type="checkbox" data-progress="8.4"> Ik heb paragraaf 8.4 doorgelezen en geoefend</label>
+</section><section class="par" id="dtoets">
+<div class="par-kicker">Boek · Diagnostische toets</div>
+<h2>Diagnostische toets (boek)</h2>
+<p class="lead">De diagnostische toets uit je boek (blz. 178–179), opgaven 1–9. Gebruik deze om te controleren of je de hele paragraafstof beheerst. Onder elke opgave zit de volledige uitwerking.</p>
+<div class="ex"><div class="exq"><span class="nr">DT 1</span>Balk <i>OABC.DEFG</i> met <i>A</i>(4, 0, 0), <i>C</i>(0, 6, 0), <i>D</i>(0, 0, 5). <i>M</i> midden <i>CG</i>, <i>P</i>(4, 4, 0) op <i>AB</i>. <b>a</b> Bereken het midden <i>N</i> van <i>MP</i>. <b>b</b> Bereken <i>d</i>(<i>M</i>, <i>P</i>). <b>c</b> Bereken ∠<i>DPG</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>M(0, 6, 2½), P(4, 4, 0) → N = ½(M+P) = <span class="cv"><span>2<br>5<br>1¼</span></span>.</li><li>MP = <span class="cv"><span>4<br>-2<br>-2½</span></span>; d(M,P) = √<span class="rq">16+4+6¼</span> = √<span class="rq">26¼</span> = ½√<span class="rq">105</span>.</li><li>PD = <span class="cv"><span>-4<br>-4<br>5</span></span>, PG = <span class="cv"><span>-4<br>2<br>5</span></span>. Inproduct = 16 − 8 + 25 = 33; |PD| = √<span class="rq">57</span>, |PG| = √<span class="rq">45</span>. cos = 33/√<span class="rq">2565</span> → ∠DPG ≈ 49,3°.</li></ol><div class="answer">Antwoord: a N(2, 5, 1¼); b ½√<span class="rq">105</span>; c ≈ 49,3°</div></div></details></div><div class="ex"><div class="exq"><span class="nr">DT 2</span>Piramide <i>T.OABC</i> met <i>A</i>(4, 0, 0), <i>B</i>(4, 4, 0), <i>C</i>(0, 4, 0), <i>T</i>(0, 0, 6). <i>M</i> midden <i>AT</i>; <i>N</i> op <i>BT</i> met BN = ¼BT; <i>P</i> op <i>CT</i> met CP = ¾CT. <b>a</b> Bereken <i>M</i>, <i>N</i>, <i>P</i>. <b>b</b> <i>MN</i> snijdt Oyz in <i>D</i>. <b>c</b> <i>MP</i> snijdt Oxy in <i>E</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>M = ½(A+T) = <span class="cv"><span>2<br>0<br>3</span></span>. N = B + ¼(T−B) = <span class="cv"><span>3<br>3<br>1½</span></span>. P = C + ¾(T−C) = <span class="cv"><span>0<br>1<br>4½</span></span>.</li><li>MN: <span class="cv"><span>2<br>0<br>3</span></span> + λ<span class="cv"><span>1<br>3<br>-1½</span></span>. x = 0 → λ = −2 → D(0, -6, 6).</li><li>MP: <span class="cv"><span>2<br>0<br>3</span></span> + λ<span class="cv"><span>-2<br>1<br>1½</span></span>. z = 0 → λ = −2 → E(6, -2, 0).</li></ol><div class="answer">Antwoord: a M(2, 0, 3), N(3, 3, 1½), P(0, 1, 4½); b D(0, -6, 6); c E(6, -2, 0)</div></div></details></div><div class="ex"><div class="exq"><span class="nr">DT 3</span>Balk met <i>A</i>(6, 0, 0), <i>C</i>(0, 8, 0), <i>D</i>(0, 0, 5). <i>M</i> midden <i>DG</i>, <i>N</i> midden <i>AE</i>. <b>a</b> Vergelijking van <i>ACD</i>. <b>b</b> Normaalvector van <i>CDF</i>. <b>c</b> Snijpunt <i>S</i> van <i>OF</i> en <i>CMN</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>ACD: x/6 + y/8 + z/5 = 1 → 20x + 15y + 24z = 120.</li><li>CDF: y/8 + z/5 + x/r = 1. F(6,8,5) invullen geeft r = −6 → −20x + 15y + 24z = 120 → n = (−20, 15, 24).</li><li>CMN: 5x + 5y + 4z = 40. OF: λ<span class="cv"><span>6<br>8<br>5</span></span>. Invullen: 30λ + 40λ + 20λ = 40 → 90λ = 40 → λ = 4/9. S(8/3, 32/9, 20/9).</li></ol><div class="answer">Antwoord: a 20x+15y+24z=120; b <span class="cv"><span>-20<br>15<br>24</span></span>; c S(8/3, 32/9, 20/9)</div></div></details></div><div class="ex"><div class="exq"><span class="nr">DT 4</span>Zelfde balk. Stel een vergelijking op van <b>a</b> <i>BCN</i>, <b>b</b> <i>BFD</i>, <b>c</b> <i>OMN</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>BCN: normaal (0,5,16). Door C(0,8,0): 5y + 16z = 40.</li><li>BFD: BF = (0,0,5), BD = (−6,−8,5). Uitproduct ≙ (4,−3,0). Door B(6,8,0): 4x − 3y = 0.</li><li>OMN: OM = (0,4,5), ON = (6,0,2½). Uitproduct ≙ (5,15,−12). Door O: 5x + 15y − 12z = 0.</li></ol><div class="answer">Antwoord: a 5y+16z=40; b 4x−3y=0; c 5x+15y−12z=0</div></div></details></div><div class="ex"><div class="exq"><span class="nr">DT 5</span>Stel een vv op van de lijn <i>l</i> door <i>A</i>(−3, 0, 1) die loodrecht staat op de lijnen met richtingsvectoren <span class="cv"><span>0<br>-3<br>-1</span></span> en <span class="cv"><span>1<br>4<br>1</span></span>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>Richtingsvector = <span class="cv"><span>0<br>-3<br>-1</span></span> × <span class="cv"><span>1<br>4<br>1</span></span> = <span class="cv"><span>1<br>-1<br>3</span></span>.</li><li>l: <span class="cv"><span>x<br>y<br>z</span></span> = <span class="cv"><span>-3<br>0<br>1</span></span> + ν<span class="cv"><span>1<br>-1<br>3</span></span>.</li></ol><div class="answer">Antwoord: l: <span class="cv"><span>-3<br>0<br>1</span></span> + ν<span class="cv"><span>1<br>-1<br>3</span></span></div></div></details></div><div class="ex"><div class="exq"><span class="nr">DT 6</span>Prisma <i>OCGD.ABFE</i> met <i>A</i>(4, 0, 0), <i>C</i>(0, 6, 0), <i>D</i>(0, 0, 3), <i>G</i>(0, 6, 4). Bereken <b>a</b> ∠(<i>OF</i>, <i>AG</i>), <b>b</b> ∠(<i>DF</i>, <i>AG</i>), <b>c</b> ∠<i>ADG</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>OF ≙ <span class="cv"><span>2<br>3<br>2</span></span>, AG ≙ <span class="cv"><span>-2<br>3<br>2</span></span>. Inproduct = 9, beide lengtes √<span class="rq">17</span>. cos = 9/17 → ∠ ≈ 58,0°.</li><li>DF = <span class="cv"><span>4<br>6<br>1</span></span>, AG = <span class="cv"><span>-4<br>6<br>4</span></span>. Inproduct = 24, lengtes √<span class="rq">53</span> en √<span class="rq">68</span>. cos = 24/√<span class="rq">3604</span> → ∠ ≈ 66,4°.</li><li>DA = <span class="cv"><span>4<br>0<br>-3</span></span>, DG = <span class="cv"><span>0<br>6<br>1</span></span>. Inproduct = −3, lengtes 5 en √<span class="rq">37</span>. cos = −3/(5√<span class="rq">37</span>) → ∠ADG ≈ 95,7°.</li></ol><div class="answer">Antwoord: a ≈ 58,0°, b ≈ 66,4°, c ≈ 95,7°</div></div></details></div><div class="ex"><div class="exq"><span class="nr">DT 7</span>Zelfde prisma. Bereken <b>a</b> ∠(<i>CE</i>, <i>BDF</i>), <b>b</b> ∠(<i>DEF</i>, <i>AFC</i>), <b>c</b> ∠(<i>BGD</i>, <i>OBE</i>).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>CE = <span class="cv"><span>4<br>-6<br>3</span></span>, n_BDF ≙ <span class="cv"><span>3<br>2<br>0</span></span>. sin φ = |CE·n|/(|CE||n|) → φ ≈ 58,5°.</li><li>n_DEF ≙ <span class="cv"><span>1<br>0<br>-2</span></span>, n_AFC ≙ <span class="cv"><span>-2<br>-2<br>3</span></span>. cos φ = |n_DEF·n_AFC|/(|n_DEF||n_AFC|) → φ ≈ 45,5°.</li><li>n_BGD ≙ <span class="cv"><span>2<br>1<br>0</span></span>, n_OBE ≙ <span class="cv"><span>-2<br>4<br>3</span></span>. cos φ → φ ≈ 85,0°.</li></ol><div class="answer">Antwoord: a ≈ 58,5°, b ≈ 45,5°, c ≈ 85,0°</div></div></details></div><div class="ex"><div class="exq"><span class="nr">DT 8</span>Driehoek <i>ABC</i> met <i>A</i>(−4, 0, 1), <i>B</i>(5, 1, 3), <i>C</i>(9, 6, 3). <b>a</b> Bereken <i>d</i>(<i>A</i>, <i>BC</i>). <b>b</b> Bereken de oppervlakte van Δ<i>ABC</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>BC = <span class="cv"><span>4<br>5<br>0</span></span>. Vlak door A loodrecht op BC: 4x + 5y = −16. Snijpunt S(1,−4,3). d(A,BC) = 3√5 = 3√<span class="rq">5</span>.</li><li>|BC| = √<span class="rq">41</span>. Oppervlakte = ½·√<span class="rq">41</span>·3√<span class="rq">5</span> = 3/2√<span class="rq">205</span>.</li></ol><div class="answer">Antwoord: a 3√<span class="rq">5</span>; b 3/2√<span class="rq">205</span></div></div></details></div><div class="ex"><div class="exq"><span class="nr">DT 9</span>Balk met <i>A</i>(6, 0, 0), <i>C</i>(0, 8, 0), <i>D</i>(0, 0, 5). <i>M</i> midden <i>DG</i>, <i>N</i> midden <i>AE</i>. Bereken in twee decimalen <b>a</b> <i>d</i>(<i>B</i>, <i>M</i>), <b>b</b> <i>d</i>(<i>MN</i>, <i>OF</i>), <b>c</b> <i>d</i>(<i>D</i>, <i>AC</i>), <b>d</b> <i>d</i>(<i>A</i>, <i>BMN</i>).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>BM = <span class="cv"><span>-6<br>-4<br>5</span></span>; d(B,M) = √<span class="rq">77</span> ≈ 8,77.</li><li>d(MN,OF) = 20/√<span class="rq">89</span> ≈ 2,12.</li><li>d(D,AC) = √<span class="rq">1201</span>/5 ≈ 6,93.</li><li>BMN: 10x + 5y + 16z = 100. d(A,BMN) = 40/√<span class="rq">381</span> ≈ 2,05.</li></ol><div class="answer">Antwoord: a ≈ 8,77; b ≈ 2,12; c ≈ 6,93; d ≈ 2,05</div></div></details></div>
+<label class="done"><input type="checkbox" data-progress="DT"> Ik heb paragraaf DT doorgelezen en geoefend</label>
+</section><section class="par" id="gemengde">
+<div class="par-kicker">Boek · Gemengde opgaven</div>
+<h2>Gemengde opgaven</h2>
+<p class="lead">De gemengde opgaven uit je boek (blz. 202–204), opgaven 33–41. Hier komt álles van hoofdstuk 8 door elkaar terug: snijpunten, vlakvergelijkingen, hoeken, afstanden, inhoud en zelfs een paar bewijzen. Perfect om te testen of je de stof echt beheerst.</p>
+<div class="theory">
+<p>Pak deze opgaven aan met de vaste routine: <b>(1)</b> kies een handig assenstelsel en zet alle punten in coördinaten, <b>(2)</b> maak de vectoren die je nodig hebt, <b>(3)</b> kies per onderdeel de juiste formule (hoek → cos of sin, afstand → uitproduct of vlakformule), <b>(4)</b> controleer of je antwoord logisch is. Onder elke opgave zit de volledige uitwerking.</p>
+</div>
+<div class="tip"><b>Tip.</b> Loop je vast? Kijk eerst wélke soort vraag het is: een snijpunt (8.1C/8.2), een hoek (8.3) of een afstand (8.4). Dan weet je meteen welke formule je pakt. De laatste opgave (41) vraagt om bewijzen — daar schrijf je de definities van in- en uitproduct component voor component uit.</div>
+<p class="small">Let op: het uitwerkingenboek stopt bij de diagnostische toets en bevat géén uitwerkingen van de gemengde opgaven. De uitwerkingen hieronder zijn daarom volledig door ons opgesteld en nagerekend.</p>
+<div class="ex" id="g33"><div class="exq"><span class="nr">33</span>Piramide <i>T.OABC</i> met <i>T</i>(0, 0, 6), <i>A</i>(4, 0, 0), <i>C</i>(0, 4, 0). <i>P</i> is het midden van <i>BT</i>; <i>Q</i> ligt op <i>AT</i> met AQ = ¼AT. Bereken de coördinaten van <b>a</b> het midden <i>M</i> van <i>PQ</i>, <b>b</b> het snijpunt <i>S</i> van lijn <i>CQ</i> en vlak <i>OBT</i>, <b>c</b> het snijpunt <i>U</i> van lijn <i>PQ</i> en vlak <i>ABC</i>, <b>d</b> het snijpunt <i>V</i> van lijn <i>CP</i> en vlak <i>OAT</i>, <b>e</b> het snijpunt <i>W</i> van lijn <i>BQ</i> en vlak <i>OCT</i>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>O(0, 0, 0), B(4, 4, 0). P = ½(B+T) = <span class="cv"><span>2<br>2<br>3</span></span>; Q = A + ¼·AT = <span class="cv"><span>4<br>0<br>0</span></span> + ¼<span class="cv"><span>-4<br>0<br>6</span></span> = <span class="cv"><span>3<br>0<br>1½</span></span>.</li><li>a: M = ½(P+Q) = <span class="cv"><span>2½<br>1<br>2¼</span></span>.</li><li>b: vlak OBT heeft normaal OB×OT ≙ <span class="cv"><span>1<br>-1<br>0</span></span>, dus x − y = 0. CQ: <span class="cv"><span>0<br>4<br>0</span></span> + λ<span class="cv"><span>3<br>-4<br>1½</span></span>. Invullen: 3λ − (4−4λ) = 0 → λ = 4/7. S(12/7, 12/7, 6/7).</li><li>c: vlak ABC is z = 0. PQ: <span class="cv"><span>2<br>2<br>3</span></span> + λ<span class="cv"><span>1<br>-2<br>-1½</span></span>. z = 0 geeft 3 − 1½λ = 0 → λ = 2. U(4, -2, 0).</li><li>d: vlak OAT is het Oxz-vlak: y = 0. CP: <span class="cv"><span>0<br>4<br>0</span></span> + λ<span class="cv"><span>2<br>-2<br>3</span></span>. y = 0 geeft 4 − 2λ = 0 → λ = 2. V(4, 0, 6).</li><li>e: vlak OCT is het Oyz-vlak: x = 0. BQ: <span class="cv"><span>4<br>4<br>0</span></span> + λ<span class="cv"><span>-1<br>-4<br>1½</span></span>. x = 0 geeft 4 − λ = 0 → λ = 4. W(0, -12, 6).</li></ol><div class="answer">Antwoord: a M(2½, 1, 2¼); b S(12/7, 12/7, 6/7); c U(4, -2, 0); d V(4, 0, 6); e W(0, -12, 6)</div></div></details></div><div class="ex" id="g34"><div class="exq"><span class="nr">34</span>Piramide <i>T.OABC</i> met <i>A</i>(4, 0, 0), <i>B</i>(4, 3, 0), <i>C</i>(0, 3, 0), <i>T</i>(0, 0, 6). <i>E</i> is het midden van <i>AT</i>; <i>F</i> ligt op <i>CT</i> met CF = ⅔CT. <b>a</b> Stel een vergelijking op van vlak <i>BEF</i>. <b>b</b> Bereken het snijpunt van lijn <i>EF</i> en vlak <i>OBT</i>. <b>c</b> Bereken ∠(<i>ABT</i>, <i>BCT</i>). <b>d</b> Bereken <i>d</i>(<i>B</i>, <i>EF</i>).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>E = ½(A+T) = <span class="cv"><span>2<br>0<br>3</span></span>; F = C + ⅔·CT = <span class="cv"><span>0<br>3<br>0</span></span> + ⅔<span class="cv"><span>0<br>-3<br>6</span></span> = <span class="cv"><span>0<br>1<br>4</span></span>.</li><li>a: BE = <span class="cv"><span>-2<br>-3<br>3</span></span>, BF = <span class="cv"><span>-4<br>-2<br>4</span></span>. BE×BF = <span class="cv"><span>-6<br>-4<br>-8</span></span> ≙ <span class="cv"><span>3<br>2<br>4</span></span>. Door B(4,3,0): 3·4+2·3+0 = 18. Dus 3x + 2y + 4z = 18.</li><li>b: vlak OBT heeft normaal OB×OT ≙ <span class="cv"><span>3<br>-4<br>0</span></span>, dus 3x − 4y = 0. EF: <span class="cv"><span>2<br>0<br>3</span></span> + λ<span class="cv"><span>-2<br>1<br>1</span></span>. Invullen: 3(2−2λ) − 4λ = 0 → λ = 3/5. Snijpunt (4/5, 3/5, 18/5).</li><li>c: n_ABT = AB×AT ≙ <span class="cv"><span>3<br>0<br>2</span></span>; n_BCT = BC×BT ≙ <span class="cv"><span>0<br>2<br>1</span></span>. cos φ = |0+0+2|/(√<span class="rq">13</span>·√<span class="rq">5</span>) = 2/√<span class="rq">65</span> → φ ≈ 75,6°.</li><li>d: EB = <span class="cv"><span>2<br>3<br>-3</span></span>, EF = <span class="cv"><span>-2<br>1<br>1</span></span>. EB×EF = <span class="cv"><span>6<br>4<br>8</span></span>, lengte √<span class="rq">116</span> = 2√<span class="rq">29</span>. |EF| = √<span class="rq">6</span>. d = 2√<span class="rq">29</span>/√<span class="rq">6</span> = √<span class="rq">174</span>/3 ≈ 4,40.</li></ol><div class="answer">Antwoord: a 3x+2y+4z=18; b (4/5, 3/5, 18/5); c ≈ 75,6°; d √<span class="rq">174</span>/3</div></div></details></div><div class="ex" id="g35"><div class="exq"><span class="nr">35</span>Prisma <i>OABC.DEFG</i> met <i>A</i>(9, 0, 0), <i>B</i>(6, 9, 0), <i>C</i>(0, 9, 0), <i>D</i>(0, 0, 6). <b>a</b> Bereken ∠(<i>AG</i>, <i>CE</i>). <b>b</b> Bereken ∠(<i>BD</i>, <i>ACF</i>). <b>c</b> Bereken het snijpunt van vlak <i>BEG</i> met de z-as. <b>d</b> Bereken <i>d</i>(<i>D</i>, <i>ACF</i>).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>E(9, 0, 6), F(6, 9, 6), G(0, 9, 6). AG = <span class="cv"><span>-9<br>9<br>6</span></span>, CE = <span class="cv"><span>9<br>-9<br>6</span></span>.</li><li>a: inproduct = −81−81+36 = −126; beide lengtes √<span class="rq">198</span>. cos φ = 126/198 = 7/11 → φ ≈ 50,5°.</li><li>b: BD = <span class="cv"><span>-6<br>-9<br>6</span></span>. n_ACF = AC×AF = <span class="cv"><span>54<br>54<br>-54</span></span> ≙ <span class="cv"><span>1<br>1<br>-1</span></span>. sin φ = |−6−9−6|/(√<span class="rq">153</span>·√<span class="rq">3</span>) = 21/√<span class="rq">459</span> → φ ≈ 78,6°.</li><li>c: n_BEG = BE×BG ≙ <span class="cv"><span>1<br>1<br>1</span></span>. Door B(6,9,0): x+y+z = 15. z-as: x = y = 0 → z = 15. Snijpunt (0, 0, 15).</li><li>d: vlak ACF: x+y−z = 9. d(D,ACF) = |0+0−6−9|/√<span class="rq">3</span> = 15/√<span class="rq">3</span> = 5√<span class="rq">3</span> ≈ 8,66.</li></ol><div class="answer">Antwoord: a ≈ 50,5°; b ≈ 78,6°; c (0, 0, 15); d 5√<span class="rq">3</span></div></div></details></div><div class="ex" id="g36"><div class="exq"><span class="nr">36</span>Prisma <i>OAD.CBE</i> met <i>A</i>(4, 0, 0), <i>B</i>(4, 6, 0), <i>C</i>(0, 6, 0), <i>D</i>(0, 0, 6). <i>M</i> is het midden van <i>AD</i>; <i>N</i> is het midden van <i>BC</i>. <b>a</b> Bereken <i>d</i>(<i>M</i>, <i>N</i>). <b>b</b> Bereken ∠<i>MNC</i>. <b>c</b> Bereken ∠(<i>EMN</i>, <i>OBE</i>). <b>d</b> Bereken ∠(<i>EM</i>, <i>ACD</i>).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>E(0, 6, 6); M = ½(A+D) = <span class="cv"><span>2<br>0<br>3</span></span>; N = ½(B+C) = <span class="cv"><span>2<br>6<br>0</span></span>.</li><li>a: MN = <span class="cv"><span>0<br>6<br>-3</span></span>; d(M,N) = √<span class="rq">36+9</span> = √<span class="rq">45</span> = 3√<span class="rq">5</span> ≈ 6,71.</li><li>b: NM = <span class="cv"><span>0<br>-6<br>3</span></span>, NC = <span class="cv"><span>-2<br>0<br>0</span></span>. Inproduct = 0 → ∠MNC = 90°.</li><li>c: n_EMN = EM×EN ≙ <span class="cv"><span>6<br>1<br>2</span></span>; n_OBE = OB×OE ≙ <span class="cv"><span>3<br>-2<br>2</span></span>. cos φ = |18−2+4|/(√<span class="rq">41</span>·√<span class="rq">17</span>) = 20/√<span class="rq">697</span> → φ ≈ 40,8°.</li><li>d: EM = <span class="cv"><span>2<br>-6<br>-3</span></span>; n_ACD = AC×AD ≙ <span class="cv"><span>3<br>2<br>2</span></span>. sin φ = |6−12−6|/(7·√<span class="rq">17</span>) = 12/(7√<span class="rq">17</span>) → φ ≈ 24,6°.</li></ol><div class="answer">Antwoord: a 3√<span class="rq">5</span>; b 90°; c ≈ 40,8°; d ≈ 24,6°</div></div></details></div><div class="ex" id="g37"><div class="exq"><span class="nr">37</span>Piramide <i>T.OABC</i> met hoogte <i>TO</i> = 6; het grondvlak is een rechthoek met <i>AB</i> = 3 en <i>BC</i> = 4. <i>E</i> is het midden van <i>AT</i>; <i>F</i> ligt op <i>CT</i> met CF = ⅔CT. Bereken in één decimaal: <b>a</b> ∠(<i>EF</i>, <i>BT</i>), <b>b</b> ∠(<i>OBF</i>, <i>BCE</i>), <b>c</b> <i>d</i>(<i>B</i>, <i>CEF</i>), <b>d</b> <i>d</i>(<i>T</i>, <i>EF</i>). <i>P</i> is een variabel punt op <i>BT</i>. <b>e</b> Bereken exact de kleinste waarde van <i>O</i>(△<i>EFP</i>).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>Kies O(0, 0, 0), A(4, 0, 0), B(4, 3, 0), C(0, 3, 0), T(0, 0, 6). E = <span class="cv"><span>2<br>0<br>3</span></span>; F = C + ⅔·CT = <span class="cv"><span>0<br>1<br>4</span></span>.</li><li>a: EF = <span class="cv"><span>-2<br>1<br>1</span></span>, BT = <span class="cv"><span>-4<br>-3<br>6</span></span>. cos φ = |8−3+6|/(√<span class="rq">6</span>·√<span class="rq">61</span>) = 11/√<span class="rq">366</span> → φ ≈ 54,9°.</li><li>b: n_OBF = OB×OF ≙ <span class="cv"><span>3<br>-4<br>1</span></span>; n_BCE = BC×BE ≙ <span class="cv"><span>0<br>1<br>1</span></span>. cos φ = |0−4+1|/(√<span class="rq">26</span>·√<span class="rq">2</span>) = 3/√<span class="rq">52</span> → φ ≈ 65,4°.</li><li>c: n_CEF = CE×CF ≙ <span class="cv"><span>3<br>4<br>2</span></span>. Vlak: 3x+4y+2z = 12. d(B,CEF) = |12+12+0−12|/√<span class="rq">29</span> = 12/√<span class="rq">29</span> ≈ 2,2.</li><li>d: ET = <span class="cv"><span>-2<br>0<br>3</span></span>, EF = <span class="cv"><span>-2<br>1<br>1</span></span>. ET×EF = <span class="cv"><span>-3<br>-4<br>-2</span></span>, lengte √<span class="rq">29</span>. d(T,EF) = √<span class="rq">29</span>/√<span class="rq">6</span> ≈ 2,2.</li><li>e: de kleinste driehoek heeft basis EF en hoogte d(BT,EF). n = BT×EF ≙ <span class="cv"><span>-9<br>-8<br>-10</span></span>; d(BT,EF) = 12/√<span class="rq">245</span> = 12/(7√<span class="rq">5</span>). O = ½·√<span class="rq">6</span>·12/(7√<span class="rq">5</span>) = 6√<span class="rq">30</span>/35 ≈ 0,939.</li></ol><div class="answer">Antwoord: a ≈ 54,9°; b ≈ 65,4°; c ≈ 2,2; d ≈ 2,2; e 6√<span class="rq">30</span>/35</div></div></details></div><div class="ex" id="g38"><div class="exq"><span class="nr">38</span>Gegeven de punten <i>A</i>(−1, 0, 3), <i>B</i>(2, 2, 2), <i>C</i>(4, 1, −2), <i>D</i>(6, 3, 0). Bereken exact de inhoud van het lichaam <i>ABCD</i> (een viervlak).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>AB = <span class="cv"><span>3<br>2<br>-1</span></span>, AC = <span class="cv"><span>5<br>1<br>-5</span></span>, AD = <span class="cv"><span>7<br>3<br>-3</span></span>.</li><li>AC×AD = <span class="cv"><span>12<br>-20<br>8</span></span>.</li><li>AB·(AC×AD) = 36 − 40 − 8 = −12. Inhoud = ⅙·|−12| = 2.</li><li>Het viervlak is ⅙ van het parallellepipedum dat door AB, AC en AD wordt opgespannen.</li></ol><div class="answer">Antwoord: inhoud = 2</div></div></details></div><div class="ex" id="g39"><div class="exq"><span class="nr">39</span>Gegeven <i>A</i>(1, 0, 3), <i>B</i>(3, −1, 2), <i>C</i>(0, 4, 2). <i>P</i>(1+2λ, −λ, 3−λ) is een variabel punt op lijn <i>AB</i>. <b>a</b> Licht dit toe. <b>b</b> Toon aan dat CP = √<span class="rq">6λ² + 10λ + 18</span>. <b>c</b> Bereken met differentiëren voor welke λ de lengte CP minimaal is. <b>d</b> Bereken exact <i>O</i>(△<i>ABC</i>). <i>Q</i>(0, μ, 0) is een variabel punt op de y-as. <b>e</b> Bereken in twee decimalen voor welke μ geldt <i>d</i>(<i>Q</i>, <i>AB</i>) &lt; 16.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>a: AB = <span class="cv"><span>2<br>-1<br>-1</span></span>. P = A + λ·AB = <span class="cv"><span>1<br>0<br>3</span></span> + λ<span class="cv"><span>2<br>-1<br>-1</span></span> = (1+2λ, −λ, 3−λ). Dus P ligt op AB.</li><li>b: CP = P − C = <span class="cv"><span>1+2λ<br>−λ−4<br>1−λ</span></span>. |CP|² = (1+2λ)² + (λ+4)² + (1−λ)² = 6λ² + 10λ + 18. Dus CP = √<span class="rq">6λ² + 10λ + 18</span>.</li><li>c: minimaliseer f(λ) = 6λ² + 10λ + 18. f′(λ) = 12λ + 10 = 0 → λ = −5/6.</li><li>d: AB×AC = <span class="cv"><span>5<br>3<br>7</span></span>, lengte √<span class="rq">83</span>. O(△ABC) = ½√<span class="rq">83</span> ≈ 4,56.</li><li>e: AQ = <span class="cv"><span>-1<br>μ<br>-3</span></span>, r = <span class="cv"><span>2<br>-1<br>-1</span></span>. AQ×r = <span class="cv"><span>−μ−3<br>-7<br>1−2μ</span></span>. d² = ((μ+3)² + 49 + (1−2μ)²)/6 = (5μ² + 2μ + 59)/6. d &lt; 16 → 5μ² + 2μ − 1477 &lt; 0 → −17,39 &lt; μ &lt; 16,99.</li></ol><div class="answer">Antwoord: a P = A + λ·AB; c λ = −5/6; d ½√<span class="rq">83</span>; e −17,39 &lt; μ &lt; 16,99</div></div></details></div><div class="ex" id="g40"><div class="exq"><span class="nr">40</span>Gegeven de lijnen <i>l</i>: <span class="cv"><span>2<br>0<br>-1</span></span> + λ<span class="cv"><span>-2<br>1<br>2</span></span>, <i>m</i>: <span class="cv"><span>1<br>3<br>2</span></span> + μ<span class="cv"><span>0<br>1<br>-2</span></span>, <i>n</i>: <span class="cv"><span>1<br>-1<br>0</span></span> + ν<span class="cv"><span>-1<br>0<br>2</span></span>. <i>P</i> ligt op <i>l</i>, <i>Q</i> op <i>m</i>, <i>R</i> op <i>n</i>. <b>a</b> Licht toe dat PQ = <span class="cv"><span>2λ−1<br>−λ+μ+3<br>−2λ−2μ+3</span></span>. Uit PQ ⊥ l en PQ ⊥ m volgt −9λ − 3μ = −11 en 3λ + 5μ = 3. <b>b</b> Toon dit aan en los op. <b>c</b> Bereken exact <i>P</i> en <i>Q</i>. <b>d</b> Licht toe dat <i>d</i>(<i>l</i>,<i>m</i>) = <i>d</i>(<i>P</i>,<i>Q</i>) en bereken exact. <b>e</b> Bereken exact <i>Q</i> en <i>R</i> waarvoor <i>d</i>(<i>m</i>,<i>n</i>) = <i>d</i>(<i>Q</i>,<i>R</i>). <b>f</b> Bereken <i>d</i>(<i>l</i>,<i>n</i>).</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>a: P = (2−2λ, λ, −1+2λ), Q = (1, 3+μ, 2−2μ). PQ = Q − P = <span class="cv"><span>2λ−1<br>−λ+μ+3<br>−2λ−2μ+3</span></span>.</li><li>b: PQ·r_l = 0 geeft −9λ − 3μ = −11; PQ·r_m = 0 geeft 3λ + 5μ = 3. Oplossen: μ = −1/6, λ = 23/18.</li><li>c: P(-5/9, 23/18, 14/9), Q(1, 17/6, 7/3).</li><li>d: PQ staat loodrecht op beide lijnen, dus PQ is het kortste verbindingslijnstuk. PQ = <span class="cv"><span>14/9<br>14/9<br>7/9</span></span> = (7/9)<span class="cv"><span>2<br>2<br>1</span></span>. d(l,m) = |PQ| = (7/9)·3 = 7/3.</li><li>e: voor m en n: QR ⊥ m en QR ⊥ n geeft 5μ + 4ν = 0 en 4μ + 5ν = 4 → μ = −16/9, ν = 20/9. Q(1, 11/9, 50/9), R(-11/9, -1, 40/9).</li><li>f: n = r_l×r_n = <span class="cv"><span>2<br>2<br>1</span></span>. Steunpunten (2,0,−1) en (1,−1,0): verschil <span class="cv"><span>-1<br>-1<br>1</span></span>. d(l,n) = |−2−2+1|/3 = 1.</li></ol><div class="answer">Antwoord: b λ = 23/18, μ = −1/6; c P(-5/9, 23/18, 14/9), Q(1, 17/6, 7/3); d 7/3; e Q(1, 11/9, 50/9), R(-11/9, -1, 40/9); f 1</div></div></details></div><div class="ex" id="g41"><div class="exq"><span class="nr">41</span>Bewijs een aantal eigenschappen van in- en uitproducten: <b>a</b> <i class="v">a</i>·<i class="v">a</i> = |<i class="v">a</i>|², <b>b</b> <i class="v">a</i>×<i class="v">b</i> = −(<i class="v">b</i>×<i class="v">a</i>), <b>c</b> <i class="v">a</i>×(<i class="v">b</i>×<i class="v">c</i>) = (<i class="v">a</i>·<i class="v">c</i>)<i class="v">b</i> − (<i class="v">a</i>·<i class="v">b</i>)<i class="v">c</i>, <b>d</b> <i class="v">a</i>·(<i class="v">b</i>×<i class="v">c</i>) = det(<i class="v">a</i>, <i class="v">b</i>, <i class="v">c</i>), <b>e</b> sin∠(<i class="v">a</i>,<i class="v">b</i>) = <span class="fr"><span>√<span class="rq">|a|²|b|² − (a·b)²</span></span><span>|a|·|b|</span></span>, <b>f</b> <i>O</i>(△<i>OAB</i>) = ½√<span class="rq">|a|²|b|² − (a·b)²</span>.</div>
+<details class="sol"><summary>Uitwerken</summary><div class="body"><ol><li>a: <i class="v">a</i>·<i class="v">a</i> = a₁² + a₂² + a₃² = |<i class="v">a</i>|².</li><li>b: werk a×b en b×a per component uit; elke component van b×a is precies het tegengestelde van die van a×b. Dus a×b = −(b×a).</li><li>c: schrijf b×c uit, neem daarna a×(b×c) en werk per component uit. Je vindt (a·c)b − (a·b)c (de "BAC−CAB"-regel).</li><li>d: b×c = <span class="cv"><span>b₂c₃−b₃c₂<br>b₃c₁−b₁c₃<br>b₁c₂−b₂c₁</span></span>. Neem het inproduct met a: je krijgt a₁(b₂c₃−b₃c₂) − a₂(b₁c₃−b₃c₁) + a₃(b₁c₂−b₂c₁), en dat is precies de determinantontwikkeling naar de eerste kolom.</li><li>e: cos φ = (a·b)/(|a||b|). Met sin²φ = 1 − cos²φ volgt sin φ = √<span class="rq">1 − (a·b)²/(|a|²|b|²)</span> = <span class="fr"><span>√<span class="rq">|a|²|b|² − (a·b)²</span></span><span>|a|·|b|</span></span> (sin φ ≥ 0 want 0° ≤ φ ≤ 180°).</li><li>f: O(△OAB) = ½|a||b|·sin φ. Vul e in: O = ½|a||b|·<span class="fr"><span>√<span class="rq">|a|²|b|² − (a·b)²</span></span><span>|a|·|b|</span></span> = ½√<span class="rq">|a|²|b|² − (a·b)²</span>.</li></ol><div class="answer">Antwoord: alle zes bewezen (zie uitwerking)</div></div></details></div>
+<label class="done"><input type="checkbox" data-progress="Gemengde opgaven"> Ik heb paragraaf Gemengde opgaven doorgelezen en geoefend</label>
+</section><section class="par" id="formules">
+<div class="par-kicker">Naslag</div>
+<h2>Formuleblad hoofdstuk 8</h2>
+<p class="lead">Alles op één pagina. Print deze pagina (knop hierboven) en leg hem naast je schrift.</p>
+<table class="fl">
+<tr><td>Vector van A naar B</td><td>AB = B − A (eindpunt − beginpunt)</td></tr>
+<tr><td>Lengte</td><td>|<i class="v">a</i>| = √<span class="rq">a₁² + a₂² + a₃²</span></td></tr>
+<tr><td>Midden / zwaartepunt</td><td>M = ½(A + B) &nbsp;·&nbsp; Z = ⅓(A + B + C)</td></tr>
+<tr><td>vv lijn</td><td><span class="cv"><span>x<br>y<br>z</span></span> = steunvector + λ · richtingsvector</td></tr>
+<tr><td>Inproduct</td><td><i class="v">a</i> · <i class="v">b</i> = a₁b₁ + a₂b₂ + a₃b₃ &nbsp;(uitkomst: getal)</td></tr>
+<tr><td>Hoek tussen vectoren</td><td>cos γ = (<i class="v">a</i> · <i class="v">b</i>) / (|<i class="v">a</i>|·|<i class="v">b</i>|) &nbsp;(mag stomp zijn)</td></tr>
+<tr><td>Loodrecht</td><td><i class="v">a</i> ⊥ <i class="v">b</i> ⇔ <i class="v">a</i> · <i class="v">b</i> = 0</td></tr>
+<tr><td>Uitproduct</td><td><i class="v">a</i> × <i class="v">b</i> = <span class="cv"><span>a₂b₃ − a₃b₂<br>a₃b₁ − a₁b₃<br>a₁b₂ − a₂b₁</span></span> &nbsp;(uitkomst: vector)</td></tr>
+<tr><td>Oppervlakte</td><td>parallellogram = |<i class="v">a</i> × <i class="v">b</i>| &nbsp;·&nbsp; driehoek = ½|<i class="v">a</i> × <i class="v">b</i>|</td></tr>
+<tr><td>Evenwijdig</td><td><i class="v">a</i> × <i class="v">b</i> = 0 ⇔ <i class="v">a</i> en <i class="v">b</i> evenwijdig</td></tr>
+<tr><td>Vlak</td><td>ax + by + cz = d met normaalvector <i class="v">n</i> = <span class="cv"><span>a<br>b<br>c</span></span></td></tr>
+<tr><td>vv vlak</td><td>steunvector + λ·richting₁ + μ·richting₂</td></tr>
+<tr><td>Normaalvector maken</td><td><i class="v">n</i> = richting₁ × richting₂ &nbsp;(bij 3 punten: AB × AC)</td></tr>
+<tr><td>Hoek lijn – lijn</td><td>cos φ = |<i class="v">r₁</i> · <i class="v">r₂</i>| / (|<i class="v">r₁</i>|·|<i class="v">r₂</i>|)</td></tr>
+<tr><td>Hoek lijn – vlak</td><td><b>sin</b> φ = |<i class="v">r</i> · <i class="v">n</i>| / (|<i class="v">r</i>|·|<i class="v">n</i>|)</td></tr>
+<tr><td>Hoek vlak – vlak</td><td>cos φ = |<i class="v">n₁</i> · <i class="v">n₂</i>| / (|<i class="v">n₁</i>|·|<i class="v">n₂</i>|)</td></tr>
+<tr><td>Afstand punt – lijn</td><td>d = |AP × <i class="v">r</i>| / |<i class="v">r</i>| &nbsp;(A een punt op de lijn)</td></tr>
+<tr><td>Afstand punt – vlak</td><td>d = |a p₁ + b p₂ + c p₃ − d| / √<span class="rq">a² + b² + c²</span></td></tr>
+<tr><td>Afstand kruisende lijnen</td><td><i class="v">n</i> = <i class="v">r₁</i> × <i class="v">r₂</i>, &nbsp; d = |AB · <i class="v">n</i>| / |<i class="v">n</i>|</td></tr>
+<tr><td>Afstand evenwijdige lijnen</td><td>punt van de ene lijn → afstand tot de andere lijn</td></tr>
+<tr><td>Afstand evenwijdige vlakken</td><td>punt van het ene vlak → afstand tot het andere vlak</td></tr>
+</table>
+<div class="tip"><b>Tip.</b> Vaste aanpak bij elk ruimtemeetkunde-probleem: (1) kies een handig assenstelsel, (2) schrijf alle punten als coördinaten, (3) maak de vectoren die je nodig hebt, (4) kies de formule, (5) controleer of het antwoord logisch is.</div>
+<h4>Veelgemaakte fouten</h4>
+<ul>
+<li>Bij een snijpunt van twee lijnen dezelfde parameter λ gebruiken → gebruik λ én μ.</li>
+<li>Bij lijn–vlak <b>cos</b> gebruiken in plaats van <b>sin</b>.</li>
+<li>De absolute waarde vergeten bij hoeken tussen lijnen of vlakken.</li>
+<li>Bij het uitproduct de middelste component niet omdraaien.</li>
+<li>Een normaalvector vereenvoudigen maar <i>d</i> niet aanpassen.</li>
+<li>GR in radialen laten staan terwijl je graden wilt.</li>
+</ul>
+</section>
+<footer>Gemaakt voor jouw wiskunde D · theorie is eigen werk, opgaven en uitwerkingen uit jouw boek ·
+video's: <a href="https://www.youtube.com/@wiskundemetbobpruiksma9766" target="_blank" rel="noopener">Wiskunde met Bob Pruiksma</a> (YouTube).</footer>
+</main>
+</div>
+<script>
+(function(){
+  var store={get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+             set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+  // theme
+  var root=document.documentElement, t=store.get('vec-theme','dark');
+  root.setAttribute('data-theme',t);
+  var tb=document.getElementById('themeBtn');
+  function tlabel(){tb.textContent=(root.getAttribute('data-theme')==='dark')?'☀️ Licht':'🌙 Donker';}
+  if(tb){tlabel();tb.addEventListener('click',function(){
+    var n=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',n);store.set('vec-theme',n);tlabel();});}
+  // mobile nav
+  var nt=document.getElementById('navToggle'), as=document.querySelector('aside');
+  if(nt){nt.addEventListener('click',function(){as.classList.toggle('open')});}
+  // video: pas laden bij klik
+  document.querySelectorAll('.vplay').forEach(function(b){
+    b.addEventListener('click',function(){
+      var box=b.closest('.video'), id=box.getAttribute('data-id');
+      var f=document.createElement('div'); f.className='vframe';
+      var ifr=document.createElement('iframe');
+      ifr.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0';
+      ifr.title=box.getAttribute('data-title')||'Uitlegvideo';
+      ifr.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      ifr.allowFullscreen=true;
+      f.appendChild(ifr); box.appendChild(f); b.disabled=true; b.textContent='▶';
+      box.querySelector('.vsub').textContent='Video geladen — speelt hieronder af.';
+    });
+  });
+  // alle uitwerkingen open/dicht
+  var eb=document.getElementById('expandBtn');
+  if(eb){eb.addEventListener('click',function(){
+    var ds=document.querySelectorAll('details.sol');
+    var open=eb.getAttribute('data-open')==='1';
+    ds.forEach(function(d){d.open=!open});
+    eb.setAttribute('data-open',open?'0':'1');
+    eb.textContent=open?'Alle uitwerkingen open':'Alle uitwerkingen dicht';
+  });}
+  // voortgang
+  document.querySelectorAll('input[data-progress]').forEach(function(c){
+    var k='vec-done-'+c.getAttribute('data-progress');
+    c.checked=store.get(k,false);
+    c.addEventListener('change',function(){store.set(k,c.checked);updateProgress();});
+  });
+  function updateProgress(){
+    var all=document.querySelectorAll('input[data-progress]'),n=0;
+    all.forEach(function(c){if(c.checked)n++});
+    var el=document.getElementById('progressText');
+    if(el)el.textContent=n+' / '+all.length+' onderdelen afgevinkt';
+  }
+  updateProgress();
+  // toetsen
+  function grade(btn){
+    var box=btn.closest('.toets'), qs=box.querySelectorAll('.q'), score=0, max=0;
+    qs.forEach(function(q){
+      var pts=parseFloat(q.getAttribute('data-pts'))||2; max+=pts;
+      var type=q.getAttribute('data-type'), fb=q.querySelector('.fb'), ok=false, correct=q.getAttribute('data-answer');
+      if(type==='mc'){
+        var chosen=q.querySelector('input:checked');
+        q.querySelectorAll('.opt').forEach(function(o){o.classList.remove('right','wrong')});
+        q.querySelectorAll('.opt').forEach(function(o){
+          var inp=o.querySelector('input');
+          if(inp.value===correct)o.classList.add('right');
+          else if(chosen&&inp===chosen)o.classList.add('wrong');
+        });
+        ok=!!chosen&&chosen.value===correct;
+      }else{
+        var inp=q.querySelector('.numin'), v=parseFloat((inp.value||'').replace(',','.'));
+        var tol=parseFloat(q.getAttribute('data-tol'))||0.05;
+        ok=isFinite(v)&&Math.abs(v-parseFloat(correct))<=tol;
+        inp.style.borderColor=ok?'var(--ok)':'#c0392b';
+      }
+      if(ok)score+=pts;
+      fb.className='fb show '+(ok?'good':'bad');
+      fb.innerHTML=(ok?'<b>Goed.</b> ':'<b>Nog niet goed.</b> ')+q.getAttribute('data-expl');
+    });
+    var s=box.querySelector('.score');
+    s.className='score show';
+    var pct=Math.round(score/max*100);
+    s.innerHTML='Score: '+score+' / '+max+' punten ('+pct+'%) &nbsp;'+(pct>=80?'✅ onder de knie':pct>=55?'🟡 bijna — bekijk de fouten':'🔴 bekijk de theorie en video nog eens');
+    store.set('vec-score-'+box.id,score);
+  }
+  document.querySelectorAll('.gradeBtn').forEach(function(b){b.addEventListener('click',function(){grade(b)})});
+  document.querySelectorAll('.resetBtn').forEach(function(b){b.addEventListener('click',function(){
+    var box=b.closest('.toets');
+    box.querySelectorAll('input[type=radio]').forEach(function(i){i.checked=false});
+    box.querySelectorAll('.numin').forEach(function(i){i.value='';i.style.borderColor=''});
+    box.querySelectorAll('.opt').forEach(function(o){o.classList.remove('right','wrong')});
+    box.querySelectorAll('.fb').forEach(function(f){f.className='fb'});
+    box.querySelector('.score').className='score';
+  })});
+  // actieve sectie in menu
+  var links=[].slice.call(document.querySelectorAll('nav a[href^="#"]'));
+  var map={}; links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+  var obs=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){links.forEach(function(a){a.classList.remove('active')});
+        var a=map[e.target.id]; if(a)a.classList.add('active');}
+    });
+  },{rootMargin:'-15% 0px -75% 0px'});
+  document.querySelectorAll('[id]').forEach(function(s){if(map[s.id])obs.observe(s)});
+})();
+</script>
+</body>
+</html>
