@@ -266,6 +266,8 @@ body.state-play .telemetry-number::before{content:"HEIGHT"}
 body.state-play .telemetry-score::before{content:"SCORE"}
 body.state-play .next-stop::before{content:"ROUTE"}
 }
+/* Speed lines only animate while boosting; an idle full-screen background animation repaints every frame (2026-12) */
+.speed-lines:not(.active){animation:none}
 </style>
 <style>
 /* A manual hold for the local solo flight: pause time, not the route or score. */
