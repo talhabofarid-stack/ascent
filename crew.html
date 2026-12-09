@@ -113,6 +113,21 @@ h2 span{color:var(--dim)}
 .crew-ad ins.adsbygoogle{display:block;min-width:250px;min-height:120px}
 .crew-ad.is-hidden{display:none}
 .foot{color:var(--dim);font-size:11px;text-align:center;margin-top:18px;letter-spacing:.06em}
+.lb-panel{margin:12px auto 0;max-width:760px}
+.lb-panel[hidden]{display:none}
+.lb-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.lb-list li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:40px;padding:6px 10px;background:#ffffff0d;font-size:14px}
+.lb-list li span{color:#8ce9d9;font-weight:900}
+.lb-list li b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.lb-list li strong{font-variant-numeric:tabular-nums}
+.lb-list li.lb-empty{display:block;color:var(--soft)}
+.lb-note{margin:10px 0 0;font-size:12px;color:var(--soft)}
+.lb-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:14px auto 0;max-width:360px}
+.lb-form[hidden]{display:none}
+.lb-form label{flex:0 0 100%;font-size:12px;letter-spacing:.06em;color:var(--soft);text-align:center}
+.lb-input{flex:1 1 170px;min-height:44px;padding:0 12px;background:#02060f;color:#eef8ff;border:1px solid #a2e9ed60;font:inherit;font-size:15px}
+.lb-form .mode{min-height:44px}
+.lb-form .lb-status{flex:0 0 100%;min-height:18px;margin:0;font-size:12px;color:var(--soft);text-align:center}
 @media(max-width:760px){.crew-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.preview{grid-template-columns:1fr;text-align:left}.preview-canvas{max-width:200px;margin:0 auto}.games{grid-template-columns:1fr 1fr}.hud{grid-template-columns:repeat(2,minmax(0,1fr))}.nav a{margin:4px 0 0 0}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:.001ms!important}}
 </style>
@@ -153,6 +168,7 @@ h2 span{color:var(--dim)}
       <button class="mode" id="modeDuel" type="button" aria-pressed="false">DUEL · SAME DEVICE</button>
       <button class="mode" id="modeOnline" type="button" aria-pressed="false">ONLINE · TWO DEVICES</button>
       <button class="mode" id="soundBtn" type="button" aria-pressed="true">SOUND ON</button>
+      <button class="mode" id="lbOpen" type="button" aria-expanded="false" aria-controls="lbPanel">LEADERBOARD</button>
       <p id="modeHint"></p>
     </div>
     <section class="online" id="onlinePanel" aria-label="Online duel" hidden>
@@ -169,6 +185,14 @@ h2 span{color:var(--dim)}
       <p class="online-code" id="onlineCodeShow" hidden></p>
       <p class="online-status" id="onlineStatus" aria-live="polite">Create a room on one device and join it on the other.</p>
     </section>
+    <section class="online lb-panel" id="lbPanel" aria-label="Crew Lab global leaderboard" hidden>
+      <div class="online-row">
+        <label>Minigame <select id="lbGame"></select></label>
+        <button class="mode" id="lbClose" type="button">CLOSE</button>
+      </div>
+      <ol class="lb-list" id="lbList"></ol>
+      <p class="lb-note">Best score per pilot across all players. Scores are self-reported.</p>
+    </section>
     <div class="games" id="gameGrid" role="group" aria-label="Minigames"></div>
     <div class="hud" aria-live="polite">
       <div><small>SCORE</small><strong id="hudScore">000</strong></div>
@@ -183,6 +207,12 @@ h2 span{color:var(--dim)}
           <div class="ov-kicker" id="ovKicker">READY</div>
           <h3 id="ovTitle">Choose a minigame</h3>
           <p id="ovText">Pick a game below to start.</p>
+          <form class="lb-form" id="lbForm" hidden>
+            <label for="lbName">Pilot name (2–18 characters) to save this score</label>
+            <input id="lbName" class="lb-input" type="text" maxlength="18" autocomplete="nickname" spellcheck="false">
+            <button class="mode" id="lbSubmit" type="submit">SAVE SCORE</button>
+            <p class="lb-status" id="lbStatus" role="status" aria-live="polite"></p>
+          </form>
           <button class="main-button" id="ovBtn" type="button">LAUNCH</button>
         </div>
       </div>
@@ -206,9 +236,10 @@ h2 span{color:var(--dim)}
     <p class="controls" id="controls"></p>
   </section>
 
-  <p class="foot">Local games · no account · scores stay on this device · <a href="privacy.html" style="color:var(--soft)">PRIVACY</a></p>
+  <p class="foot">Local games · no account · personal bests stay on this device · saved leaderboard scores are public · <a href="privacy.html" style="color:var(--soft)">PRIVACY</a></p>
 </main>
 <script src="multiplayer-config.js"></script>
+<script src="leaderboard.js"></script>
 <script src="crew-lab.js"></script>
 </body>
 </html>
