@@ -52,17 +52,18 @@
     }
   });
 
+  const GAME_ICON_SVG = Object.freeze({"word_sprint": "<text x=\"16\" y=\"22\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"800\" fill=\"currentColor\" stroke=\"none\" font-family=\"monospace\">Aa</text>", "letter_lock": "<rect x=\"7\" y=\"14\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M11 14V10a5 5 0 0 1 10 0v4\"/>", "word_chain": "<circle cx=\"8\" cy=\"16\" r=\"4\"/><circle cx=\"24\" cy=\"16\" r=\"4\"/><path d=\"M12 16h8\"/>", "signal_scramble": "<path d=\"M4 9h6l12 14h6M4 23h6l12-14h6\"/>", "math_dash": "<path d=\"M7 9h9M11.5 4.5v9\"/><path d=\"M19 23l7-7M26 23l-7-7\"/>", "number_sequence": "<path d=\"M5 24l7-8 6 4 9-10\"/><circle cx=\"27\" cy=\"10\" r=\"2\" fill=\"currentColor\"/>", "memory_matrix": "<rect x=\"5\" y=\"5\" width=\"7\" height=\"7\"/><rect x=\"20\" y=\"5\" width=\"7\" height=\"7\" fill=\"currentColor\"/><rect x=\"12.5\" y=\"12.5\" width=\"7\" height=\"7\"/><rect x=\"5\" y=\"20\" width=\"7\" height=\"7\"/><rect x=\"20\" y=\"20\" width=\"7\" height=\"7\" fill=\"currentColor\"/>", "cipher_pulse": "<circle cx=\"10\" cy=\"16\" r=\"5\"/><path d=\"M15 16h13M24 16v5M28 16v3\"/>", "prime_pulse": "<circle cx=\"16\" cy=\"16\" r=\"11\"/><text x=\"16\" y=\"21\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"currentColor\" stroke=\"none\">7</text>", "reaction_gate": "<rect x=\"10\" y=\"4\" width=\"12\" height=\"24\" rx=\"3\"/><circle cx=\"16\" cy=\"10\" r=\"2\"/><circle cx=\"16\" cy=\"16\" r=\"2\"/><circle cx=\"16\" cy=\"22\" r=\"2\" fill=\"currentColor\"/>"});
   const GAME_MODES = Object.freeze({
-    word_sprint: Object.freeze({key: 'word_sprint', title: 'WORD SPRINT', label: 'WORD SPRINT', description: 'Name as many valid words as you can in one live 25-second category race.', tag: 'FAST WORDS · 25 SEC'}),
-    letter_lock: Object.freeze({key: 'letter_lock', title: 'LETTER LOCK', label: 'LETTER LOCK', description: 'Race to name category words that begin with the same signal letter.', tag: 'CATEGORY + LETTER'}),
-    word_chain: Object.freeze({key: 'word_chain', title: 'WORD CHAIN', label: 'WORD CHAIN', description: 'Build one shared word chain: each new category word starts with the last word’s final letter.', tag: 'KEEP THE CHAIN ALIVE'}),
-    signal_scramble: Object.freeze({key: 'signal_scramble', title: 'SIGNAL SCRAMBLE', label: 'SIGNAL SCRAMBLE', description: 'Race to decode a scrambled English word before the clock ends.', tag: 'UNSCRAMBLE FIRST'}),
-    math_dash: Object.freeze({key: 'math_dash', title: 'MATH DASH', label: 'MATH DASH', description: 'Crack a quick arithmetic challenge. The server checks every answer.', tag: 'CRUNCH THE NUMBERS'}),
-    number_sequence: Object.freeze({key: 'number_sequence', title: 'NUMBER SEQUENCE', label: 'NUMBER SEQUENCE', description: 'Spot the fixed-step pattern and type the next number.', tag: 'FIND THE NEXT STEP'}),
-    memory_matrix: Object.freeze({key: 'memory_matrix', title: 'MEMORY MATRIX', label: 'MEMORY MATRIX', description: 'Study a short signal sequence, then type it back from memory.', tag: 'WATCH · REPEAT'}),
-    cipher_pulse: Object.freeze({key: 'cipher_pulse', title: 'CIPHER PULSE', label: 'CIPHER PULSE', description: 'Decode a Caesar-shifted word using the displayed shift key.', tag: 'BREAK THE CODE'}),
-    prime_pulse: Object.freeze({key: 'prime_pulse', title: 'PRIME PULSE', label: 'PRIME PULSE', description: 'Classify a server-picked number as prime or composite.', tag: 'PRIME OR COMPOSITE'}),
-    reaction_gate: Object.freeze({key: 'reaction_gate', title: 'REACTION GATE', label: 'REACTION GATE', description: 'Wait for green, then tap fast. A false start locks your run at zero.', tag: 'WAIT FOR GREEN'})
+    word_sprint: Object.freeze({key: 'word_sprint', title: 'WORD SPRINT', label: 'WORD SPRINT', description: 'Name valid words fast. 25 seconds.', tag: 'FAST WORDS · 25 SEC'}),
+    letter_lock: Object.freeze({key: 'letter_lock', title: 'LETTER LOCK', label: 'LETTER LOCK', description: 'Words that start with the signal letter.', tag: 'CATEGORY + LETTER'}),
+    word_chain: Object.freeze({key: 'word_chain', title: 'WORD CHAIN', label: 'WORD CHAIN', description: 'Each word starts where the last one ended.', tag: 'KEEP THE CHAIN ALIVE'}),
+    signal_scramble: Object.freeze({key: 'signal_scramble', title: 'SIGNAL SCRAMBLE', label: 'SIGNAL SCRAMBLE', description: 'Unscramble the word first.', tag: 'UNSCRAMBLE FIRST'}),
+    math_dash: Object.freeze({key: 'math_dash', title: 'MATH DASH', label: 'MATH DASH', description: 'Solve it first.', tag: 'CRUNCH THE NUMBERS'}),
+    number_sequence: Object.freeze({key: 'number_sequence', title: 'NUMBER SEQUENCE', label: 'NUMBER SEQUENCE', description: 'Find the next number.', tag: 'FIND THE NEXT STEP'}),
+    memory_matrix: Object.freeze({key: 'memory_matrix', title: 'MEMORY MATRIX', label: 'MEMORY MATRIX', description: 'Watch the signal, then repeat it.', tag: 'WATCH · REPEAT'}),
+    cipher_pulse: Object.freeze({key: 'cipher_pulse', title: 'CIPHER PULSE', label: 'CIPHER PULSE', description: 'Break the shifted code.', tag: 'BREAK THE CODE'}),
+    prime_pulse: Object.freeze({key: 'prime_pulse', title: 'PRIME PULSE', label: 'PRIME PULSE', description: 'Prime or composite?', tag: 'PRIME OR COMPOSITE'}),
+    reaction_gate: Object.freeze({key: 'reaction_gate', title: 'REACTION GATE', label: 'REACTION GATE', description: 'Wait for green, then tap.', tag: 'WAIT FOR GREEN'})
   });
   const GAME_PREFERENCE_KEY = 'ascent-versus-game-v1';
 
@@ -206,7 +207,7 @@
       button.dataset.gameKey = mode.key;
       button.setAttribute('aria-pressed', 'false');
       button.setAttribute('aria-label', `${mode.title}. ${mode.description}`);
-      button.innerHTML = `<span class="game-card-index">${String(index + 1).padStart(2, '0')}</span><strong>${mode.title}</strong><span class="game-card-description">${mode.description}</span><small>${mode.tag}</small>`;
+      button.innerHTML = `<span class="game-card-index">${String(index + 1).padStart(2, '0')}</span><span class="game-card-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GAME_ICON_SVG[mode.key] || ''}</svg></span><strong>${mode.title}</strong><span class="game-card-description">${mode.description}</span><small>${mode.tag}</small>`;
       button.addEventListener('click', () => selectGame(mode.key));
       fragment.appendChild(button);
     });

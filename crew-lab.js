@@ -1210,41 +1210,41 @@ function makePong(rng, astro){
 
 /* ---------- Catalogue ---------- */
 const DEFS = [
-  { id:'orbit',    title:'Orbit Catch',          cat:'Arcade',    desc:'Catch gold stars, dodge red comets.', make:makeOrbit,
+  { id:'orbit',    title:'Orbit Catch',          cat:'Arcade',    desc:'Catch stars, dodge comets.', make:makeOrbit,
     intro:'Catch the gold stars and dodge the red comets. You have 30 seconds and three lives.', controls:'Move: mouse / touch, or ← → arrow keys (A / D also work)' },
-  { id:'dock',     title:'Docking Dance',        cat:'Precision', desc:'Lock in while the marker is in the window.', make:makeDock,
+  { id:'dock',     title:'Docking Dance',        cat:'Precision', desc:'Lock in inside the window.', make:makeDock,
     intro:'The pilot sweeps along the track. Lock in while the marker sits inside the green docking window. The window shrinks every round. Five rounds, 500 points max.', controls:'Lock: Space or click / tap the playfield' },
-  { id:'const',    title:'Constellation Memory', cat:'Memory',    desc:'Repeat the star pattern in order.', make:makeConst,
+  { id:'const',    title:'Constellation Memory', cat:'Memory',    desc:'Repeat the star pattern.', make:makeConst,
     intro:'Watch the constellation light up, then repeat the pattern by tapping the stars in the same order. Each round adds one star. One wrong star ends the flight.', controls:'Tap the stars in the same order you saw them' },
-  { id:'meteor',   title:'Meteor Dodge',         cat:'Arcade',    desc:'Survive a meteor shower for 60 seconds.', make:makeMeteor,
+  { id:'meteor',   title:'Meteor Dodge',         cat:'Arcade',    desc:'Survive 60 seconds of meteors.', make:makeMeteor,
     intro:'Survive the meteor shower for 60 seconds. Every second you survive is worth 10 points. One hit ends the flight.', controls:'Move: mouse / touch, or ← → arrow keys' },
-  { id:'fuel',     title:'Fuel Gauge',           cat:'Precision', desc:'Hold to fill, release in the green zone.', make:makeFuel,
+  { id:'fuel',     title:'Fuel Gauge',           cat:'Precision', desc:'Release in the green zone.', make:makeFuel,
     intro:'Hold to fill the fuel gauge, then release inside the green zone. The zone shrinks each round. Six rounds.', controls:'Hold Space (or press and hold) to fill · release to lock' },
-  { id:'breaker',  title:'Asteroid Breaker',     cat:'Arcade',    desc:'Bounce the ball and clear the asteroid wall.', make:makeBreaker,
+  { id:'breaker',  title:'Asteroid Breaker',     cat:'Arcade',    desc:'Clear the asteroid wall.', make:makeBreaker,
     intro:'Bounce the ball off your paddle and break every asteroid. Three lives, 90 seconds. Hit the paddle edges to steer the ball.', controls:'Move paddle: mouse / touch, or ← → arrow keys' },
-  { id:'math',     title:'Rocket Math',          cat:'Brain',     desc:'Solve as many sums as you can in 45 seconds.', make:makeMath,
+  { id:'math',     title:'Rocket Math',          cat:'Brain',     desc:'Solve it first.', make:makeMath,
     intro:'Solve as many sums as you can in 45 seconds. Type the answer and press Enter. Wrong answers cost nothing, but they slow you down.', controls:'Type numbers · Enter to lock in · Backspace to fix' },
-  { id:'match',    title:'Planet Match',         cat:'Memory',    desc:'Flip cards and find all six planet pairs.', make:makeMatch,
+  { id:'match',    title:'Planet Match',         cat:'Memory',    desc:'Find all six planet pairs.', make:makeMatch,
     intro:'Flip two cards at a time and find all six planet pairs. Each miss costs 10 points, each match is worth 100.', controls:'Click / tap two cards' },
-  { id:'snake',    title:'Space Snake',          cat:'Arcade',    desc:'Eat the stars, avoid the walls and yourself.', make:makeSnake,
+  { id:'snake',    title:'Space Snake',          cat:'Arcade',    desc:'Eat stars, avoid the walls.', make:makeSnake,
     intro:'Steer the snake, eat the golden stars and grow. Hitting a wall or yourself ends the flight. Each star is worth 10 points.', controls:'Arrow keys or WASD to steer' },
-  { id:'lander',   title:'Lunar Lander',         cat:'Precision', desc:'Land softly on the pad. Watch your fuel.', make:makeLander,
+  { id:'lander',   title:'Lunar Lander',         cat:'Precision', desc:'Land softly on the pad.', make:makeLander,
     intro:'Land softly on the green pad. Keep your vertical and horizontal speed low, and save fuel. Three landings, 100 points plus leftover fuel each.', controls:'SPACE = thrust · ← → = steer' },
-  { id:'whack',    title:'Star Whack',           cat:'Arcade',    desc:'Hit the stars before they fade.', make:makeWhack,
+  { id:'whack',    title:'Star Whack',           cat:'Arcade',    desc:'Hit stars before they fade.', make:makeWhack,
     intro:'Stars pop up in the holes and fade quickly. Tap them before they disappear. 30 seconds.', controls:'Tap / click the stars' },
-  { id:'signal',   title:'Signal Match',         cat:'Brain',     desc:'Name the ink color, not the word.', make:makeSignal,
+  { id:'signal',   title:'Signal Match',         cat:'Brain',     desc:'Name the ink, not the word.', make:makeSignal,
     intro:'The word says one color, but the ink shows another. Name the INK color. Correct +10, wrong −5, 30 seconds.', controls:'Press R · G · B · Y, or click the button' },
-  { id:'hopper',   title:'Sky Hopper',           cat:'Arcade',    desc:'Bounce up the sky as high as you can.', make:makeHopper,
+  { id:'hopper',   title:'Sky Hopper',           cat:'Arcade',    desc:'Bounce as high as you can.', make:makeHopper,
     intro:'Bounce from platform to platform and climb as high as you can. Miss a platform and the flight ends. Score is your height in metres.', controls:'← → arrow keys or mouse / touch to steer' },
-  { id:'cargo',    title:'Cargo Drop',           cat:'Precision', desc:'Stack the cargo. Miss and it topples.', make:makeCargo,
+  { id:'cargo',    title:'Cargo Drop',           cat:'Precision', desc:'Stack cargo before it topples.', make:makeCargo,
     intro:'Drop each cargo block onto the stack. Land it partly on the block below to keep it. If there is no overlap, the stack falls and the flight ends.', controls:'Click / tap or Space to drop' },
-  { id:'hunt',     title:'Number Hunt',          cat:'Brain',     desc:'Find 1 to 25 in order, as fast as you can.', make:makeHunt,
+  { id:'hunt',     title:'Number Hunt',          cat:'Brain',     desc:'Find 1 to 25, in order.', make:makeHunt,
     intro:'Find the numbers 1 to 25 in order. A wrong tile adds 2 seconds to your time. Faster is better, and 60 seconds is the limit.', controls:'Click / tap the numbers in order' },
-  { id:'ion',      title:'Ion Cannon',           cat:'Arcade',    desc:'Shoot the alien wave before it lands.', make:makeIon,
+  { id:'ion',      title:'Ion Cannon',           cat:'Arcade',    desc:'Shoot the alien wave down.', make:makeIon,
     intro:'Shoot the alien wave before it reaches your ship. Clear the whole wave for a bonus. 60 seconds.', controls:'← → to move · Space or click to fire' },
-  { id:'scramble', title:'Word Scramble',        cat:'Brain',     desc:'Unscramble space words under pressure.', make:makeScramble,
+  { id:'scramble', title:'Word Scramble',        cat:'Brain',     desc:'Unscramble space words fast.', make:makeScramble,
     intro:'Unscramble space words as quickly as you can. Each solved word is worth 10 points. 60 seconds.', controls:'Type letters · Enter to submit · Backspace to fix' },
-  { id:'pong',     title:'Pulse Pong',           cat:'Arcade',    desc:'Keep the pulse rallying. Each hit is 10 points.', make:makePong,
+  { id:'pong',     title:'Pulse Pong',           cat:'Arcade',    desc:'Keep the rally going.', make:makePong,
     intro:'Keep the pulse alive against the wall. The ball speeds up with every return. Miss and the flight ends.', controls:'↑ ↓ arrow keys / W S, or mouse / touch' }
 ];
 const DEF_BY_ID = Object.fromEntries(DEFS.map(d => [d.id, d]));
@@ -1312,6 +1312,7 @@ function pick(id){
 }
 
 /* ---------- Game grid + mode toggle ---------- */
+const ICON_SVG = {"orbit": "<circle cx=\"16\" cy=\"16\" r=\"4.5\" fill=\"currentColor\"/><ellipse cx=\"16\" cy=\"16\" rx=\"13\" ry=\"5.5\" transform=\"rotate(-22 16 16)\"/>", "dock": "<path d=\"M5 10V5h5M22 5h5v5M27 22v5h-5M10 27H5v-5\"/><circle cx=\"16\" cy=\"16\" r=\"3\" fill=\"currentColor\"/>", "const": "<circle cx=\"7\" cy=\"8\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"16\" cy=\"23\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"25\" cy=\"9\" r=\"2.4\" fill=\"currentColor\"/><path d=\"M7 8l9 15 9-14\"/>", "meteor": "<circle cx=\"21\" cy=\"20\" r=\"6\"/><path d=\"M4 5l9 9M9 3l8 8\"/>", "fuel": "<path d=\"M5 23a12 12 0 1 1 22 0\"/><path d=\"M16 22l6-8\"/><circle cx=\"16\" cy=\"22\" r=\"2\" fill=\"currentColor\"/>", "breaker": "<rect x=\"4\" y=\"5\" width=\"7\" height=\"4\"/><rect x=\"13\" y=\"5\" width=\"7\" height=\"4\"/><rect x=\"22\" y=\"5\" width=\"6\" height=\"4\"/><rect x=\"4\" y=\"11\" width=\"10\" height=\"4\"/><rect x=\"16\" y=\"11\" width=\"12\" height=\"4\"/><circle cx=\"16\" cy=\"25\" r=\"2.5\" fill=\"currentColor\"/>", "math": "<path d=\"M7 9h9M11.5 4.5v9\"/><path d=\"M19 23l7-7M26 23l-7-7\"/>", "match": "<circle cx=\"11\" cy=\"16\" r=\"6.5\"/><circle cx=\"21\" cy=\"16\" r=\"6.5\"/>", "snake": "<path d=\"M4 24c6 0 4-10 12-10s6-8 12-6\"/><circle cx=\"28\" cy=\"8\" r=\"2\" fill=\"currentColor\"/>", "lander": "<path d=\"M16 4l-5 10h10z\"/><path d=\"M11 19l-3 6M21 19l3 6\"/><path d=\"M5 28h22\"/>", "whack": "<path d=\"M16 4l3.4 7.4 8 .9-6 5.4 1.7 7.9L16 21.6l-7.1 4 1.7-7.9-6-5.4 8-.9z\"/>", "signal": "<circle cx=\"9\" cy=\"16\" r=\"4.5\" fill=\"currentColor\"/><circle cx=\"23\" cy=\"16\" r=\"4.5\"/>", "hopper": "<path d=\"M4 27C4 12 28 12 28 27\"/><circle cx=\"16\" cy=\"8\" r=\"2.5\" fill=\"currentColor\"/>", "cargo": "<rect x=\"4\" y=\"20\" width=\"9\" height=\"8\"/><rect x=\"19\" y=\"20\" width=\"9\" height=\"8\"/><rect x=\"11.5\" y=\"10\" width=\"9\" height=\"8\"/>", "hunt": "<text x=\"16\" y=\"24\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"800\" fill=\"currentColor\" stroke=\"none\" font-family=\"monospace\">#</text>", "ion": "<path d=\"M16 4v10\"/><path d=\"M6 27l10-12 10 12\"/><circle cx=\"7\" cy=\"7\" r=\"2\" fill=\"currentColor\"/><circle cx=\"25\" cy=\"7\" r=\"2\" fill=\"currentColor\"/>", "scramble": "<text x=\"16\" y=\"21\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"currentColor\" stroke=\"none\" font-family=\"monospace\">ABC</text><path d=\"M5 27h22\"/>", "pong": "<path d=\"M4 6v20M28 6v20\"/><circle cx=\"16\" cy=\"16\" r=\"3\" fill=\"currentColor\"/>"};
 const gameGrid = $('gameGrid');
 function renderGames(){
   gameGrid.innerHTML = '';
@@ -1321,10 +1322,12 @@ function renderGames(){
     b.className = 'tab';
     b.dataset.game = d.id;
     b.setAttribute('aria-pressed', 'false');
+    const icon = document.createElement('span'); icon.className = 'g-icon'; icon.setAttribute('aria-hidden','true');
+    icon.innerHTML = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICON_SVG[d.id] + '</svg>';
     const small = document.createElement('small'); small.textContent = d.cat.toUpperCase();
     const strong = document.createElement('strong'); strong.textContent = d.title;
     const p = document.createElement('span'); p.textContent = d.desc;
-    b.append(small, strong, p);
+    b.append(icon, small, strong, p);
     b.addEventListener('click', () => { startSession(d.id); b.blur(); });
     gameGrid.appendChild(b);
   }
