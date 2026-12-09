@@ -1463,9 +1463,67 @@ function showOverlay(kicker, title, text, btn){
   $('ovTitle').textContent = title;
   $('ovText').textContent = text;
   $('ovBtn').textContent = btn;
+  $('lbForm').hidden = true;
   $('overlay').classList.remove('is-hidden');
 }
 function hideOverlay(){ $('overlay').classList.add('is-hidden'); }
+
+/* Global leaderboard: offered only after a finished solo run with a score above zero. */
+let crewPending = null;
+function offerCrewSave(gameId, sc){
+  if (!window.AscentLeaderboard || !(sc > 0) || !DEF_BY_ID[gameId]){ crewPending = null; $('lbForm').hidden = true; return; }
+  crewPending = { gameId, score: Math.round(sc), label: DEF_BY_ID[gameId].title };
+  $('lbName').value = AscentLeaderboard.savedName();
+  $('lbStatus').textContent = '';
+  $('lbSubmit').disabled = false;
+  $('lbForm').hidden = false;
+}
+$('lbForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const status = $('lbStatus');
+  if (!window.AscentLeaderboard){ status.textContent = 'Leaderboards are not available right now.'; return; }
+  const name = $('lbName').value.trim();
+  if (!AscentLeaderboard.validName(name)){ status.textContent = 'Use 2 to 18 letters, numbers, spaces, dots, dashes, or underscores.'; return; }
+  if (!crewPending) return;
+  const pending = crewPending;
+  $('lbSubmit').disabled = true;
+  status.textContent = 'Saving…';
+  try {
+    const result = await AscentLeaderboard.submit('crew:' + pending.gameId, name, pending.score);
+    crewPending = null;
+    status.textContent = `Saved. You are #${result.rank} on the ${pending.label} board.`;
+  } catch (err){
+    status.textContent = err.message;
+    $('lbSubmit').disabled = false;
+  }
+});
+
+function fillLbGames(){
+  const select = $('lbGame');
+  if (select.options.length) return;
+  DEFS.forEach(def => {
+    const option = document.createElement('option');
+    option.value = def.id;
+    option.textContent = def.title;
+    select.appendChild(option);
+  });
+}
+async function loadCrewLeaderboard(){
+  const list = $('lbList');
+  list.innerHTML = '<li class="lb-empty">Loading…</li>';
+  if (!window.AscentLeaderboard){ list.innerHTML = '<li class="lb-empty">Not available right now.</li>'; return; }
+  try {
+    const rows = await AscentLeaderboard.top('crew:' + $('lbGame').value, 10);
+    list.innerHTML = rows.length
+      ? rows.map((row, i) => `<li><span>${i + 1}</span><b>${escapeText(row.name)}</b><strong>${Number(row.score)}</strong></li>`).join('')
+      : '<li class="lb-empty">No scores yet. Be the first.</li>';
+  } catch (err){
+    list.innerHTML = '<li class="lb-empty">Leaderboard unavailable right now.</li>';
+  }
+}
+function escapeText(value){
+  return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 function updateHud(){
   if (!sim){
     $('hudScore').textContent = '000'; $('hudBest').textContent = '000';
@@ -1551,6 +1609,7 @@ function finishSession(){
     const newBest = sc > (best[s.def.id] || 0);
     if (newBest){ best[s.def.id] = sc; saveJSON(BEST_KEY, best); }
     showOverlay('MISSION OVER', `Score ${sc}`, `${newBest && sc > 0 ? 'New personal best!' : `Personal best: ${best[s.def.id] || 0}.`} Fly again to beat it.`, 'FLY AGAIN');
+    offerCrewSave(s.def.id, sc);
   } else {
     const [a, b] = s.scores;
     const p1 = playerPilot(0).name, p2 = playerPilot(1).name;
@@ -1822,6 +1881,19 @@ typeInput.addEventListener('input', e => {
 });
 typeInput.addEventListener('keydown', e => {
   if (e.key === 'Enter' && sim && sim.state === 'play'){ e.preventDefault(); handle(sim.key('Enter', true)); }
+});
+$('lbOpen').addEventListener('click', () => {
+  const panel = $('lbPanel');
+  const open = panel.hidden;
+  panel.hidden = !open;
+  $('lbOpen').setAttribute('aria-expanded', String(open));
+  if (open){ fillLbGames(); loadCrewLeaderboard(); }
+});
+$('lbGame').addEventListener('change', loadCrewLeaderboard);
+$('lbClose').addEventListener('click', () => {
+  $('lbPanel').hidden = true;
+  $('lbOpen').setAttribute('aria-expanded', 'false');
+  $('lbOpen').focus();
 });
 $('modeSolo').addEventListener('click', () => setMode('solo'));
 $('modeDuel').addEventListener('click', () => setMode('duel'));
