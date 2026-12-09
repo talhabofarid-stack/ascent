@@ -36,6 +36,16 @@
 @media(max-width:790px){.game-loadout{padding:14px}.game-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.game-card{min-height:141px;padding:9px}.game-card-description{font-size:8px}}
 @media(max-width:480px){.game-selector-top{align-items:center}.game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.game-card{min-height:128px;padding:9px}.game-card strong{font-size:10px}.game-card-description{font-size:8px}.challenge-card{padding:13px 9px}.reaction-signal{width:88px;height:88px}}
 @media(prefers-reduced-motion:reduce){.game-card,.challenge-card>strong,.reaction-signal,.reaction-button{transition:none!important}.game-card:hover,.reaction-button.is-live{transform:none}}
+/* ---- Compact Versus layout (2026-12) ---- */
+@media(min-width:791px){
+.drone-loadout{padding:11px 14px;margin:0 0 14px}
+.drone-loadout .drone-selector-top{margin-bottom:8px}
+.drone-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.drone-card{min-height:0;padding:6px 6px 7px}
+.drone-card .drone-model,.drone-card .drone-flavor,.drone-card .drone-picked{display:none}
+.drone-card .drone-art{width:58px;height:36px}
+}
+.game-card-icon{display:block;width:26px;height:26px;margin:4px 0 6px;color:#ff9aa7}.game-card-icon svg{width:100%;height:100%;display:block}
 </style>
 </head>
 <body data-screen="config">
@@ -50,7 +60,7 @@
       <div class="versus-signal" aria-hidden="true"><span class="signal-ring one"></span><span class="signal-ring two"></span><span class="signal-node one">01</span><span class="signal-node two">02</span><strong>VS</strong></div>
       <p class="eyebrow">TEN GAMES · ONE ROOM CODE</p>
       <h1 id="versusTitle">VERSUS<br><em>ARCADE.</em></h1>
-      <p>Pick a flight drone and one of ten quick games. Share a secure room code, then race a friend on another device. Clocks, accepted answers and scores are checked by Supabase.</p>
+      <p>Pick a game, share a room code and race a friend on another device. The server checks every answer and score.</p>
       <div class="hero-livebar" aria-label="Versus Arcade format"><span><i aria-hidden="true"></i>LIVE TWO-PLAYER GAMES</span><span>10 GAME MODES</span></div>
       <ul class="rules" aria-label="Versus Arcade rules"><li><b>01</b><span>CHOOSE A GAME / OPEN A ROOM</span></li><li><b>02</b><span>SHARE THE CODE / FRIEND JOINS</span></li><li><b>03</b><span>PLAY AT THE SAME TIME / OUTSCORE THEM</span></li></ul>
     </section>
@@ -66,12 +76,7 @@
     <section class="panel is-hidden" id="entryScreen" aria-labelledby="entryTitle">
       <div class="panel-overline"><span>VERSUS ARCADE</span><span>ONLINE ROOM</span></div>
       <h2 id="entryTitle">PICK A GAME.<br><em>CALL YOUR RIVAL.</em></h2>
-      <p class="panel-copy">Choose one of ten quick games and a cosmetic flight drone, then create a room or join on another device. Your ship is flavor only; the same server clock and scoring rules apply to both players.</p>
-      <section class="drone-loadout" aria-labelledby="droneLoadoutTitle">
-        <div class="drone-selector-top"><div><p class="drone-kicker">FLIGHT BAY · SELECT ONE</p><h3 id="droneLoadoutTitle">YOUR ARCADE DRONE</h3></div><span class="cosmetic-chip">COSMETIC ONLY</span></div>
-        <div class="drone-grid" id="dronePicker" role="group" aria-label="Choose your cosmetic flight drone"></div>
-        <p class="drone-selection-note" id="droneSelectionNote" aria-live="polite"></p>
-      </section>
+      <p class="panel-copy">1 · Pick a game. 2 · Create or join a room. 3 · Pick your drone (cosmetic only).</p>
       <section class="game-loadout" aria-labelledby="gameLoadoutTitle">
         <div class="game-selector-top"><div><p class="drone-kicker">ARCADE BAY · PICK ONE</p><h3 id="gameLoadoutTitle">CHOOSE YOUR GAME</h3></div><span class="game-count">10 MODES</span></div>
         <div class="game-grid" id="gamePicker" role="group" aria-label="Choose an online minigame"></div>
@@ -93,6 +98,11 @@
         </form>
       </div>
       <p class="status is-empty" id="versusStatus" aria-live="polite"></p>
+      <section class="drone-loadout" aria-labelledby="droneLoadoutTitle">
+        <div class="drone-selector-top"><div><p class="drone-kicker">FLIGHT BAY · SELECT ONE</p><h3 id="droneLoadoutTitle">YOUR ARCADE DRONE</h3></div><span class="cosmetic-chip">COSMETIC ONLY</span></div>
+        <div class="drone-grid" id="dronePicker" role="group" aria-label="Choose your cosmetic flight drone"></div>
+        <p class="drone-selection-note" id="droneSelectionNote" aria-live="polite"></p>
+      </section>
     </section>
 
     <section class="panel is-hidden" id="lobbyScreen" aria-labelledby="lobbyTitle">
