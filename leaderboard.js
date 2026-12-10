@@ -40,22 +40,31 @@
     return c;
   }
 
-  function rpc(fn, args) {
+  // Sends one RPC call. withBearer adds the Authorization header that older keys need.
+  function send(fn, args, withBearer) {
     var c = config();
-    return fetch(c.url + '/rest/v1/rpc/' + fn, {
-      method: 'POST',
-      headers: { apikey: c.anonKey, Authorization: 'Bearer ' + c.anonKey, 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(args)
-    }).then(function (res) {
-      return res.text().then(function (text) {
-        var data = null;
-        try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
-        if (!res.ok) {
-          var message = data && (data.message || data.hint);
-          throw new Error(message || 'The leaderboard did not respond. Try again.');
-        }
-        return data;
+    var headers = { apikey: c.anonKey, 'Content-Type': 'application/json', Accept: 'application/json' };
+    if (withBearer) headers.Authorization = 'Bearer ' + c.anonKey;
+    return fetch(c.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: headers, body: JSON.stringify(args) })
+      .then(function (res) {
+        return res.text().then(function (text) {
+          var data = null;
+          try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+          if (!res.ok) {
+            var message = data && (data.message || data.hint);
+            throw new Error(message || 'The leaderboard did not respond. Try again.');
+          }
+          return data;
+        });
       });
+  }
+
+  // New publishable keys (sb_publishable_...) work with the apikey header alone; the
+  // Authorization header is tried second so older projects keep working.
+  function rpc(fn, args) {
+    config();
+    return send(fn, args, false).catch(function () {
+      return send(fn, args, true);
     });
   }
 
