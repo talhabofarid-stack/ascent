@@ -1487,6 +1487,7 @@ $('lbForm').addEventListener('submit', async e => {
   if (!window.AscentLeaderboard){ status.textContent = 'Leaderboards are not available right now.'; return; }
   const name = $('lbName').value.trim();
   if (!AscentLeaderboard.validName(name)){ status.textContent = 'Use 2 to 18 letters, numbers, spaces, dots, dashes, or underscores.'; return; }
+  if (AscentLeaderboard.blockedName(name)){ status.textContent = 'That pilot name is not allowed. Choose another name.'; return; }
   if (!crewPending) return;
   const pending = crewPending;
   $('lbSubmit').disabled = true;
