@@ -81,6 +81,12 @@
     .home{top:10px;left:10px}
     .modes{grid-template-columns:1fr}
   }
+  .tag{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.16em;color:#03101f;background:#ffd166;border-radius:4px;padding:2px 6px;margin-bottom:6px}
+  .dest-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .dest-btn{appearance:none;text-align:left;color:var(--ink);background:#0d1d37;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;font-weight:900;letter-spacing:.1em;min-height:44px}
+  .dest-btn small{display:block;font-weight:600;letter-spacing:.02em;color:var(--dim);font-size:12px;margin-top:3px}
+  .dest-btn[aria-pressed="true"]{border-color:var(--cyan);background:#10284a}
+  .hidden{display:none!important}
   @media (prefers-reduced-motion:reduce){#hMsg,#flash{transition:none}}
 </style>
 </head>
@@ -93,6 +99,7 @@
   <div class="hud-box hud-left">
     <div class="label" id="hMode">RING RUN</div>
     <div class="big" id="hTime">0.0</div>
+    <div class="label" id="hRegion" style="margin-top:6px;color:var(--soft)"></div>
   </div>
   <div class="hud-box hud-right">
     <div class="row">SPD <b id="hSpd">0</b> km/h</div>
@@ -100,6 +107,7 @@
     <div class="row">ALT <b id="hAlt">0</b> m</div>
     <div class="label" style="margin-top:8px">THROTTLE</div>
     <div class="bar"><i id="hThr"></i></div>
+    <div class="label hidden" id="hBrake" style="margin-top:8px;color:#ffd166">AIRBRAKE</div>
   </div>
   <div class="hud-box hud-rings">
     <span id="hRings">RINGS 0 / 20</span>
@@ -107,7 +115,7 @@
   </div>
   <div id="hArrow" class="hidden"><div class="wrap" id="hArrowWrap"><svg viewBox="0 0 46 26"><path d="M2 3 L44 13 L2 23 L12 13 Z"/></svg><span id="hDist"></span></div></div>
   <div id="hMsg"></div>
-  <div class="hud-box hud-bottom">W/S pitch · A/D roll · Shift/Ctrl throttle · Space afterburner · C camera · P pause · R restart · M menu</div>
+  <div class="hud-box hud-bottom">S/W pitch · A/D roll · Shift/Ctrl throttle · X airbrake · Space afterburner · C camera · P pause · R restart · M menu</div>
 </div>
 
 <div id="menu" class="overlay">
@@ -123,6 +131,15 @@
     <div class="modes">
       <button class="mode-card" id="modeRun" aria-pressed="true" type="button"><b>Ring Run</b><small>Fly 20 rings in a course as fast as you can. Your best time is saved.</small></button>
       <button class="mode-card" id="modeFree" aria-pressed="false" type="button"><b>Free Flight</b><small>Rings appear ahead of you for 2 minutes. Combo bonus for quick rings. Your best score is saved.</small></button>
+      <button class="mode-card" id="modeSpace" aria-pressed="false" type="button"><b>Space Launch</b><small>Climb out of the atmosphere and fly to a planet. Best time per destination is saved.</small></button>
+    </div>
+    <div class="dest-row hidden" id="destRow">
+      <div class="section-label" style="margin-top:12px">DESTINATION</div>
+      <div class="dest-buttons">
+        <button class="dest-btn" type="button" aria-pressed="true">MOON <small>≈ 2,600 km</small></button>
+        <button class="dest-btn" type="button" aria-pressed="false">MARS <small>≈ 7,200 km</small></button>
+        <button class="dest-btn" type="button" aria-pressed="false">JUPITER <small>≈ 15,000 km</small></button>
+      </div>
     </div>
 
     <div class="actions">
@@ -131,10 +148,10 @@
     </div>
 
     <div class="controls">
-      <div><kbd>W</kbd> / <kbd>S</kbd> or <kbd>↑</kbd> / <kbd>↓</kbd> — <b>nose up / down</b></div>
+      <div><kbd>S</kbd> / <kbd>W</kbd> or <kbd>↓</kbd> / <kbd>↑</kbd> — <b>nose up / down</b></div>
       <div><kbd>A</kbd> / <kbd>D</kbd> or <kbd>←</kbd> / <kbd>→</kbd> — <b>roll left / right</b> (the jet turns by itself)</div>
       <div><kbd>Shift</kbd> / <kbd>Ctrl</kbd> — <b>throttle up / down</b></div>
-      <div><kbd>Space</kbd> — <b>afterburner</b></div>
+      <div><kbd>Space</kbd> — <b>afterburner</b> · <kbd>X</kbd> <b>airbrake</b> (slow down fast)</div>
       <div><kbd>C</kbd> — <b>camera</b> (chase / cockpit)</div>
       <div><kbd>P</kbd> / <kbd>Esc</kbd> — <b>pause</b> · <kbd>R</kbd> restart · <kbd>M</kbd> menu</div>
     </div>
