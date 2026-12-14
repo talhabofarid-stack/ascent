@@ -47,6 +47,7 @@ const PLANET_DEFS = [
   { id: 'mars', name: 'Mars', pos: [7600, 2600, -4000], r: 380, kind: 'mars', glow: 0xff8a5c, spin: 0.012 },
   { id: 'saturn', name: 'Saturn', pos: [-8600, 2600, -6400], r: 900, kind: 'saturn', glow: 0xffe6b0, spin: 0.006, tilt: 0.42, rings: true },
   { id: 'jupiter', name: 'Jupiter', pos: [15000, 2200, 5200], r: 1200, kind: 'jupiter', glow: 0xffc38a, spin: 0.02 },
+  { id: 'galaxy', name: 'the Milky Way', pos: [-9000, 2800, 9000], r: 1500, kind: 'galaxy', glow: 0xbfd4ff, spin: 0 },
 ];
 const LAUNCH = new THREE.Vector3(0, 0, 0);
 
@@ -85,7 +86,7 @@ function groundH(x, z) {
     + 2.6 * Math.cos(z * 0.0067 + x * 0.0049)
     + 0.9 * Math.sin(x * 0.021 + z * 0.017);
   const ridge = 1 - Math.abs(Math.sin(x * 0.0016 + z * 0.0009 + 0.5));
-  const mountains = ridgeMask(x, z) * (18 + 150 * ridge * ridge * ridge);
+  const mountains = ridgeMask(x, z) * (10 + 105 * ridge * ridge * ridge);
   let h = base + mountains + 2.5;
   // Flat launch pad at the origin
   const pad = smooth(520, 260, Math.hypot(x, z));
@@ -122,7 +123,7 @@ renderer.setClearColor(0x000006, 1);
 stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xbfd9ef, 800, 7000);
+scene.fog = new THREE.Fog(0xa9cde9, 800, 6500);
 const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.5, 90000);
 
 // Resolution: full device pixel ratio up to 2×. Only drop a little when frames are slow, so the picture stays sharp.
@@ -184,7 +185,7 @@ const skyMesh = (() => {
   ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-  sprite.scale.set(2600, 2600, 1);
+  sprite.scale.set(1800, 1800, 1);
   sprite.position.copy(SUN_DIR).multiplyScalar(30000);
   scene.add(sprite);
 }
@@ -209,7 +210,7 @@ const stars = (() => {
 
 // ---------- terrain: tiles with per-vertex colour and analytic normals ----------
 const TC = {
-  beach: new THREE.Color(0xd9c68f), snow: new THREE.Color(0xf1f5fa), rock: new THREE.Color(0x7d7264),
+  beach: new THREE.Color(0xd9c68f), snow: new THREE.Color(0xf1f5fa), rock: new THREE.Color(0x8c7f63),
   sand1: new THREE.Color(0xe0bd78), sand2: new THREE.Color(0xc09455),
   green1: new THREE.Color(0x6f9e45), green2: new THREE.Color(0x3f6e2e), farm: new THREE.Color(0x9db85a),
 };
@@ -217,8 +218,7 @@ function terrainColor(x, z, h, ny, c) {
   const slope = 1 - ny;
   const jit = 0.93 + 0.14 * hash(x * 0.37, z * 0.41);
   if (h < 1.6) c.copy(TC.beach);
-  else if (h > 105) c.copy(TC.snow);
-  else if ((slope > 0.3 && h > 8) || h > 60) c.copy(TC.rock).lerp(TC.snow, smooth(80, 105, h));
+  else if (h > 60 || (slope > 0.3 && h > 8)) c.copy(TC.rock).lerp(TC.snow, 0.55 * smooth(118, 140, h));
   else if (biomeAt(x, z) > 0.3) {
     const rip = 0.5 + 0.5 * Math.sin(x * 0.09 + z * 0.05 + 2.5 * Math.sin(x * 0.011 + z * 0.007));
     c.copy(TC.sand1).lerp(TC.sand2, rip);
@@ -409,12 +409,12 @@ const villages = [];
 // Clouds
 {
   const rng = mulberry32(7);
-  const clusters = 70, perCluster = 7;
-  const cloud = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.92 }), clusters * perCluster);
+  const clusters = 36, perCluster = 7;
+  const cloud = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x6f7f90, transparent: true, opacity: 0.85 }), clusters * perCluster);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
   let k = 0;
   for (let c = 0; c < clusters; c++) {
-    const cx = (rng() - 0.5) * WORLD_HALF * 2.2, cy = 340 + rng() * 150, cz = (rng() - 0.5) * WORLD_HALF * 2.2;
+    const cx = (rng() - 0.5) * WORLD_HALF * 2.2, cy = 300 + rng() * 160, cz = (rng() - 0.5) * WORLD_HALF * 2.2;
     for (let j = 0; j < perCluster; j++) {
       p.set(cx + (rng() - 0.5) * 80, cy + (rng() - 0.5) * 10, cz + (rng() - 0.5) * 40);
       const r = 16 + rng() * 18;
@@ -593,6 +593,39 @@ function planetTexture(kind) {
   return tex;
 }
 
+// Spiral galaxy seen face-on, drawn as a sprite
+function galaxyTexture() {
+  const S = 512;
+  const cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const ctx = cv.getContext('2d');
+  const img = ctx.createImageData(S, S); const d = img.data;
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const u = (x + 0.5) / S * 2 - 1, v = (y + 0.5) / S * 2 - 1;
+      const r = Math.hypot(u, v);
+      let a = 0, R = 0, G = 0, B = 0;
+      if (r < 1) {
+        const phi = Math.atan2(v, u) + 2.6 * Math.log(r + 0.03);
+        const arms = Math.pow(0.5 + 0.5 * Math.cos(2 * phi), 2.5) * (1 - smooth(0.55, 1, r));
+        const dust = 0.85 + 0.15 * (0.5 + 0.5 * Math.cos(2 * phi + 0.9));
+        const core = Math.exp(-r * r * 22);
+        const glow = Math.exp(-r * r * 3) * 0.3;
+        const intensity = clamp((arms * 0.7 + core + glow) * dust, 0, 1);
+        const cc = clamp(core * 2, 0, 1);
+        R = 170 + 85 * cc; G = 200 + 30 * cc; B = 255 - 65 * cc;
+        a = intensity;
+      }
+      if (hash(x * 1.3, y * 0.7) > 0.992) { a = Math.max(a, 0.9); R = 255; G = 255; B = 255; }
+      const i = (y * S + x) * 4;
+      d[i] = R; d[i + 1] = G; d[i + 2] = B; d[i + 3] = Math.round(clamp(a, 0, 1) * 255);
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function ringTexture() {
   const S = 512;
   const cv = document.createElement('canvas'); cv.width = cv.height = S;
@@ -618,6 +651,13 @@ const planets = PLANET_DEFS.map(def => {
   const group = new THREE.Group();
   group.position.set(...def.pos);
   group.rotation.z = def.tilt || 0;
+  if (def.kind === 'galaxy') {
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: galaxyTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    sprite.scale.set(22000, 22000, 1);
+    group.add(sprite);
+    scene.add(group);
+    return { id: def.id, name: def.name, r: def.r, c: group.position, group, mesh: sprite, spin: 0 };
+  }
   const mat = new THREE.MeshStandardMaterial({ map: planetTexture(def.kind), roughness: 0.88, metalness: 0 });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(def.r, 72, 48), mat);
   mesh.castShadow = false; mesh.receiveShadow = true;
@@ -923,6 +963,11 @@ let nextRingIndex = 0;
 let lastRespawn = null;
 let jet = null;
 let airbrakeOn = false;
+let duel = null;          // Duel mode: two pilots on one screen
+let duelT = 0;
+let netMenu = false;     // online lobby panel is open
+let netPending = false;  // a create or join request is in flight
+let online = null;       // online duel session, see the online block below
 let stopIdx = 0;          // Space Launch: index of the next planet on the route
 let routeScore = 0;
 let stopStart = 0;        // elapsed time when the current stop started
@@ -957,6 +1002,14 @@ function setJet(index) {
 }
 
 function startFlight() {
+  if (online) return;
+  if (mode === 'duel') { startDuel(); return; }
+  $('hudBottom').textContent = BOTTOM_SINGLE;
+  $('duelDivider').classList.add('hidden');
+  $('dTag1').classList.add('hidden');
+  $('dTag2').classList.add('hidden');
+  $('hudRight').classList.remove('hidden');
+  $('hudRings').classList.remove('hidden');
   const spec = JETS[selected];
   clearRings();
   passedCount = 0; score = 0; combo = 0; lastRingAt = -99; elapsed = 0; freeLeft = FREE_SECONDS;
@@ -1249,6 +1302,7 @@ function updateCamera(dt) {
 
 // Atmosphere: sky and fog fade to space as the rocket climbs
 function updateAtmosphere() {
+  if (mode === 'duel') { skyMesh.visible = true; stars.visible = false; scene.fog.near = 800; scene.fog.far = 7000; return 0; }
   const surf = surfaceY(player.pos.x, player.pos.z);
   const alt = player.pos.y - surf;
   const atm = clamp((alt - 250) / (SPACE_ALT - 250), 0, 1);
@@ -1267,6 +1321,7 @@ function setText(id, value) {
   if (lastHudText[id] !== value) { lastHudText[id] = value; $(id).textContent = value; }
 }
 function updateHud(force) {
+  if (mode === 'duel' && duel) { updateDuelHud(); return; }
   if (force) lastHudText = {};
   const kmh = Math.round(player.speed * 3.6);
   setText('hSpd', String(kmh));
@@ -1345,10 +1400,16 @@ function renderJetCards() {
 }
 
 function setMode(m) {
+  if (online && !online.raceStarted) stopOnline();
+  netMenu = false;
   mode = m;
+  $('modeNet').setAttribute('aria-pressed', 'false');
+  $('netRow').classList.add('hidden');
+  $('startBtn').classList.remove('hidden');
   $('modeRun').setAttribute('aria-pressed', String(m === 'run'));
   $('modeFree').setAttribute('aria-pressed', String(m === 'free'));
   $('modeSpace').setAttribute('aria-pressed', String(m === 'space'));
+  $('modeDuel').setAttribute('aria-pressed', String(m === 'duel'));
   $('destRow').classList.toggle('hidden', m !== 'space');
 }
 
@@ -1392,27 +1453,518 @@ window.addEventListener('keyup', e => keys.delete(e.code));
 window.addEventListener('blur', () => keys.clear());
 
 function resume() { setState('play'); showHud(true); }
-function goMenu() { setState('menu'); showHud(false); $('hArrow').classList.add('hidden'); }
+function goMenu() { stopOnline(); setState('menu'); showHud(false); $('hArrow').classList.add('hidden'); $('duelDivider').classList.add('hidden'); }
 
 $('startBtn').addEventListener('click', () => startFlight());
 $('modeRun').addEventListener('click', () => setMode('run'));
 $('modeFree').addEventListener('click', () => setMode('free'));
 $('modeSpace').addEventListener('click', () => setMode('space'));
+$('modeDuel').addEventListener('click', () => setMode('duel'));
 $('assistToggle').addEventListener('change', e => { assistOn = e.target.checked; });
 $('resumeBtn').addEventListener('click', resume);
 $('pauseRestart').addEventListener('click', () => startFlight());
 $('pauseMenu').addEventListener('click', goMenu);
-$('doneRestart').addEventListener('click', () => startFlight());
+$('doneRestart').addEventListener('click', () => (online ? goMenu() : startFlight()));
 $('doneMenu').addEventListener('click', goMenu);
 
 window.addEventListener('resize', applySize);
+
+// ---------- duel: two pilots, one screen, first to finish 20 rings ----------
+const DUEL_KEYS_1 = { pitchUp: 'KeyS', pitchDown: 'KeyW', rollRight: 'KeyD', rollLeft: 'KeyA', thrUp: 'ShiftLeft', thrDn: 'ControlLeft', boost: 'Space', brake: 'KeyX' };
+const DUEL_KEYS_2 = { pitchUp: 'ArrowDown', pitchDown: 'ArrowUp', rollRight: 'ArrowRight', rollLeft: 'ArrowLeft', thrUp: 'ShiftRight', thrDn: 'ControlRight', boost: 'Numpad0', brake: 'NumpadDecimal' };
+const BOTTOM_SINGLE = 'S/W pitch · A/D roll · Shift/Ctrl throttle · X airbrake · Space afterburner · C camera · P pause · R restart · M menu';
+const BOTTOM_DUEL = 'P1: W/S pitch · A/D roll · Shift/Ctrl · Space · X    P2: ↑/↓ · ←/→ · Right Shift/Ctrl · Num 0 · Num . · P pause · M menu';
+
+function makePilot(idx, label, keys, pos, dir) {
+  const jetMesh = buildJet(JETS[idx]);
+  jetMesh.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  scene.add(jetMesh);
+  const q = quatFacing(dir);
+  return {
+    idx, label, keys, jet: jetMesh, cam: new THREE.PerspectiveCamera(65, 1, 0.5, 90000),
+    pos: pos.clone(), q, speed: JETS[idx].minSpeed * 1.4, throttle: 0.75,
+    ctl: { pitchRate: 0, rollRate: 0 }, airbrake: false,
+    next: 0, passed: 0, finishMs: null, crashAt: -1,
+    last: { pos: pos.clone(), q: q.clone() }, fov: 65, camInit: false,
+  };
+}
+
+// One flight step for a duel pilot. Returns a crash reason or null.
+function stepPilot(P, dt) {
+  const spec = JETS[P.idx];
+  const k = P.keys;
+  const pitchIn = (held(k.pitchUp) ? 1 : 0) - (held(k.pitchDown) ? 1 : 0);
+  const rollIn = (held(k.rollRight) ? 1 : 0) - (held(k.rollLeft) ? 1 : 0);
+  P.ctl.pitchRate += (pitchIn * spec.pitchRate * 0.8 - P.ctl.pitchRate) * (1 - Math.exp(-dt / 0.35));
+  P.ctl.rollRate += (rollIn * spec.rollRate * 0.75 - P.ctl.rollRate) * (1 - Math.exp(-dt / 0.45));
+  const boost = held(k.boost);
+  P.airbrake = held(k.brake);
+  if (held(k.thrUp)) P.throttle = Math.min(1, P.throttle + dt * 0.7);
+  if (held(k.thrDn)) P.throttle = Math.max(0, P.throttle - dt * 0.7);
+
+  const q = P.q, p = P.pos;
+  const fwd = v1.set(0, 0, 1).applyQuaternion(q);
+  let right = bodyRight(q, v2);
+  const sf = clamp(0.55 + 0.45 * P.speed / spec.maxSpeed, 0.55, 1);
+  if (Math.abs(P.ctl.pitchRate) > 0.001) q.premultiply(axisQuat(right, P.ctl.pitchRate * sf * dt));
+  if (Math.abs(P.ctl.rollRate) > 0.001) q.premultiply(axisQuat(fwd, P.ctl.rollRate * dt));
+  fwd.set(0, 0, 1).applyQuaternion(q);
+  right = bodyRight(q, v2);
+  let bank = Math.asin(clamp(right.y, -1, 1));
+  if (assistOn) {
+    const level = 1 - clamp(Math.abs(rollIn) * 3, 0, 1);
+    if (level > 0) {
+      q.premultiply(axisQuat(fwd, bank * 0.6 * level * dt));
+      fwd.set(0, 0, 1).applyQuaternion(q);
+      right = bodyRight(q, v2);
+      bank = Math.asin(clamp(right.y, -1, 1));
+    }
+  }
+  q.premultiply(axisQuat(UP, bank * spec.yawGain * 0.42 * dt));
+  if (P.speed < spec.minSpeed) {
+    fwd.set(0, 0, 1).applyQuaternion(q);
+    right = bodyRight(q, v2);
+    q.premultiply(axisQuat(right, -0.6 * dt));
+  }
+  q.normalize();
+  fwd.set(0, 0, 1).applyQuaternion(q);
+
+  const alt = p.y - surfaceY(p.x, p.z);
+  const air = clamp(1 - (alt - 300) / 1000, 0, 1);
+  const thrust = P.throttle * spec.accel * (boost ? 1.5 : 1);
+  const drag = spec.accel * Math.pow(P.speed / spec.maxSpeed, 2) * (0.25 + 0.75 * air);
+  P.speed += (thrust - drag - 14 * fwd.y * air) * dt;
+  if (P.airbrake) P.speed -= (P.speed * 2.4 + 30) * dt;
+  P.speed = clamp(P.speed, spec.minSpeed * 0.5, spec.maxSpeed * (boost ? 1.22 : 1));
+  p.addScaledVector(fwd, P.speed * dt);
+
+  if (Math.abs(p.x) > WORLD_HALF || Math.abs(p.z) > WORLD_HALF) return 'Turn back into the zone';
+  const surf = surfaceY(p.x, p.z);
+  if (p.y < surf + 2.5) { p.y = surf + 2.5; return 'Terrain impact'; }
+  P.jet.position.copy(p);
+  P.jet.quaternion.copy(q);
+  P.jet.userData.exhaust.scale.set(1, 0.5 + P.throttle * 0.6 + (boost ? 0.7 : 0), 1);
+  return null;
+}
+
+// A pilot counts a ring only when they pass it in order
+function checkDuelRings(P, from) {
+  const r = rings[P.next];
+  if (!r) return;
+  const d0 = v1.subVectors(from, r.c).dot(r.n);
+  const d1 = v2.subVectors(P.pos, r.c).dot(r.n);
+  if ((d0 < 0 && d1 >= 0) || (d0 > 0 && d1 <= 0)) {
+    const t = d0 / (d0 - d1);
+    const hit = v3.lerpVectors(from, P.pos, t).sub(r.c);
+    hit.addScaledVector(r.n, -hit.dot(r.n));
+    if (hit.length() < r.R * 0.92) {
+      P.next++;
+      P.passed++;
+      P.last = { pos: r.c.clone(), q: quatFacing(r.n) };
+      r.hits = (r.hits || 0) + 1;
+      if (r.hits >= 2) r.mesh.material.color.set(0x7dff9b);
+      if (P.next >= RUN_RINGS && P.finishMs == null) P.finishMs = Math.round(duelT * 1000);
+    }
+  }
+}
+
+function respawnPilot(P) {
+  const dir = v1.set(0, 0, 1).applyQuaternion(P.last.q);
+  P.pos.copy(P.last.pos).addScaledVector(dir, -35);
+  P.pos.y = Math.max(P.pos.y, surfaceY(P.pos.x, P.pos.z) + 60);
+  P.q.copy(P.last.q);
+  P.speed = JETS[P.idx].minSpeed * 1.4;
+  P.throttle = 0.75;
+  P.ctl.pitchRate = 0; P.ctl.rollRate = 0;
+  P.crashAt = -1;
+  P.camInit = false;
+}
+
+function startDuel(netInfo) {
+  clearRings();
+  if (duel) for (const P of duel.p) scene.remove(P.jet);
+  const course = netInfo ? withSeed(netInfo.seed, () => makeCourse(RUN_RINGS)) : makeCourse(RUN_RINGS);
+  rings = course.ringsOut;
+  for (const r of rings) ringGroup.add(r.mesh);
+  const dir = course.startDir.clone();
+  const side = new THREE.Vector3(-dir.z, 0, dir.x);
+  const base = course.start.clone();
+  base.y = Math.max(base.y, surfaceY(base.x, base.z) + 60);
+  const me = netInfo ? netInfo.seat - 1 : 0;
+  const idx = [selected, (selected + 1) % JETS.length];
+  if (netInfo) { idx[me] = selected; idx[1 - me] = netInfo.remoteIdx; }
+  const labels = netInfo ? (me === 0 ? ['YOU', 'FRIEND'] : ['FRIEND', 'YOU']) : ['P1', 'P2'];
+  const keys = netInfo ? [DUEL_KEYS_1, DUEL_KEYS_1] : [DUEL_KEYS_1, DUEL_KEYS_2];
+  duel = {
+    done: false,
+    net: netInfo ? { me } : null,
+    p: [
+      makePilot(idx[0], labels[0], keys[0], base.clone().addScaledVector(side, 9), dir),
+      makePilot(idx[1], labels[1], keys[1], base.clone().addScaledVector(side, -9), dir),
+    ],
+  };
+  duelT = 0;
+  jet.visible = false;
+  if (!netInfo) $('duelDivider').classList.remove('hidden');
+  $('dTag1').classList.remove('hidden');
+  $('dTag2').classList.remove('hidden');
+  $('hudBottom').textContent = netInfo ? BOTTOM_ONLINE : BOTTOM_DUEL;
+  setState('countdown');
+  showHud(true);
+  updateHud(true);
+}
+
+function updateDuel(dt) {
+  duelT += dt;
+  if (duel.net) { updateNetDuel(dt); return; }
+  for (const P of duel.p) {
+    if (P.finishMs != null) continue;
+    if (P.crashAt >= 0) { if (duelT - P.crashAt > 1.5) respawnPilot(P); continue; }
+    const prev = P.pos.clone();
+    const reason = stepPilot(P, dt);
+    if (reason) { P.crashAt = duelT; flashMsg(`${P.label} CRASH`, reason, 1200); continue; }
+    checkDuelRings(P, prev);
+  }
+  const fin = duel.p.filter(P => P.finishMs != null);
+  if (!duel.done && fin.length && (fin.length === duel.p.length || duelT - fin[0].finishMs / 1000 > 20)) endDuel();
+}
+
+function endDuel() {
+  duel.done = true;
+  const fin = duel.p.filter(P => P.finishMs != null).sort((a, b) => a.finishMs - b.finishMs);
+  const lines = duel.p.map(P => `${P.label} · ${JETS[P.idx].name}: ${P.finishMs != null ? (P.finishMs / 1000).toFixed(2) + ' s' : 'not finished'}`);
+  $('duelDivider').classList.add('hidden');
+  $('dTag1').classList.add('hidden');
+  $('dTag2').classList.add('hidden');
+  setState('done');
+  showHud(false);
+  document.getElementById('doneEyebrow').textContent = 'DUEL COMPLETE';
+  document.getElementById('doneTitle').textContent = `${fin[0].label} wins`;
+  document.getElementById('doneBody').innerHTML = lines.join('<br>');
+}
+
+function updateDuelCams(dt) { for (const P of duel.p) updateChase(P, dt); }
+
+function updateChase(P, dt) {
+  const spec = JETS[P.idx];
+  const fwd = v1.set(0, 0, 1).applyQuaternion(P.q);
+  const speedT = clamp(P.speed / spec.maxSpeed, 0, 1.2);
+  const back = v2.copy(fwd).multiplyScalar(-(24 + speedT * 8));
+  const desired = v3.copy(P.pos).add(back).addScaledVector(UP, 7 + speedT * 2);
+  if (!P.camInit) { P.cam.position.copy(desired); P.camInit = true; }
+  else P.cam.position.lerp(desired, 1 - Math.exp(-dt * 6));
+  P.cam.lookAt(v2.copy(P.pos).addScaledVector(fwd, 14));
+  P.fov += (62 + speedT * 20 - P.fov) * (1 - Math.exp(-dt * 4));
+  if (Math.abs(P.cam.fov - P.fov) > 0.05) { P.cam.fov = P.fov; P.cam.updateProjectionMatrix(); }
+}
+
+function updateDuelHud() {
+  setText('hMode', 'DUEL · RING RUN');
+  setText('hTime', duelT.toFixed(1));
+  setText('hRegion', duel.net ? 'ONLINE · FIRST TO 20 RINGS WINS' : 'FIRST TO 20 RINGS WINS');
+  $('hudRight').classList.add('hidden');
+  $('hudRings').classList.add('hidden');
+  $('hArrow').classList.add('hidden');
+  duel.p.forEach((P, i) => setText(`dTag${i + 1}`, `${P.label} · ${JETS[P.idx].name} · ${Math.round(P.speed * 3.6)} km/h · RING ${P.passed}/${RUN_RINGS}${P.crashAt >= 0 ? ' · CRASHED' : ''}`));
+}
+
+function renderDuel() {
+  const W = window.innerWidth, H = window.innerHeight, half = H / 2;
+  if (duel.net) {
+    const P = duel.p[duel.net.me];
+    renderer.setViewport(0, 0, W, H);
+    P.cam.aspect = W / H;
+    P.cam.updateProjectionMatrix();
+    skyMesh.position.copy(P.cam.position);
+    stars.position.copy(P.cam.position);
+    renderer.render(scene, P.cam);
+    return;
+  }
+  renderer.setScissorTest(true);
+  duel.p.forEach((P, i) => {
+    const y = i === 0 ? half : 0;
+    renderer.setViewport(0, y, W, half);
+    renderer.setScissor(0, y, W, half);
+    P.cam.aspect = W / half;
+    P.cam.updateProjectionMatrix();
+    skyMesh.position.copy(P.cam.position);
+    stars.position.copy(P.cam.position);
+    renderer.render(scene, P.cam);
+  });
+  renderer.setScissorTest(false);
+  renderer.setViewport(0, 0, W, H);
+}
+
+// ---------- online duel: two friends, one 6-letter room code ----------
+// Each player flies on their own screen. The server (Supabase RPC ascent_jet_sync) keeps
+// the latest state of both players and decides the winner: the first finish report wins.
+const BOTTOM_ONLINE = 'W/S pitch · A/D roll · Shift/Ctrl throttle · X airbrake · Space afterburner · P pause · M menu';
+const netV = new THREE.Vector3(), netQ = new THREE.Quaternion();
+
+function withSeed(seed, fn) {
+  const real = Math.random;
+  Math.random = mulberry32(seed);
+  try { return fn(); } finally { Math.random = real; }
+}
+
+// Random token per tab. Only its hash is stored on the server.
+function netToken() {
+  let t = null;
+  try { t = sessionStorage.getItem('ascent-jet-token-v1'); } catch (e) {}
+  if (!t || t.length < 32) {
+    const b = new Uint8Array(24);
+    crypto.getRandomValues(b);
+    t = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+    try { sessionStorage.setItem('ascent-jet-token-v1', t); } catch (e) {}
+  }
+  return t;
+}
+
+function netRpc(fn, args) {
+  const c = window.ASCENT_MULTIPLAYER;
+  if (!c || !c.url || !c.anonKey) return Promise.reject(new Error('Online play is not set up on this site yet.'));
+  return fetch(c.url + '/rest/v1/rpc/' + fn, {
+    method: 'POST',
+    headers: { apikey: c.anonKey, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(args),
+  }).catch(() => { throw new Error('Could not reach the room server. Check your connection.'); })
+    .then(async res => {
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+      if (!res.ok) throw new Error((data && (data.message || data.hint)) || 'The room did not respond. Try again.');
+      return data;
+    });
+}
+
+function newOnline(r, token) {
+  return {
+    code: r.code, seat: r.seat, seed: r.seed, token,
+    status: 'waiting', guestJoined: false, remote: null,
+    startAsk: false, raceStarted: false, closed: false, winner: null,
+    busy: false, fails: 0, err: '', timer: null,
+  };
+}
+
+// Local pilot's state, sent to the friend every tick
+function netLocalState() {
+  const s = { j: selected };
+  if (duel && duel.net) {
+    const P = duel.p[duel.net.me];
+    s.p = P.pos.toArray().map(v => +v.toFixed(1));
+    s.q = P.q.toArray().map(v => +v.toFixed(4));
+    s.s = Math.round(P.speed);
+    s.n = P.next;
+    s.c = P.crashAt >= 0 ? 1 : 0;
+    if (P.finishMs != null) s.f = P.finishMs;
+  }
+  return s;
+}
+
+function setNetInfo(text, isErr) {
+  const el = $('netInfo');
+  el.textContent = text;
+  el.classList.toggle('err', !!isErr);
+}
+
+function updateNetUi() {
+  const o = online;
+  $('netIdle').classList.toggle('hidden', !!o);
+  $('netCodeBox').classList.toggle('hidden', !o);
+  $('netStart').classList.toggle('hidden', !(o && o.seat === 1));
+  if (!o) { setNetInfo('Create a room and send the code to your friend, or type their code.'); return; }
+  $('netCodeBox').textContent = `ROOM ${o.code}`;
+  $('netStart').disabled = o.startAsk || o.status !== 'ready';
+  let info;
+  if (o.seat === 1) {
+    info = o.status === 'ready' ? 'Your friend is in. Press START RACE when you are ready.'
+      : 'Send this code to your friend. Waiting for them to join…';
+    if (o.startAsk) info = 'Starting the race…';
+  } else {
+    info = o.status === 'waiting' ? 'Joined. Waiting for the host to start…' : 'Joined. Get ready to fly.';
+  }
+  if (o.err) { setNetInfo(o.err, true); return; }
+  setNetInfo(info);
+}
+
+async function netCreate() {
+  if (online || netPending) return;
+  netPending = true;
+  setNetInfo('Creating a room…');
+  const token = netToken();
+  try {
+    const r = await netRpc('ascent_jet_create', { p_token: token });
+    online = newOnline(r, token);
+    online.timer = setInterval(netTick, 250);
+  } catch (e) {
+    setNetInfo(e.message, true);
+  } finally {
+    netPending = false;
+    if (online) updateNetUi();
+  }
+}
+
+async function netJoinClick() {
+  if (online || netPending) return;
+  const code = $('netCode').value.trim().toUpperCase();
+  if (!/^[A-Z2-9]{6}$/.test(code)) { setNetInfo('Enter the 6-character room code (letters and digits, no 0, 1, I or O).', true); return; }
+  netPending = true;
+  setNetInfo('Joining…');
+  const token = netToken();
+  try {
+    const r = await netRpc('ascent_jet_join', { p_code: code, p_token: token });
+    online = newOnline(r, token);
+    online.timer = setInterval(netTick, 250);
+  } catch (e) {
+    setNetInfo(e.message, true);
+  } finally {
+    netPending = false;
+    if (online) updateNetUi();
+  }
+}
+
+async function netTick() {
+  const o = online;
+  if (!o || o.busy || o.closed) return;
+  o.busy = true;
+  try {
+    const r = await netRpc('ascent_jet_sync', {
+      p_code: o.code, p_token: o.token, p_state: netLocalState(), p_start: o.startAsk,
+    });
+    if (online !== o) return;
+    o.fails = 0;
+    o.err = '';
+    o.status = r.status;
+    o.guestJoined = r.guestJoined;
+    o.remote = r.remote || null;
+    if (r.status === 'racing' && !o.raceStarted) beginNetRace(o, r);
+    if (r.winner != null && o.raceStarted && !o.closed) endNetDuel(o, r.winner, r.winnerMs);
+    updateNetUi();
+  } catch (e) {
+    if (online !== o) return;
+    o.fails++;
+    o.err = e.message;
+    if (o.fails >= 12) {
+      o.closed = true;
+      clearInterval(o.timer);
+      o.err = 'Lost the connection to the room. ' + e.message;
+    }
+    updateNetUi();
+  } finally {
+    o.busy = false;
+  }
+}
+
+function beginNetRace(o, r) {
+  o.raceStarted = true;
+  const remoteIdx = r.remote && typeof r.remote.j === 'number' ? r.remote.j : (selected + 1) % JETS.length;
+  $('netRow').classList.add('hidden');
+  $('pauseRestart').classList.add('hidden');
+  startDuel({ seed: r.seed, seat: o.seat, remoteIdx });
+  $('dTag2').style.top = '196px';
+  $('hudBottom').textContent = BOTTOM_ONLINE;
+}
+
+// Remote pilot is driven by the friend's reported state. The local pilot is simulated as usual.
+function updateNetDuel(dt) {
+  const me = duel.net.me;
+  const P = duel.p[me];
+  if (P.finishMs == null) {
+    if (P.crashAt >= 0) {
+      if (duelT - P.crashAt > 1.5) respawnPilot(P);
+    } else {
+      const prev = P.pos.clone();
+      const reason = stepPilot(P, dt);
+      if (reason) { P.crashAt = duelT; flashMsg('CRASH', reason, 1200); }
+      else checkDuelRings(P, prev);
+    }
+  }
+  const R = duel.p[1 - me];
+  const rs = online && online.remote;
+  if (rs) {
+    if (typeof rs.s === 'number') R.speed = rs.s;
+    if (typeof rs.n === 'number') { R.next = rs.n; R.passed = rs.n; }
+    if (rs.c) { if (R.crashAt < 0) R.crashAt = duelT; }
+    else R.crashAt = -1;
+    if (typeof rs.f === 'number' && R.finishMs == null) R.finishMs = rs.f;
+    if (Array.isArray(rs.p) && rs.p.length === 3 && Array.isArray(rs.q) && rs.q.length === 4) {
+      duel.net.target = { p: rs.p, q: rs.q };
+    }
+  }
+  const tg = duel.net.target;
+  if (tg) {
+    if (!duel.net.placed) {
+      R.pos.set(tg.p[0], tg.p[1], tg.p[2]);
+      R.q.set(tg.q[0], tg.q[1], tg.q[2], tg.q[3]).normalize();
+      duel.net.placed = true;
+    } else {
+      const k = 1 - Math.exp(-dt * 9);
+      R.pos.lerp(netV.set(tg.p[0], tg.p[1], tg.p[2]), k);
+      R.q.slerp(netQ.set(tg.q[0], tg.q[1], tg.q[2], tg.q[3]).normalize(), k);
+    }
+    R.jet.position.copy(R.pos);
+    R.jet.quaternion.copy(R.q);
+  }
+}
+
+function endNetDuel(o, winnerSeat, winnerMs) {
+  o.closed = true;
+  o.winner = winnerSeat;
+  clearInterval(o.timer);
+  duel.done = true;
+  const me = duel.net.me;
+  const youWin = winnerSeat === o.seat;
+  const mine = duel.p[me], theirs = duel.p[1 - me];
+  const theirRings = o.remote && typeof o.remote.n === 'number' ? o.remote.n : theirs.passed;
+  const myLine = `You · ${JETS[mine.idx].name}: ${youWin ? (winnerMs / 1000).toFixed(2) + ' s' : mine.passed + ' / ' + RUN_RINGS + ' rings'}`;
+  const theirLine = `Friend · ${JETS[theirs.idx].name}: ${youWin ? theirRings + ' / ' + RUN_RINGS + ' rings' : (winnerMs / 1000).toFixed(2) + ' s'}`;
+  $('duelDivider').classList.add('hidden');
+  $('dTag1').classList.add('hidden');
+  $('dTag2').classList.add('hidden');
+  setState('done');
+  showHud(false);
+  $('doneEyebrow').textContent = 'ONLINE DUEL COMPLETE';
+  $('doneTitle').textContent = youWin ? 'You win' : 'Your friend wins';
+  $('doneBody').innerHTML = [myLine, theirLine].join('<br>');
+  $('doneRestart').textContent = 'BACK TO MENU';
+}
+
+function stopOnline() {
+  if (!online) return;
+  clearInterval(online.timer);
+  online = null;
+  if (duel && duel.net) { for (const P of duel.p) scene.remove(P.jet); duel = null; }
+  $('pauseRestart').classList.remove('hidden');
+  $('doneRestart').textContent = 'FLY AGAIN';
+  $('netRow').classList.toggle('hidden', !netMenu);
+  updateNetUi();
+}
+
+function selectNet() {
+  setMode('duel');
+  netMenu = true;
+  $('modeDuel').setAttribute('aria-pressed', 'false');
+  $('modeNet').setAttribute('aria-pressed', 'true');
+  $('netRow').classList.remove('hidden');
+  $('startBtn').classList.add('hidden');
+  updateNetUi();
+}
+
+$('modeNet').addEventListener('click', selectNet);
+$('netCreate').addEventListener('click', netCreate);
+$('netJoin').addEventListener('click', netJoinClick);
+$('netCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); });
+$('netCode').addEventListener('keydown', e => { if (e.key === 'Enter') netJoinClick(); });
+$('netStart').addEventListener('click', () => {
+  if (online && online.seat === 1 && online.status === 'ready' && !online.startAsk) { online.startAsk = true; updateNetUi(); }
+});
 
 // ---------- main loop ----------
 const clock = new THREE.Clock();
 const sunTarget = new THREE.Vector3();
 
 function updateSun() {
-  sunTarget.copy(player.pos);
+  sunTarget.copy(mode === 'duel' && duel ? duel.p[0].pos : player.pos);
   sun.target.position.copy(sunTarget);
   sun.position.copy(sunTarget).addScaledVector(SUN_DIR, 500);
 }
@@ -1429,6 +1981,9 @@ function frame() {
     updateCamera(dt);
     updateHud();
     if (stateTime >= 3) { countdownShown = 0; setState('play'); flashMsg('GO', '', 700); }
+  } else if (state === 'play' && mode === 'duel') {
+    updateDuel(dt);
+    updateHud();
   } else if (state === 'play') {
     elapsed += dt;
     if (mode === 'free') {
@@ -1477,10 +2032,11 @@ function frame() {
     navs[0].color.setHex(on ? 0xff3344 : 0x4a1520);
     navs[1].color.setHex(on ? 0x2a4a33 : 0x33ff77);
   }
-  // Ring pulse and highlight
+  if (mode === 'duel' && duel) updateDuelCams(dt);
+  // Ring pulse and highlight (single player and space; duel colours its own rings)
   const pulse = 1 + Math.sin(performance.now() / 160) * 0.05;
   const nextRing = mode === 'space' ? null : currentTarget();
-  for (const r of rings) {
+  for (const r of (mode === 'duel' ? [] : rings)) {
     if (r.dead) continue;
     if (r.passed) {
       const age = elapsed - r.passedAt;
@@ -1493,7 +2049,8 @@ function frame() {
     r.mesh.material.color.set(isNext ? 0xffd166 : 0x37f0ff);
     r.mesh.scale.setScalar(isNext ? pulse : 1);
   }
-  renderer.render(scene, camera);
+  if (mode === 'duel' && duel) renderDuel();
+  else renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
 
@@ -1525,6 +2082,13 @@ function frame() {
     setJet,
     setAssist(on) { assistOn = on; $('assistToggle').checked = on; },
     toMenu: goMenu,
+    scene,
+    skyMesh,
+    duelState: () => (duel ? duel.p.map(P => ({ label: P.label, next: P.next, passed: P.passed, pos: P.pos.toArray(), crashAt: P.crashAt, finishMs: P.finishMs, speed: P.speed })) : null),
+    duelRing: i => (rings[i] ? { c: rings[i].c.toArray(), n: rings[i].n.toArray() } : null),
+    duelPlace: (i, pos, dir) => { const P = duel.p[i]; P.pos.set(...pos); P.q.copy(quatFacing(new THREE.Vector3(...dir))); P.speed = JETS[P.idx].minSpeed * 1.4; P.crashAt = -1; P.camInit = false; },
+    duelSetNext: (i, n) => { duel.p[i].next = n; },
+    netState: () => (online ? { code: online.code, seat: online.seat, status: online.status, raceStarted: online.raceStarted, winner: online.winner, remoteJ: online.remote && online.remote.j, err: online.err } : null),
     camera: () => camera.position.toArray(),
     fwdCam: () => camera.getWorldDirection(new THREE.Vector3()).toArray(),
     landmarks: LANDMARKS,
