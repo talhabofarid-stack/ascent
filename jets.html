@@ -81,6 +81,7 @@
     .home{top:10px;left:10px}
     .modes{grid-template-columns:1fr}
   }
+  .duel-tag{position:absolute;left:18px;background:#081326cc;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:800;letter-spacing:.05em;font-variant-numeric:tabular-nums}
   .tag{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.16em;color:#03101f;background:#ffd166;border-radius:4px;padding:2px 6px;margin-bottom:6px}
   .dest-buttons{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
   .dest-btn{appearance:none;text-align:left;color:var(--ink);background:#0d1d37;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;font-weight:900;letter-spacing:.1em;min-height:44px}
@@ -88,6 +89,14 @@
   .dest-btn[aria-pressed="true"]{border-color:var(--cyan);background:#10284a}
   .hidden{display:none!important}
   @media (prefers-reduced-motion:reduce){#hMsg,#flash{transition:none}}
+  .btn-small{appearance:none;border:1px solid var(--cyan);background:#10284a;color:var(--ink);border-radius:10px;padding:10px 14px;font:inherit;font-weight:900;letter-spacing:.04em;cursor:pointer;min-height:44px}
+  .btn-small:disabled{opacity:.45;cursor:default}
+  .btn-small:focus-visible,.net-input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+  .net-idle{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .net-input{font:inherit;font-weight:900;letter-spacing:.2em;text-transform:uppercase;width:160px;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0a1528;color:var(--ink)}
+  .net-code{font-size:28px;font-weight:900;letter-spacing:.2em;color:var(--cyan);margin-bottom:6px}
+  .net-info{color:var(--soft);font-size:14px;line-height:1.5;margin:10px 0 0}
+  .net-info.err{color:#ff8a8a}
 </style>
 </head>
 <body>
@@ -95,13 +104,14 @@
 <div id="stage"></div>
 <div id="flash"></div>
 
+<div id="duelDivider" class="hidden" style="position:fixed;left:0;right:0;top:50%;height:2px;background:var(--cyan);opacity:.7;z-index:6;pointer-events:none"></div>
 <div id="hud" class="hidden">
   <div class="hud-box hud-left">
     <div class="label" id="hMode">RING RUN</div>
     <div class="big" id="hTime">0.0</div>
     <div class="label" id="hRegion" style="margin-top:6px;color:var(--soft)"></div>
   </div>
-  <div class="hud-box hud-right">
+  <div class="hud-box hud-right" id="hudRight">
     <div class="row">SPD <b id="hSpd">0</b> km/h</div>
     <div class="row">MACH <b id="hMach">0.00</b></div>
     <div class="row">ALT <b id="hAlt">0</b> <span id="hAltUnit">m</span></div>
@@ -111,13 +121,15 @@
     <div class="bar"><i id="hFuel" style="background:linear-gradient(90deg,#7dff9b,#ffd166)"></i></div>
     <div class="label hidden" id="hBrake" style="margin-top:8px;color:#ffd166">AIRBRAKE</div>
   </div>
-  <div class="hud-box hud-rings">
+  <div class="hud-box hud-rings" id="hudRings">
     <span id="hRings">RINGS 0 / 20</span>
     <b id="hScore">SCORE 0</b>
   </div>
+  <div class="duel-tag hidden" id="dTag1" style="top:150px"></div>
+  <div class="duel-tag hidden" id="dTag2" style="top:calc(50% + 12px)"></div>
   <div id="hArrow" class="hidden"><div class="wrap" id="hArrowWrap"><svg viewBox="0 0 46 26"><path d="M2 3 L44 13 L2 23 L12 13 Z"/></svg><span id="hDist"></span></div></div>
   <div id="hMsg"></div>
-  <div class="hud-box hud-bottom">S/W pitch · A/D roll · Shift/Ctrl throttle · X airbrake · Space afterburner · C camera · P pause · R restart · M menu</div>
+  <div class="hud-box hud-bottom" id="hudBottom">S/W pitch · A/D roll · Shift/Ctrl throttle · X airbrake · Space afterburner · C camera · P pause · R restart · M menu</div>
 </div>
 
 <div id="menu" class="overlay">
@@ -133,11 +145,25 @@
     <div class="modes">
       <button class="mode-card" id="modeRun" aria-pressed="true" type="button"><b>Ring Run</b><small>Fly 20 rings in a course as fast as you can. Your best time is saved.</small></button>
       <button class="mode-card" id="modeFree" aria-pressed="false" type="button"><b>Free Flight</b><small>Rings appear ahead of you for 2 minutes. Combo bonus for quick rings. Your best score is saved.</small></button>
-      <button class="mode-card" id="modeSpace" aria-pressed="false" type="button"><b>Space Launch</b><small>Launch from Earth and fly the route Moon → Venus → Mars → Saturn → Jupiter. Each stop scores points and refuels you. Your best route score is saved.</small></button>
+      <button class="mode-card" id="modeDuel" aria-pressed="false" type="button"><b>Duel · two pilots</b><small>One screen, two jets. P1: W/S A/D Shift Ctrl Space X. P2: arrows, Right Shift, Right Ctrl, Num 0, Num . First to fly all 20 rings wins.</small></button>
+      <button class="mode-card" id="modeNet" aria-pressed="false" type="button"><b>Duel online · with a friend</b><small>Create a room and send the 6-letter code to your friend, or type their code. You each fly on your own screen. First to fly all 20 rings wins.</small></button>
+      <button class="mode-card" id="modeSpace" aria-pressed="false" type="button"><b>Space Launch</b><small>Launch from Earth and fly the route Moon → Venus → Mars → Saturn → Jupiter → Milky Way. Each stop scores points and refuels you. Your best route score is saved.</small></button>
     </div>
     <div class="dest-row hidden" id="destRow">
       <div class="section-label" style="margin-top:12px">START AT (THEN THE REST OF THE ROUTE)</div>
       <div class="dest-buttons" id="destButtons"></div>
+    </div>
+
+    <div class="net-row hidden" id="netRow">
+      <div class="section-label" style="margin-top:12px">ONLINE · PLAY WITH A FRIEND</div>
+      <div class="net-idle" id="netIdle">
+        <button class="btn-small" id="netCreate" type="button">CREATE ROOM</button>
+        <input class="net-input" id="netCode" maxlength="6" placeholder="ROOM CODE" autocomplete="off" aria-label="Room code">
+        <button class="btn-small" id="netJoin" type="button">JOIN</button>
+      </div>
+      <div class="net-code hidden" id="netCodeBox"></div>
+      <button class="btn-small hidden" id="netStart" type="button">START RACE</button>
+      <p class="net-info" id="netInfo" role="status"></p>
     </div>
 
     <div class="actions">
@@ -182,6 +208,7 @@
   </div>
 </div>
 
+<script src="multiplayer-config.js"></script>
 <script type="module" src="jets.js"></script>
 </body>
 </html>
