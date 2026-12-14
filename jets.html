@@ -82,7 +82,7 @@
     .modes{grid-template-columns:1fr}
   }
   .tag{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.16em;color:#03101f;background:#ffd166;border-radius:4px;padding:2px 6px;margin-bottom:6px}
-  .dest-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .dest-buttons{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
   .dest-btn{appearance:none;text-align:left;color:var(--ink);background:#0d1d37;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;font-weight:900;letter-spacing:.1em;min-height:44px}
   .dest-btn small{display:block;font-weight:600;letter-spacing:.02em;color:var(--dim);font-size:12px;margin-top:3px}
   .dest-btn[aria-pressed="true"]{border-color:var(--cyan);background:#10284a}
@@ -104,7 +104,7 @@
   <div class="hud-box hud-right">
     <div class="row">SPD <b id="hSpd">0</b> km/h</div>
     <div class="row">MACH <b id="hMach">0.00</b></div>
-    <div class="row">ALT <b id="hAlt">0</b> m</div>
+    <div class="row">ALT <b id="hAlt">0</b> <span id="hAltUnit">m</span></div>
     <div class="label" style="margin-top:8px">THROTTLE</div>
     <div class="bar"><i id="hThr"></i></div>
     <div class="label hidden" id="hBrake" style="margin-top:8px;color:#ffd166">AIRBRAKE</div>
@@ -131,15 +131,11 @@
     <div class="modes">
       <button class="mode-card" id="modeRun" aria-pressed="true" type="button"><b>Ring Run</b><small>Fly 20 rings in a course as fast as you can. Your best time is saved.</small></button>
       <button class="mode-card" id="modeFree" aria-pressed="false" type="button"><b>Free Flight</b><small>Rings appear ahead of you for 2 minutes. Combo bonus for quick rings. Your best score is saved.</small></button>
-      <button class="mode-card" id="modeSpace" aria-pressed="false" type="button"><b>Space Launch</b><small>Climb out of the atmosphere and fly to a planet. Best time per destination is saved.</small></button>
+      <button class="mode-card" id="modeSpace" aria-pressed="false" type="button"><b>Space Launch</b><small>Climb out of the atmosphere and fly to one of five worlds. Best time per destination is saved.</small></button>
     </div>
     <div class="dest-row hidden" id="destRow">
       <div class="section-label" style="margin-top:12px">DESTINATION</div>
-      <div class="dest-buttons">
-        <button class="dest-btn" type="button" aria-pressed="true">MOON <small>≈ 2,600 km</small></button>
-        <button class="dest-btn" type="button" aria-pressed="false">MARS <small>≈ 7,200 km</small></button>
-        <button class="dest-btn" type="button" aria-pressed="false">JUPITER <small>≈ 15,000 km</small></button>
-      </div>
+      <div class="dest-buttons" id="destButtons"></div>
     </div>
 
     <div class="actions">
