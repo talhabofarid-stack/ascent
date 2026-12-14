@@ -107,6 +107,8 @@
     <div class="row">ALT <b id="hAlt">0</b> <span id="hAltUnit">m</span></div>
     <div class="label" style="margin-top:8px">THROTTLE</div>
     <div class="bar"><i id="hThr"></i></div>
+    <div class="label" style="margin-top:8px">FUEL</div>
+    <div class="bar"><i id="hFuel" style="background:linear-gradient(90deg,#7dff9b,#ffd166)"></i></div>
     <div class="label hidden" id="hBrake" style="margin-top:8px;color:#ffd166">AIRBRAKE</div>
   </div>
   <div class="hud-box hud-rings">
@@ -131,10 +133,10 @@
     <div class="modes">
       <button class="mode-card" id="modeRun" aria-pressed="true" type="button"><b>Ring Run</b><small>Fly 20 rings in a course as fast as you can. Your best time is saved.</small></button>
       <button class="mode-card" id="modeFree" aria-pressed="false" type="button"><b>Free Flight</b><small>Rings appear ahead of you for 2 minutes. Combo bonus for quick rings. Your best score is saved.</small></button>
-      <button class="mode-card" id="modeSpace" aria-pressed="false" type="button"><b>Space Launch</b><small>Climb out of the atmosphere and fly to one of five worlds. Best time per destination is saved.</small></button>
+      <button class="mode-card" id="modeSpace" aria-pressed="false" type="button"><b>Space Launch</b><small>Launch from Earth and fly the route Moon → Venus → Mars → Saturn → Jupiter. Each stop scores points and refuels you. Your best route score is saved.</small></button>
     </div>
     <div class="dest-row hidden" id="destRow">
-      <div class="section-label" style="margin-top:12px">DESTINATION</div>
+      <div class="section-label" style="margin-top:12px">START AT (THEN THE REST OF THE ROUTE)</div>
       <div class="dest-buttons" id="destButtons"></div>
     </div>
 

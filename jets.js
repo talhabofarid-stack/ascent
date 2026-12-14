@@ -923,7 +923,11 @@ let nextRingIndex = 0;
 let lastRespawn = null;
 let jet = null;
 let airbrakeOn = false;
-const ctl = { pitch: 0, roll: 0 };   // smoothed control inputs (-1..1)
+let stopIdx = 0;          // Space Launch: index of the next planet on the route
+let routeScore = 0;
+let stopStart = 0;        // elapsed time when the current stop started
+let fuel = 100;           // Space Launch fuel, 0..100
+const ctl = { pitch: 0, roll: 0, pitchRate: 0, rollRate: 0 };   // rotation rates (rad/s) ease in and out, so the jet has weight
 
 const player = {
   q: new THREE.Quaternion(),
@@ -937,7 +941,7 @@ function resetPlayer(pos, q, speed) {
   player.q.copy(q);
   player.speed = speed;
   player.throttle = mode === 'space' ? 1 : 0.75;
-  ctl.pitch = 0; ctl.roll = 0;
+  ctl.pitch = 0; ctl.roll = 0; ctl.pitchRate = 0; ctl.rollRate = 0;
   if (jet) { jet.position.copy(pos); jet.quaternion.copy(q); }
   trailClear();
 }
@@ -975,6 +979,7 @@ function startFlight() {
     const up = UP.clone();
     resetPlayer(launch, quatFacing(up), Math.max(spec.minSpeed * 1.8, 110));
     lastRespawn = { pos: launch.clone(), q: quatFacing(up) };
+    stopIdx = destIndex; routeScore = 0; stopStart = 0; fuel = 100;
   }
   jet.visible = camMode !== 'cockpit';
   setState('countdown');
@@ -1071,22 +1076,19 @@ function finishFree() {
 }
 
 function finishSpace() {
-  const planet = planets[destIndex];
   const ms = Math.round(elapsed * 1000);
   const best = loadBest();
   best.space = best.space || {};
-  const key = planet.id;
-  best.space[key] = best.space[key] || {};
-  const prev = best.space[key][JETS[selected].id];
-  const isBest = prev == null || ms < prev;
-  if (isBest) { best.space[key][JETS[selected].id] = ms; saveBest(best); }
+  const prev = best.space[JETS[selected].id];
+  const isBest = prev == null || routeScore > prev;
+  if (isBest) { best.space[JETS[selected].id] = routeScore; saveBest(best); }
   setState('done');
   showHud(false);
-  document.getElementById('doneEyebrow').textContent = 'SPACE LAUNCH COMPLETE';
-  document.getElementById('doneTitle').textContent = `Arrived at ${planet.name}`;
+  document.getElementById('doneEyebrow').textContent = 'SPACE ROUTE COMPLETE';
+  document.getElementById('doneTitle').textContent = `${routeScore} pts`;
   document.getElementById('doneBody').innerHTML =
-    `${JETS[selected].name} · ${(ms / 1000).toFixed(1)} s<br>` +
-    (isBest ? '<b>New best for this destination</b>' : `Best: <b>${((prev) / 1000).toFixed(1)} s</b>`);
+    `${JETS[selected].name} · ${planets.length - destIndex} stop${planets.length - destIndex === 1 ? '' : 's'} in ${(ms / 1000).toFixed(1)} s<br>` +
+    (isBest ? '<b>New best route score</b>' : `Best: <b>${prev} pts</b>`);
 }
 
 // ---------- flight model ----------
@@ -1098,9 +1100,12 @@ function flyStep(dt) {
   // Controls: S / Down = nose up, W / Up = nose down, D / Right = roll right, A / Left = roll left
   const pitchIn = (held('KeyS') || held('ArrowDown') ? 1 : 0) - (held('KeyW') || held('ArrowUp') ? 1 : 0);
   const rollIn = (held('KeyD') || held('ArrowRight') ? 1 : 0) - (held('KeyA') || held('ArrowLeft') ? 1 : 0);
-  ctl.pitch += (pitchIn - ctl.pitch) * (1 - Math.exp(-dt * 5.5));
-  ctl.roll += (rollIn - ctl.roll) * (1 - Math.exp(-dt * 4.5));
-  const boost = held('Space');
+  // Rates ease toward the stick position with a lag (about 0.45 s for roll, 0.35 s for pitch)
+  ctl.pitch = pitchIn; ctl.roll = rollIn;
+  ctl.pitchRate += (pitchIn * spec.pitchRate * 0.8 - ctl.pitchRate) * (1 - Math.exp(-dt / 0.35));
+  ctl.rollRate += (rollIn * spec.rollRate * 0.75 - ctl.rollRate) * (1 - Math.exp(-dt / 0.45));
+  const fuelOk = mode !== 'space' || fuel > 0;
+  const boost = held('Space') && fuelOk;
   airbrakeOn = held('KeyX');
   if (held('ShiftLeft') || held('ShiftRight')) p.throttle = Math.min(1, p.throttle + dt * 0.7);
   if (held('ControlLeft') || held('ControlRight')) p.throttle = Math.max(0, p.throttle - dt * 0.7);
@@ -1109,23 +1114,23 @@ function flyStep(dt) {
   let right = bodyRight(p.q, v2);
   const sf = clamp(0.55 + 0.45 * p.speed / spec.maxSpeed, 0.55, 1);
 
-  if (Math.abs(ctl.pitch) > 0.002) p.q.premultiply(axisQuat(right, ctl.pitch * spec.pitchRate * sf * dt));
-  if (Math.abs(ctl.roll) > 0.002) p.q.premultiply(axisQuat(fwd, ctl.roll * spec.rollRate * dt));
+  if (Math.abs(ctl.pitchRate) > 0.001) p.q.premultiply(axisQuat(right, ctl.pitchRate * sf * dt));
+  if (Math.abs(ctl.rollRate) > 0.001) p.q.premultiply(axisQuat(fwd, ctl.rollRate * dt));
 
   fwd.set(0, 0, 1).applyQuaternion(p.q);
   right = bodyRight(p.q, v2);
   let bank = Math.asin(clamp(right.y, -1, 1));
   if (assistOn) {
-    const level = 1 - clamp(Math.abs(ctl.roll) * 4, 0, 1);
+    const level = 1 - clamp(Math.abs(ctl.roll) * 3, 0, 1);
     if (level > 0) {
-      p.q.premultiply(axisQuat(fwd, bank * 0.8 * level * dt));
+      p.q.premultiply(axisQuat(fwd, bank * 0.6 * level * dt));
       fwd.set(0, 0, 1).applyQuaternion(p.q);
       right = bodyRight(p.q, v2);
       bank = Math.asin(clamp(right.y, -1, 1));
     }
   }
   // Bank turns the nose (coordinated turn)
-  p.q.premultiply(axisQuat(UP, bank * spec.yawGain * 0.5 * dt));
+  p.q.premultiply(axisQuat(UP, bank * spec.yawGain * 0.42 * dt));
 
   if (p.speed < spec.minSpeed) {
     fwd.set(0, 0, 1).applyQuaternion(p.q);
@@ -1139,7 +1144,8 @@ function flyStep(dt) {
   const alt = p.pos.y - surfaceY(p.pos.x, p.pos.z);
   const air = clamp(1 - (alt - 300) / 1000, 0, 1);
 
-  const thrust = p.throttle * spec.accel * (boost ? 1.5 : 1);
+  const thrust = fuelOk ? p.throttle * spec.accel * (boost ? 1.5 : 1) : 0;
+  if (mode === 'space') fuel = Math.max(0, fuel - (p.throttle * 0.35 + (boost ? 0.9 : 0)) * dt);
   const drag = spec.accel * Math.pow(p.speed / spec.maxSpeed, 2) * (0.25 + 0.75 * air);
   p.speed += (thrust - drag - 14 * fwd.y * air) * dt;
   if (airbrakeOn) p.speed -= (p.speed * 2.4 + 30) * dt;
@@ -1186,14 +1192,23 @@ function checkRings(from) {
   }
 }
 
+// Each planet on the route is a stop: arrive to score points and refuel.
 function checkArrival() {
-  const planet = planets[destIndex];
-  if (planet.c.distanceTo(player.pos) < planet.r + 40) finishSpace();
+  const planet = planets[stopIdx];
+  if (!planet || planet.c.distanceTo(player.pos) >= planet.r + 40) return;
+  const pts = Math.max(100, 1000 - Math.round((elapsed - stopStart) * 4));
+  routeScore += pts;
+  stopStart = elapsed;
+  fuel = 100;
+  stopIdx++;
+  if (stopIdx >= planets.length) { finishSpace(); return; }
+  const next = planets[stopIdx].name.replace(/^the /, '');
+  flashMsg(`${planet.name.replace(/^the /, '').toUpperCase()} REACHED`, `+${pts} pts · refuelled · next: ${next}`, 2400);
 }
 
 // ---------- targets ----------
 function currentTarget() {
-  if (mode === 'space') return planets[destIndex];
+  if (mode === 'space') return planets[stopIdx] || null;
   if (mode === 'run') return rings.find(r => !r.passed && !r.dead) || null;
   let best = null, bestD = Infinity;
   for (const r of rings) {
@@ -1262,8 +1277,11 @@ function updateHud(force) {
   setText('hAltUnit', alt >= 10000 ? 'km' : 'm');
   $('hThr').style.width = Math.round(player.throttle * 100) + '%';
   $('hBrake').classList.toggle('hidden', !airbrakeOn);
-  if (mode === 'space') setText('hMode', `SPACE · TO ${planets[destIndex].name.replace(/^the /, '').toUpperCase()}`);
-  else setText('hMode', mode === 'run' ? 'RING RUN' : 'FREE FLIGHT');
+  $('hFuel').style.width = (mode === 'space' ? Math.round(fuel) : 100) + '%';
+  if (mode === 'space') {
+    const pl = planets[Math.min(stopIdx, planets.length - 1)];
+    setText('hMode', `ROUTE · STOP ${stopIdx - destIndex + 1}/${planets.length - destIndex} · TO ${pl.name.replace(/^the /, '').toUpperCase()}`);
+  } else setText('hMode', mode === 'run' ? 'RING RUN' : 'FREE FLIGHT');
   setText('hTime', mode === 'free' ? Math.max(0, freeLeft).toFixed(0) : elapsed.toFixed(1));
   if (mode === 'run') {
     setText('hRings', `RINGS ${passedCount} / ${RUN_RINGS}`);
@@ -1272,9 +1290,9 @@ function updateHud(force) {
     setText('hRings', `RINGS ${passedCount}`);
     setText('hScore', `SCORE ${score}`);
   } else {
-    const planet = planets[destIndex];
-    setText('hRings', `DIST ${(Math.max(0, planet.c.distanceTo(player.pos) - planet.r) / 1000).toFixed(1)} km`);
-    setText('hScore', `ALT ${alt.toLocaleString('en-US')} m`);
+    const pl = planets[Math.min(stopIdx, planets.length - 1)];
+    setText('hRings', `DIST ${(Math.max(0, pl.c.distanceTo(player.pos) - pl.r) / 1000).toFixed(1)} km`);
+    setText('hScore', `${routeScore} PTS`);
   }
   setText('hRegion', mode === 'space' && alt > SPACE_ALT ? 'OUTER SPACE' : regionName(player.pos.x, player.pos.z));
 
@@ -1498,7 +1516,8 @@ function frame() {
       const fwd = v1.set(0, 0, 1).applyQuaternion(player.q);
       return { state, mode, selected, destIndex, elapsed, passedCount, score, speed: player.speed, pos: player.pos.toArray(),
         fwd: fwd.toArray(), right: bodyRight(player.q, new THREE.Vector3()).toArray(),
-        surf: surfaceY(player.pos.x, player.pos.z), rings: rings.length, camMode, assistOn, airbrakeOn, quality, throttle: player.throttle };
+        surf: surfaceY(player.pos.x, player.pos.z), rings: rings.length, camMode, assistOn, airbrakeOn, quality, throttle: player.throttle,
+        stop: stopIdx, routeScore, fuel };
     },
     start(index, m, dest) { if (dest != null) setDest(dest); setMode(m); setJet(index); startFlight(); },
     setMode,
