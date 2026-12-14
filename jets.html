@@ -36,6 +36,10 @@
   #lockBox.locked{border-color:#ff5a5a;box-shadow:0 0 12px #ff5a5a88}
   #lockLabel{position:absolute;left:0;top:-20px;font:900 11px var(--font);letter-spacing:.12em;color:#ffd166;white-space:nowrap}
   #lockBox.locked #lockLabel{color:#ff8a8a}
+  #pipper{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid rgba(125,255,155,.85);border-radius:50%;transition:left .05s linear,top .05s linear}
+  #pipper::after{content:"";position:absolute;left:4px;top:4px;width:4px;height:4px;border-radius:50%;background:#7dff9b}
+  #pipper.lead{border-color:#ff5a5a}
+  #pipper.lead::after{background:#ff5a5a}
   #dogMarks{position:fixed;inset:0;pointer-events:none}
   .dmark{position:absolute;left:0;top:0;will-change:transform}
   .dmark::before{content:"";position:absolute;left:-6px;top:-6px;width:12px;height:12px;border:2px solid #ff5a5a;transform:rotate(45deg)}
@@ -145,6 +149,7 @@
   <div id="hArrow" class="hidden"><div class="wrap" id="hArrowWrap"><svg viewBox="0 0 46 26"><path d="M2 3 L44 13 L2 23 L12 13 Z"/></svg><span id="hDist"></span></div></div>
   <div id="hMsg"></div>
   <div id="reticle" class="hidden"></div>
+  <div id="pipper" class="hidden"></div>
   <div id="lockBox" class="hidden"><span id="lockLabel">ACQUIRING</span></div>
   <div id="dogMarks" class="hidden"></div>
   <div class="hud-box hud-bottom" id="hudBottom">S/W pitch · A/D roll · Shift/Ctrl throttle · X airbrake · Space afterburner · C camera · P pause · R restart · M menu</div>
