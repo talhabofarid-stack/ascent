@@ -1082,7 +1082,7 @@ function startFlight() {
     lastRespawn = { pos: launch.clone(), q: quatFacing(up) };
     stopIdx = destIndex; routeScore = 0; stopStart = 0; fuel = 100;
   }
-  if (!isDog()) { applyWeather('clear'); if (carrierGroup) carrierGroup.visible = false; }
+  if (!isDog()) { applyWeather('clear'); if (carrierGroup) carrierGroup.visible = false; setDogHud(false); }
   jet.visible = camMode !== 'cockpit';
   setState('countdown');
   showHud(true);
@@ -2032,7 +2032,7 @@ function setDogOpt(kind, value) {
   if (kind === 'loc') dogLocation = value; else dogWeather = value;
   for (const b of document.querySelectorAll(`[data-${kind}]`)) b.setAttribute('aria-pressed', String(b.dataset[kind] === value));
 }
-const BOTTOM_DOG = 'S/W pitch · A/D roll · Shift/Ctrl throttle · F gun · Space afterburner · X airbrake · C camera · P pause · M menu';
+const BOTTOM_DOG = 'S/W pitch · A/D roll · Shift/Ctrl throttle · F gun (locks on) · Space afterburner · X airbrake · C camera · P pause · M menu';
 const dog = { hp: 100, kills: 0, total: 0, score: 0, enemies: [], bullets: [], gunCd: 0, done: false };
 const dogBulletGeo = new THREE.SphereGeometry(1.6, 6, 4);
 const dogPlayerMat = new THREE.MeshBasicMaterial({ color: 0xffe066 });
@@ -2054,7 +2054,7 @@ function makeTank() {
 function clearDogfight() {
   for (const E of dog.enemies) scene.remove(E.mesh);
   for (const b of dog.bullets) scene.remove(b.mesh);
-  dog.enemies = []; dog.bullets = []; dog.boss = null;
+  dog.enemies = []; dog.bullets = []; dog.boss = null; dog.lockE = null; dog.lockT = 0; dog.wasLocked = false;
   dog.hp = 100; dog.kills = 0; dog.total = 0; dog.score = 0; dog.gunCd = 0; dog.done = false;
 }
 
@@ -2128,6 +2128,8 @@ let dogFrozen = false; // test hook: holds the bomber still so aim can be checke
 function updateBoss(E, dt) {
   if (!dogFrozen) E.theta += dt * 0.12;
   const c = Math.cos(E.theta), s = Math.sin(E.theta);
+  E.vel = E.vel || new THREE.Vector3();
+  E.vel.set(-s, 0, c).multiplyScalar(dogFrozen ? 0 : E.R * 0.12);
   E.pos.set(E.center.x + c * E.R, E.h, E.center.z + s * E.R);
   E.mesh.position.copy(E.pos);
   E.mesh.quaternion.copy(quatFacing(dv1.set(-s, 0, c)));
@@ -2204,17 +2206,19 @@ function placeCarrier() {
 
 function spawnDogfight() {
   clearDogfight();
+  dog.assist = $('gunAssist').checked;
+  setDogHud(true);
   const base = player.pos.clone();
   if (mode === 'boss') { spawnEscorts(base, 4); spawnBoss(base); }
   else { spawnEscorts(base, DOG_JETS); spawnTanks(base, DOG_TANKS); }
   dog.total = dog.enemies.length;
 }
 
-function fireBullet(origin, velocity, owner) {
+function fireBullet(origin, velocity, owner, target = null) {
   const mesh = new THREE.Mesh(dogBulletGeo, owner === 'player' ? dogPlayerMat : dogEnemyMat);
   mesh.position.copy(origin);
   scene.add(mesh);
-  dog.bullets.push({ owner, mesh, pos: origin.clone(), prev: origin.clone(), vel: velocity.clone(), life: 2.2, dead: false });
+  dog.bullets.push({ owner, mesh, pos: origin.clone(), prev: origin.clone(), vel: velocity.clone(), life: 2.2, dead: false, target });
 }
 
 // Adds a small random spread so enemy shots are not perfect
@@ -2278,6 +2282,112 @@ function finishDogfight(outcome) {
   document.getElementById('doneBody').innerHTML = `${JETS[selected].name} · Kills: <b>${dog.kills} / ${dog.total}</b><br>Score: <b>${dog.score}</b>`;
 }
 
+// ---------- lock-on and target markers ----------
+// A target inside a narrow cone in front of the nose is locked after a short moment.
+// While locked, the gun leads the target and shots bend toward it.
+const ZERO_V = new THREE.Vector3();
+const LOCK_CONE = 0.985, LOCK_KEEP = 0.96, LOCK_RANGE = 2500, LOCK_TIME = 0.35;
+function targetPos(E) {
+  if (E.kind === 'boss') {
+    let best = null, bd = Infinity;
+    for (const w of E.weak) {
+      if (w.dead) continue;
+      const wp = w.off.clone().applyQuaternion(E.mesh.quaternion).add(E.pos);
+      const d = wp.distanceTo(player.pos);
+      if (d < bd) { bd = d; best = wp; }
+    }
+    return best || E.pos.clone();
+  }
+  return E.pos.clone();
+}
+function lockCos(E, minCos) {
+  const to = targetPos(E).sub(player.pos);
+  const d = to.length();
+  if (d > LOCK_RANGE || d < 1) return -1;
+  const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(player.q);
+  const c = to.dot(fwd) / d;
+  return c >= minCos ? c : -1;
+}
+function lockedTarget() {
+  return dog.assist && dog.lockE && dog.lockT >= LOCK_TIME ? dog.lockE : null;
+}
+function updateLock(dt) {
+  if (!dog.assist) { dog.lockE = null; dog.lockT = 0; return; }
+  let cur = dog.lockE;
+  if (cur && (cur.dead || lockCos(cur, LOCK_KEEP) < 0)) cur = null;
+  if (!cur) {
+    let best = null, bc = LOCK_CONE;
+    for (const E of dog.enemies) {
+      if (E.dead) continue;
+      const c = lockCos(E, LOCK_CONE);
+      if (c >= bc) { bc = c; best = E; }
+    }
+    cur = best;
+    dog.lockT = 0;
+  }
+  dog.lockE = cur;
+  if (cur) dog.lockT += dt;
+  const locked = !!lockedTarget();
+  if (locked && !dog.wasLocked) flashMsg('LOCKED', 'Gun assist on', 500);
+  dog.wasLocked = locked;
+}
+function setDogHud(on) {
+  for (const id of ['reticle', 'dogMarks']) $(id).classList.toggle('hidden', !on);
+  if (!on) $('lockBox').classList.add('hidden');
+}
+const markerPool = [];
+function markerEl(i) {
+  while (markerPool.length <= i) {
+    const m = document.createElement('div');
+    m.className = 'dmark';
+    const label = document.createElement('span');
+    m.appendChild(label);
+    $('dogMarks').appendChild(m);
+    markerPool.push(m);
+  }
+  return markerPool[i];
+}
+const projV = new THREE.Vector3();
+function screenOf(pos) {
+  // Returns screen position clamped to the edge, and whether the point is on screen
+  projV.copy(pos).project(camera);
+  const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+  const behind = fwd.dot(new THREE.Vector3().subVectors(pos, camera.position)) < 0;
+  let nx = projV.x, ny = projV.y;
+  if (behind) { nx = -nx; ny = -ny; }
+  const W = window.innerWidth, H = window.innerHeight, M = 40;
+  const x = (nx + 1) / 2 * W, y = (1 - ny) / 2 * H;
+  const inside = !behind && x >= M && x <= W - M && y >= M && y <= H - M;
+  return { x: clamp(x, M, W - M), y: clamp(y, M, H - M), inside };
+}
+function updateMarkers() {
+  let n = 0;
+  for (const E of dog.enemies) {
+    if (E.dead) continue;
+    const tp = targetPos(E);
+    const d = tp.distanceTo(player.pos);
+    if (d > 6000) continue;
+    const sc = screenOf(tp);
+    const m = markerEl(n++);
+    m.style.display = '';
+    m.style.transform = `translate(${sc.x}px, ${sc.y}px)`;
+    m.className = 'dmark' + (E.kind === 'boss' ? ' boss' : '') + (sc.inside ? '' : ' off') + (E === dog.lockE ? ' tgt' : '');
+    m.firstChild.textContent = d >= 1000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m';
+  }
+  for (let i = n; i < markerPool.length; i++) markerPool[i].style.display = 'none';
+  const lb = $('lockBox');
+  if (dog.lockE && !dog.lockE.dead) {
+    const sc = screenOf(targetPos(dog.lockE));
+    lb.style.left = sc.x + 'px';
+    lb.style.top = sc.y + 'px';
+    lb.classList.toggle('locked', !!lockedTarget());
+    $('lockLabel').textContent = lockedTarget() ? 'LOCKED' : 'ACQUIRING';
+    lb.classList.remove('hidden');
+  } else {
+    lb.classList.add('hidden');
+  }
+}
+
 function updateDogfight(dt) {
   lightFlash = Math.max(0, lightFlash - dt);
   if (weatherKey === 'storm') {
@@ -2289,11 +2399,21 @@ function updateDogfight(dt) {
   const p = player;
   // Gun
   dog.gunCd -= dt;
+  updateLock(dt);
   if (held('KeyF') && dog.gunCd <= 0) {
     dog.gunCd = 0.12;
-    const fwd = dv1.set(0, 0, 1).applyQuaternion(p.q);
-    fireBullet(dv2.copy(p.pos).addScaledVector(fwd, 8), dv3.copy(fwd).multiplyScalar(p.speed + 760), 'player');
+    const muzzle = new THREE.Vector3(0, 0, 1).applyQuaternion(p.q).multiplyScalar(8).add(p.pos);
+    const lk = lockedTarget();
+    let dir = new THREE.Vector3(0, 0, 1).applyQuaternion(p.q);
+    if (lk) {
+      // Lead the target: aim where it will be when the shot arrives
+      const tp = targetPos(lk);
+      const lead = tp.clone().addScaledVector(lk.vel || ZERO_V, tp.distanceTo(muzzle) / 760);
+      dir = lead.sub(muzzle).normalize();
+    }
+    fireBullet(muzzle, dir.multiplyScalar(p.speed + 760), 'player', lk);
   }
+  updateMarkers();
   // Enemies
   for (const E of dog.enemies) {
     if (E.dead) continue;
@@ -2304,6 +2424,12 @@ function updateDogfight(dt) {
   const steps = 2, h = dt / steps;
   for (const b of dog.bullets) {
     for (let s = 0; s < steps && !b.dead; s++) {
+      if (b.target && !b.target.dead) {
+        const sp = b.vel.length();
+        const to = targetPos(b.target).sub(b.pos);
+        if (to.lengthSq() > 1e-6) b.vel.lerp(to.normalize().multiplyScalar(sp), 1 - Math.exp(-h * 4));
+        b.vel.setLength(sp);
+      }
       b.prev.copy(b.pos);
       b.pos.addScaledVector(b.vel, h);
       b.mesh.position.copy(b.pos);
@@ -2464,7 +2590,8 @@ function frame() {
     duelRing: i => (rings[i] ? { c: rings[i].c.toArray(), n: rings[i].n.toArray() } : null),
     duelPlace: (i, pos, dir) => { const P = duel.p[i]; P.pos.set(...pos); P.q.copy(quatFacing(new THREE.Vector3(...dir))); P.speed = JETS[P.idx].minSpeed * 1.4; P.crashAt = -1; P.camInit = false; },
     duelSetNext: (i, n) => { duel.p[i].next = n; },
-    dogState: () => ({ hp: dog.hp, kills: dog.kills, total: dog.total, alive: dog.enemies.length, done: dog.done, bullets: dog.bullets.length, weakLeft: dog.boss ? dog.boss.weak.filter(w => !w.dead).length : -1, carrier: !!(carrierGroup && carrierGroup.visible), weather: weatherKey, sunVisible: sunSprite ? sunSprite.visible : null, starsVisible: stars.visible, player: { x: player.pos.x, y: player.pos.y, z: player.pos.z }, enemies: dog.enemies.map(E => ({ kind: E.kind, x: E.pos.x, y: E.pos.y, z: E.pos.z, hp: E.hp })) }),
+    dogState: () => ({ hp: dog.hp, kills: dog.kills, total: dog.total, alive: dog.enemies.length, done: dog.done, bullets: dog.bullets.length, weakLeft: dog.boss ? dog.boss.weak.filter(w => !w.dead).length : -1, carrier: !!(carrierGroup && carrierGroup.visible), weather: weatherKey, lock: dog.lockE ? (lockedTarget() ? 'locked' : 'acquiring') : 'none', assist: !!dog.assist, sunVisible: sunSprite ? sunSprite.visible : null, starsVisible: stars.visible, player: { x: player.pos.x, y: player.pos.y, z: player.pos.z }, enemies: dog.enemies.map(E => ({ kind: E.kind, x: E.pos.x, y: E.pos.y, z: E.pos.z, hp: E.hp })) }),
+    dogPlaceOff: (i, lx, ly, dz) => { const E = dog.enemies[i]; if (!E) return null; const tp = targetPos(E); player.pos.set(tp.x + lx, tp.y + ly, tp.z + dz); player.q.copy(quatFacing(Z_AXIS)); player.speed = 200; if (jet) { jet.position.copy(player.pos); jet.quaternion.copy(player.q); } return true; },
     dogKillAll: () => { for (const E of dog.enemies.slice()) if (!E.dead) killEnemy(E); },
     dogFreeze: (on) => { dogFrozen = !!on; },
     dogAimWeak: (k) => { const E = dog.boss; if (!E) return null; const live = E.weak.filter(w => !w.dead); if (!live.length) return null; const wp = live[k % live.length].off.clone().applyQuaternion(E.mesh.quaternion).add(E.pos); player.pos.set(wp.x, wp.y, wp.z - 260); player.q.copy(quatFacing(new THREE.Vector3().subVectors(wp, player.pos).normalize())); player.speed = 200; if (jet) { jet.position.copy(player.pos); jet.quaternion.copy(player.q); } return true; },

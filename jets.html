@@ -30,6 +30,19 @@
   .hud-rings{left:50%;top:66px;transform:translateX(-50%);display:flex;gap:18px;align-items:center}
   .hud-rings b{font-size:18px;font-variant-numeric:tabular-nums}
   .hud-rings{white-space:nowrap}
+  #reticle{position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:1px solid rgba(255,255,255,.7);border-radius:50%}
+  #reticle::after{content:"";position:absolute;left:7px;top:7px;width:2px;height:2px;background:#fff;border-radius:50%}
+  #lockBox{position:fixed;width:64px;height:64px;margin:-32px 0 0 -32px;border:2px solid #ffd166;border-radius:6px;transition:left .06s linear,top .06s linear}
+  #lockBox.locked{border-color:#ff5a5a;box-shadow:0 0 12px #ff5a5a88}
+  #lockLabel{position:absolute;left:0;top:-20px;font:900 11px var(--font);letter-spacing:.12em;color:#ffd166;white-space:nowrap}
+  #lockBox.locked #lockLabel{color:#ff8a8a}
+  #dogMarks{position:fixed;inset:0;pointer-events:none}
+  .dmark{position:absolute;left:0;top:0;will-change:transform}
+  .dmark::before{content:"";position:absolute;left:-6px;top:-6px;width:12px;height:12px;border:2px solid #ff5a5a;transform:rotate(45deg)}
+  .dmark.boss::before{border-color:#ff9d3d}
+  .dmark.off::before{border-color:#ffd166;transform:rotate(45deg) scale(.8)}
+  .dmark.tgt::before{border-color:#ffd166;width:16px;height:16px;left:-8px;top:-8px}
+  .dmark span{position:absolute;left:12px;top:-8px;font:700 11px var(--font);color:#ffd7d7;white-space:nowrap;text-shadow:0 1px 3px #000}
   #hArrow{position:absolute;left:50%;top:50%;width:0;height:0}
   #hArrow .wrap{position:absolute;transform:translate(-50%,-50%)}
   #hArrow svg{width:46px;height:26px;display:block;fill:#ffd166;filter:drop-shadow(0 0 6px #ffd166aa)}
@@ -131,6 +144,9 @@
   <div class="duel-tag hidden" id="dTag2" style="top:calc(50% + 12px)"></div>
   <div id="hArrow" class="hidden"><div class="wrap" id="hArrowWrap"><svg viewBox="0 0 46 26"><path d="M2 3 L44 13 L2 23 L12 13 Z"/></svg><span id="hDist"></span></div></div>
   <div id="hMsg"></div>
+  <div id="reticle" class="hidden"></div>
+  <div id="lockBox" class="hidden"><span id="lockLabel">ACQUIRING</span></div>
+  <div id="dogMarks" class="hidden"></div>
   <div class="hud-box hud-bottom" id="hudBottom">S/W pitch · A/D roll · Shift/Ctrl throttle · X airbrake · Space afterburner · C camera · P pause · R restart · M menu</div>
 </div>
 
@@ -167,6 +183,7 @@
         <button class="dest-btn" data-wx="storm" aria-pressed="false" type="button">HEAVY STORM<small>Grey, lightning</small></button>
       </div>
     </div>
+    <label class="toggle" style="margin:14px 0 0"><input type="checkbox" id="gunAssist" checked> Gun lock-on assist: locks the target in your sights and guides your shots</label>
     <div class="dest-row hidden" id="destRow">
       <div class="section-label" style="margin-top:12px">START AT (THEN THE REST OF THE ROUTE)</div>
       <div class="dest-buttons" id="destButtons"></div>
