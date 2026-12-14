@@ -735,11 +735,31 @@ function addNavLights(g, x, y, z, navs) {
   navs.push(red, green);
 }
 
+// Two-tone camouflage painted into vertex colours: mottled darker and sand patches on top, a lighter grey underside
+function camoPaint(geo, base, dark, sand) {
+  const pos = geo.attributes.position, nrm = geo.attributes.normal;
+  const col = new Float32Array(pos.count * 3);
+  const cLow = new THREE.Color(0xb9bec6), c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const v = Math.sin(y * 1.1 + z * 0.7) * Math.sin(x * 2.1 + z * 0.4) + 0.5 * Math.sin(x * 3.1 - y * 1.7 + z * 1.3);
+    c.copy(base);
+    if (v > 0.5) c.copy(dark); else if (v < -0.65) c.copy(sand);
+    if (nrm && nrm.getY(i) < -0.35) c.lerp(cLow, 0.85);
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return geo;
+}
+
 function buildJet(spec) {
   const s = spec.shape;
   const g = new THREE.Group();
   const navs = [];
   const body = new THREE.MeshStandardMaterial({ color: spec.color, metalness: 0.2, roughness: 0.4, side: THREE.DoubleSide });
+  const camo = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, metalness: 0.15, roughness: 0.5, side: THREE.DoubleSide });
+  const panelMat = new THREE.LineBasicMaterial({ color: 0x14181e, transparent: true, opacity: 0.5 });
+  const camoDark = new THREE.Color(spec.color).multiplyScalar(0.55), camoSand = new THREE.Color(0xa39a7a);
   const accent = new THREE.MeshStandardMaterial({ color: spec.accent, metalness: 0.15, roughness: 0.45, side: THREE.DoubleSide, emissive: spec.kind === 'delta' ? spec.accent : 0x000000, emissiveIntensity: spec.kind === 'delta' ? 0.25 : 0 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x14161b, metalness: 0.4, roughness: 0.5 });
   const glass = new THREE.MeshStandardMaterial({ color: 0x0b2a48, metalness: 0.6, roughness: 0.08, emissive: 0x06182c });
@@ -788,7 +808,7 @@ function buildJet(spec) {
     const fus = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 36);
     fus.rotateX(Math.PI / 2);
     fus.scale(1, 0.55, 1);
-    g.add(new THREE.Mesh(fus, body));
+    g.add(new THREE.Mesh(camoPaint(fus, new THREE.Color(spec.color), camoDark, camoSand), camo));
     const canopy = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), glass);
     canopy.scale.set(R * 0.55, R * 0.42, L * 0.16); canopy.position.set(0, R * 0.35, L * 0.2);
     g.add(canopy);
@@ -808,7 +828,7 @@ function buildJet(spec) {
   const profile = [[0.01, -L / 2], [R * 0.85, -L / 2 + 0.3], [R, -L * 0.22], [R * 1.05, 0], [R * 0.92, L * 0.22], [R * 0.6, L * 0.36], [R * 0.2, L * 0.46], [0.01, L / 2]];
   const fus = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 36);
   fus.rotateX(Math.PI / 2);
-  g.add(new THREE.Mesh(fus, body));
+  g.add(new THREE.Mesh(camoPaint(fus, new THREE.Color(spec.color), camoDark, camoSand), camo));
   // Air intakes on the flanks
   for (const side of [-1, 1]) {
     const intake = new THREE.Mesh(new THREE.BoxGeometry(R * 0.5, R * 0.7, L * 0.22), dark);
@@ -833,10 +853,16 @@ function buildJet(spec) {
   const wingGeo = new THREE.ShapeGeometry(wingShape);
   wingGeo.rotateX(Math.PI / 2);
   const wingY = -R * 0.12, wingZ = -L * 0.06;
-  const wingL = new THREE.Mesh(wingGeo, body), wingR = new THREE.Mesh(wingGeo, body);
+  camoPaint(wingGeo, new THREE.Color(spec.color), camoDark, camoSand);
+  const wingL = new THREE.Mesh(wingGeo, camo), wingR = new THREE.Mesh(wingGeo, camo);
   wingR.scale.x = -1;
   wingL.position.set(0, wingY, wingZ); wingR.position.set(0, wingY, wingZ);
   g.add(wingL, wingR);
+  // Panel lines on the wing outline, both sides
+  const edgeL = new THREE.LineSegments(new THREE.EdgesGeometry(wingGeo, 25), panelMat);
+  edgeL.position.set(0, wingY + 0.02, wingZ);
+  const edgeR = edgeL.clone(); edgeR.scale.x = -1;
+  g.add(edgeL, edgeR);
   addNavLights(g, span * 0.98, wingY + 0.05, wingZ + zLE - sw - tipC * 0.5, navs);
 
   // Tails
@@ -879,6 +905,9 @@ function buildJet(spec) {
     const flame = new THREE.Mesh(flameGeometry(R * 0.5, 3.4), flameMaterial());
     flame.position.set(x, 0, nozzleZ - 0.5);
     exhaust.add(flame);
+    const core = new THREE.Mesh(flameGeometry(R * 0.22, 2.0), new THREE.MeshBasicMaterial({ color: 0xfff1c9, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+    core.position.set(x, 0, nozzleZ - 0.5);
+    exhaust.add(core);
   }
   g.add(exhaust);
   g.userData = { exhaust, navs };
@@ -1067,9 +1096,11 @@ function startFlight() {
     applyWeather(dogWeather);
     if (dogLocation === 'carrier') {
       placeCarrier();
+      airfieldGroup.visible = false;
       resetPlayer(new THREE.Vector3(carrierSpot.x, 12, carrierSpot.z - 95), quatFacing(Z_AXIS), spec.minSpeed * 1.3);
     } else {
       if (carrierGroup) carrierGroup.visible = false;
+      airfieldGroup.visible = true;
       resetPlayer(new THREE.Vector3(0, 160, 0), quatFacing(Z_AXIS), spec.minSpeed * 1.6);
     }
     lastRespawn = { pos: player.pos.clone(), q: player.q.clone() };
@@ -1082,7 +1113,7 @@ function startFlight() {
     lastRespawn = { pos: launch.clone(), q: quatFacing(up) };
     stopIdx = destIndex; routeScore = 0; stopStart = 0; fuel = 100;
   }
-  if (!isDog()) { applyWeather('clear'); if (carrierGroup) carrierGroup.visible = false; setDogHud(false); }
+  if (!isDog()) { applyWeather('clear'); if (carrierGroup) carrierGroup.visible = false; airfieldGroup.visible = false; setDogHud(false); }
   jet.visible = camMode !== 'cockpit';
   setState('countdown');
   showHud(true);
@@ -2258,6 +2289,29 @@ function buildCarrier() {
   for (let i = 0; i < 8; i++) add(new THREE.BoxGeometry(1.6, 0.2, 14), lineM, 0, 8.15, -100 + i * 28);
   return g;
 }
+// Small airfield at the origin: runway, hangars and a control tower. Shown for the land base only.
+function buildAirfield() {
+  const g = new THREE.Group();
+  const asphalt = new THREE.MeshStandardMaterial({ color: 0x33373e, roughness: 0.95 });
+  const concrete = new THREE.MeshStandardMaterial({ color: 0x9aa0a8, roughness: 0.9 });
+  const hangarM = new THREE.MeshStandardMaterial({ color: 0x7b8290, roughness: 0.7, metalness: 0.15 });
+  const glassM = new THREE.MeshStandardMaterial({ color: 0x0b2a48, metalness: 0.6, roughness: 0.1 });
+  const lineM = new THREE.MeshBasicMaterial({ color: 0xf0f0f0 });
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+  const Y = 6.1;  // the launch pad is flat at height 6 within 260 m of the origin
+  add(new THREE.BoxGeometry(40, 0.3, 480), asphalt, 0, Y, 0);
+  for (let i = -5; i <= 5; i++) add(new THREE.BoxGeometry(1.2, 0.05, 16), lineM, 0, Y + 0.2, i * 40);
+  add(new THREE.BoxGeometry(70, 0.25, 40), concrete, -110, Y - 0.02, -40);
+  add(new THREE.BoxGeometry(40, 14, 50), hangarM, -110, Y + 7, -40);
+  add(new THREE.BoxGeometry(40, 14, 50), hangarM, -110, Y + 7, 40);
+  add(new THREE.BoxGeometry(8, 30, 8), concrete, 70, Y + 15, 150);
+  add(new THREE.BoxGeometry(14, 5, 14), glassM, 70, Y + 32, 150);
+  return g;
+}
+const airfieldGroup = buildAirfield();
+scene.add(airfieldGroup);
+airfieldGroup.visible = false;
+
 function placeCarrier() {
   if (!carrierGroup) {
     carrierSpot = findSeaSpot();
@@ -2397,7 +2451,7 @@ function updateLock(dt) {
   dog.wasLocked = locked;
 }
 function setDogHud(on) {
-  for (const id of ['reticle', 'dogMarks']) $(id).classList.toggle('hidden', !on);
+  for (const id of ['reticle', 'dogMarks', 'pipper']) $(id).classList.toggle('hidden', !on);
   if (!on) $('lockBox').classList.add('hidden');
 }
 const markerPool = [];
@@ -2427,11 +2481,15 @@ function screenOf(pos) {
 }
 function updateMarkers() {
   let n = 0;
-  for (const E of dog.enemies) {
-    if (E.dead) continue;
-    const tp = targetPos(E);
-    const d = tp.distanceTo(player.pos);
-    if (d > 6000) continue;
+  // Only the nearest 8 targets within 4 km get a marker, so the screen stays readable
+  const near = dog.enemies
+    .filter(E => !E.dead)
+    .map(E => ({ E, tp: targetPos(E) }))
+    .map(o => ({ ...o, d: o.tp.distanceTo(player.pos) }))
+    .filter(o => o.d <= 4000)
+    .sort((a, b) => a.d - b.d)
+    .slice(0, 8);
+  for (const { E, tp, d } of near) {
     const sc = screenOf(tp);
     const m = markerEl(n++);
     m.style.display = '';
@@ -2440,6 +2498,21 @@ function updateMarkers() {
     m.firstChild.textContent = d >= 1000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m';
   }
   for (let i = n; i < markerPool.length; i++) markerPool[i].style.display = 'none';
+  const pip = $('pipper');
+  {
+    const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(player.q);
+    let aimAt = player.pos.clone().addScaledVector(fwd, 900);
+    const lk = lockedTarget();
+    if (lk) {
+      const muzzle = player.pos.clone().addScaledVector(fwd, 8);
+      const tp = targetPos(lk);
+      aimAt = tp.clone().addScaledVector(lk.vel || ZERO_V, tp.distanceTo(muzzle) / 760);
+    }
+    const sc = screenOf(aimAt);
+    pip.style.left = sc.x + 'px';
+    pip.style.top = sc.y + 'px';
+    pip.classList.toggle('lead', !!lk);
+  }
   const lb = $('lockBox');
   if (dog.lockE && !dog.lockE.dead) {
     const sc = screenOf(targetPos(dog.lockE));
