@@ -29,6 +29,7 @@
   .hud-bottom{left:50%;bottom:18px;transform:translateX(-50%);text-align:center;font-size:12px;color:var(--soft);letter-spacing:.06em;white-space:nowrap}
   .hud-rings{left:50%;top:66px;transform:translateX(-50%);display:flex;gap:18px;align-items:center}
   .hud-rings b{font-size:18px;font-variant-numeric:tabular-nums}
+  .hud-rings{white-space:nowrap}
   #hArrow{position:absolute;left:50%;top:50%;width:0;height:0}
   #hArrow .wrap{position:absolute;transform:translate(-50%,-50%)}
   #hArrow svg{width:46px;height:26px;display:block;fill:#ffd166;filter:drop-shadow(0 0 6px #ffd166aa)}
@@ -81,6 +82,7 @@
     .home{top:10px;left:10px}
     .modes{grid-template-columns:1fr}
   }
+  @media (max-width:760px) and (max-height:520px){.hud-right{top:176px;bottom:auto}}
   .duel-tag{position:absolute;left:18px;background:#081326cc;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:800;letter-spacing:.05em;font-variant-numeric:tabular-nums}
   .tag{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.16em;color:#03101f;background:#ffd166;border-radius:4px;padding:2px 6px;margin-bottom:6px}
   .dest-buttons{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -117,7 +119,7 @@
     <div class="row">ALT <b id="hAlt">0</b> <span id="hAltUnit">m</span></div>
     <div class="label" style="margin-top:8px">THROTTLE</div>
     <div class="bar"><i id="hThr"></i></div>
-    <div class="label" style="margin-top:8px">FUEL</div>
+    <div class="label" style="margin-top:8px" id="hFuelLabel">FUEL</div>
     <div class="bar"><i id="hFuel" style="background:linear-gradient(90deg,#7dff9b,#ffd166)"></i></div>
     <div class="label hidden" id="hBrake" style="margin-top:8px;color:#ffd166">AIRBRAKE</div>
   </div>
@@ -146,8 +148,24 @@
       <button class="mode-card" id="modeRun" aria-pressed="true" type="button"><b>Ring Run</b><small>Fly 20 rings in a course as fast as you can. Your best time is saved.</small></button>
       <button class="mode-card" id="modeFree" aria-pressed="false" type="button"><b>Free Flight</b><small>Rings appear ahead of you for 2 minutes. Combo bonus for quick rings. Your best score is saved.</small></button>
       <button class="mode-card" id="modeDuel" aria-pressed="false" type="button"><b>Duel · two pilots</b><small>One screen, two jets. P1: W/S A/D Shift Ctrl Space X. P2: arrows, Right Shift, Right Ctrl, Num 0, Num . First to fly all 20 rings wins.</small></button>
+      <button class="mode-card" id="modeDog" aria-pressed="false" type="button"><b>Dogfight</b><small>Take off from the open sky. Shoot down 6 enemy jets and 6 tanks with the gun (F). They shoot back, so watch your hull. Clear them all to win.</small></button>
+      <button class="mode-card" id="modeBoss" aria-pressed="false" type="button"><b>Boss fight</b><small>A heavy bomber with three red engines and 4 escort jets. Shoot the engines to bring it down. The armour does not break. Set the start location and weather below.</small></button>
       <button class="mode-card" id="modeNet" aria-pressed="false" type="button"><b>Duel online · with a friend</b><small>Create a room and send the 6-letter code to your friend, or type their code. You each fly on your own screen. First to fly all 20 rings wins.</small></button>
       <button class="mode-card" id="modeSpace" aria-pressed="false" type="button"><b>Space Launch</b><small>Launch from Earth and fly the route Moon → Venus → Mars → Saturn → Jupiter → Milky Way. Each stop scores points and refuels you. Your best route score is saved.</small></button>
+    </div>
+    <div class="dest-row hidden" id="dogRow">
+      <div class="section-label" style="margin-top:12px">START LOCATION</div>
+      <div class="dest-buttons">
+        <button class="dest-btn" data-loc="base" aria-pressed="true" type="button">LAND BASE<small>Take off from the airfield</small></button>
+        <button class="dest-btn" data-loc="carrier" aria-pressed="false" type="button">CARRIER AT SEA<small>Launch from a deck at sea</small></button>
+      </div>
+      <div class="section-label" style="margin-top:12px">WEATHER</div>
+      <div class="dest-buttons">
+        <button class="dest-btn" data-wx="clear" aria-pressed="true" type="button">CLEAR DAY<small>Full sun</small></button>
+        <button class="dest-btn" data-wx="sunset" aria-pressed="false" type="button">SUNSET<small>Low warm light</small></button>
+        <button class="dest-btn" data-wx="night" aria-pressed="false" type="button">NIGHT OPS<small>Dark, short range</small></button>
+        <button class="dest-btn" data-wx="storm" aria-pressed="false" type="button">HEAVY STORM<small>Grey, lightning</small></button>
+      </div>
     </div>
     <div class="dest-row hidden" id="destRow">
       <div class="section-label" style="margin-top:12px">START AT (THEN THE REST OF THE ROUTE)</div>
