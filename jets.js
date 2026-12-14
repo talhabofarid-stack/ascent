@@ -2025,7 +2025,7 @@ $('netStart').addEventListener('click', () => {
 
 // ---------- dogfight: take off, shoot down enemy jets and tanks, keep your hull ----------
 // F fires the gun. Enemy jets chase and shoot. Tanks stay put and shoot when you are close.
-const DOG_JETS = 6, DOG_TANKS = 6;
+const DOG_JETS = 6, DOG_TANKS = 6, DOG_BUNKERS = 4, DOG_BOATS = 3;
 let dogWeather = 'clear', dogLocation = 'base';
 function isDog(m = mode) { return m === 'dogfight' || m === 'boss'; }
 function setDogOpt(kind, value) {
@@ -2068,6 +2068,70 @@ function landSpots(c, minD, maxD) {
     }
   }
   return out;
+}
+
+// Sea spots for boats (any water, not only deep sea)
+function seaSpots(c, minD, maxD) {
+  const out = [];
+  for (let x = -WORLD_HALF + 300; x <= WORLD_HALF - 300; x += 250) {
+    for (let z = -WORLD_HALF + 300; z <= WORLD_HALF - 300; z += 250) {
+      const d = Math.hypot(x - c.x, z - c.z);
+      if (d < minD || d > maxD || groundH(x, z) > -1) continue;
+      out.push({ x, z });
+    }
+  }
+  return out;
+}
+function shuffled(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+// Ground defence: a bunker with a gun. Stays put and fires when you come close.
+function makeBunker() {
+  const g = new THREE.Group();
+  const stone = new THREE.MeshStandardMaterial({ color: 0x6b6557, roughness: 0.95 });
+  const sand = new THREE.MeshStandardMaterial({ color: 0x9b8b64, roughness: 1 });
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+  add(new THREE.BoxGeometry(16, 5, 16), stone, 0, 2.5, 0);
+  add(new THREE.BoxGeometry(18, 1.2, 18), sand, 0, 5.6, 0);
+  const barrel = add(new THREE.CylinderGeometry(0.6, 0.6, 9, 6), stone, 0, 6.5, 6);
+  barrel.rotation.x = Math.PI / 2;
+  return g;
+}
+// Warship or landing craft at sea. Stays in place and fires when you come close.
+function makeBoat() {
+  const g = new THREE.Group();
+  const hullM = new THREE.MeshStandardMaterial({ color: 0x4a5560, roughness: 0.7 });
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+  add(new THREE.BoxGeometry(12, 3, 26), hullM, 0, 0.5, 0);
+  add(new THREE.BoxGeometry(7, 4, 8), hullM, 0, 4.5, -4);
+  const gun = add(new THREE.CylinderGeometry(0.5, 0.5, 8, 6), hullM, 0, 6, 6);
+  gun.rotation.x = Math.PI / 2;
+  return g;
+}
+function spawnStatic(kind, spots, n, makeFn, hp, r, y, cdBase) {
+  for (const sp of spots.slice(0, n)) {
+    const mesh = makeFn();
+    mesh.position.set(sp.x, y(sp), sp.z);
+    mesh.rotation.y = Math.random() * Math.PI * 2;
+    scene.add(mesh);
+    dog.enemies.push({ kind, mesh, pos: mesh.position, hp, r, cd: cdBase + Math.random() * 2, dead: false });
+  }
+}
+function spawnBunkers(base, n) {
+  let spots = landSpots(base, 800, 3000);
+  spawnStatic('bunker', shuffled(spots), n, makeBunker, 4, 11, sp => surfaceY(sp.x, sp.z), 1.5);
+}
+function spawnBoats(base, n) {
+  const spots = shuffled(seaSpots(base, 700, 3000));
+  // Keep boats apart from each other
+  const picked = [];
+  for (const sp of spots) {
+    if (picked.length >= n) break;
+    if (picked.every(p => Math.hypot(p.x - sp.x, p.z - sp.z) > 500)) picked.push(sp);
+  }
+  spawnStatic('boat', picked, n, makeBoat, 3, 13, () => 1, 1.5);
 }
 
 function spawnEscorts(base, n) {
@@ -2210,7 +2274,7 @@ function spawnDogfight() {
   setDogHud(true);
   const base = player.pos.clone();
   if (mode === 'boss') { spawnEscorts(base, 4); spawnBoss(base); }
-  else { spawnEscorts(base, DOG_JETS); spawnTanks(base, DOG_TANKS); }
+  else { spawnEscorts(base, DOG_JETS); spawnTanks(base, DOG_TANKS); spawnBunkers(base, DOG_BUNKERS); spawnBoats(base, DOG_BOATS); }
   dog.total = dog.enemies.length;
 }
 
@@ -2232,8 +2296,9 @@ function killEnemy(E) {
   E.hp = 0;
   scene.remove(E.mesh);
   dog.kills++;
-  dog.score += E.kind === 'boss' ? 1500 : E.kind === 'jet' ? 300 : 150;
-  flashMsg(E.kind === 'jet' ? 'JET DOWN' : E.kind === 'boss' ? 'BOMBER DOWN' : 'TANK DESTROYED', `${dog.kills} / ${dog.total}`, 900);
+  dog.score += E.kind === 'boss' ? 1500 : E.kind === 'jet' ? 300 : E.kind === 'bunker' || E.kind === 'boat' ? 200 : 150;
+  const label = { jet: 'JET DOWN', boss: 'BOMBER DOWN', tank: 'TANK DESTROYED', bunker: 'BUNKER DESTROYED', boat: 'BOAT SUNK' }[E.kind];
+  flashMsg(label, `${dog.kills} / ${dog.total}`, 900);
 }
 
 function updateEnemyJet(E, dt) {
