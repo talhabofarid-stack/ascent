@@ -148,7 +148,8 @@ function adaptQuality(rawDt) {
 }
 
 // Lights: hemisphere sky light and a sun with soft shadows that follow the aircraft
-scene.add(new THREE.HemisphereLight(0xdbeeff, 0x52703a, 1.15));
+const hemiLight = new THREE.HemisphereLight(0xdbeeff, 0x52703a, 1.15);
+scene.add(hemiLight);
 const sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -176,6 +177,40 @@ const skyMesh = (() => {
   return m;
 })();
 
+// ---------- weather presets (Dogfight and Boss fight only) ----------
+const WEATHER = {
+  clear:  { top: 0x1a4f8f, mid: 0x7fb6e6, low: 0xd6ebfb, hemi: 0xdbeeff, ground: 0x52703a, hemiI: 1.15, sun: 0xfff1dc, sunI: 2.4, fog: 0xa9cde9, fogNear: 800, fogFar: 6500, sprite: true, stars: false },
+  sunset: { top: 0x2b2f6b, mid: 0xe07a4f, low: 0xffc08a, hemi: 0xffd2a8, ground: 0x4a4a3a, hemiI: 1.0, sun: 0xffa860, sunI: 2.0, fog: 0xe8a57a, fogNear: 600, fogFar: 5200, sprite: true, stars: false },
+  night:  { top: 0x02040c, mid: 0x0c1d3a, low: 0x18284a, hemi: 0x6a86c4, ground: 0x1a2a2a, hemiI: 0.55, sun: 0x9bb4ff, sunI: 0.35, fog: 0x0a1730, fogNear: 450, fogFar: 3600, sprite: false, stars: true },
+  storm:  { top: 0x3a424e, mid: 0x6b7682, low: 0x7f8894, hemi: 0xbfc8d4, ground: 0x3d4a3a, hemiI: 0.9, sun: 0xdfe6ee, sunI: 0.6, fog: 0x6b7682, fogNear: 260, fogFar: 2400, sprite: false, stars: false },
+};
+let weather = WEATHER.clear, weatherKey = 'clear';
+let lightFlash = 0, lightningIn = 4;
+let sunSprite = null;
+function paintSky(topHex, midHex, lowHex) {
+  const geo = skyMesh.geometry;
+  const pos = geo.attributes.position, cols = geo.attributes.color.array;
+  const top = new THREE.Color(topHex), mid = new THREE.Color(midHex), low = new THREE.Color(lowHex), c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i) / 4000;
+    if (y > 0) c.copy(mid).lerp(top, Math.min(1, y * 1.7));
+    else c.copy(mid).lerp(low, Math.min(1, -y * 5));
+    cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b;
+  }
+  geo.attributes.color.needsUpdate = true;
+}
+function applyWeather(key) {
+  const W = WEATHER[key] || WEATHER.clear;
+  weatherKey = key in WEATHER ? key : 'clear';
+  weather = W;
+  paintSky(W.top, W.mid, W.low);
+  hemiLight.color.set(W.hemi); hemiLight.groundColor.set(W.ground); hemiLight.intensity = W.hemiI;
+  sun.color.set(W.sun); sun.intensity = W.sunI;
+  scene.fog.color.set(W.fog);
+  if (sunSprite) sunSprite.visible = W.sprite;
+  lightFlash = 0; lightningIn = 4;
+}
+
 // Sun glow sprite
 {
   const cv = document.createElement('canvas'); cv.width = cv.height = 256;
@@ -187,6 +222,7 @@ const skyMesh = (() => {
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
   sprite.scale.set(1800, 1800, 1);
   sprite.position.copy(SUN_DIR).multiplyScalar(30000);
+  sunSprite = sprite;
   scene.add(sprite);
 }
 
@@ -1004,7 +1040,7 @@ function setJet(index) {
 function startFlight() {
   if (online) return;
   if (mode === 'duel') { startDuel(); return; }
-  $('hudBottom').textContent = BOTTOM_SINGLE;
+  $('hudBottom').textContent = isDog() ? BOTTOM_DOG : BOTTOM_SINGLE;
   $('duelDivider').classList.add('hidden');
   $('dTag1').classList.add('hidden');
   $('dTag2').classList.add('hidden');
@@ -1026,6 +1062,18 @@ function startFlight() {
     resetPlayer(new THREE.Vector3(0, 90, 0), quatFacing(Z_AXIS), spec.minSpeed * 1.4);
     lastRespawn = { pos: player.pos.clone(), q: player.q.clone() };
     for (let i = 0; i < 4; i++) spawnFreeRing();
+  } else if (isDog()) {
+    // Dogfight and boss fight: start over the land base, or on a carrier deck at sea
+    applyWeather(dogWeather);
+    if (dogLocation === 'carrier') {
+      placeCarrier();
+      resetPlayer(new THREE.Vector3(carrierSpot.x, 12, carrierSpot.z - 95), quatFacing(Z_AXIS), spec.minSpeed * 1.3);
+    } else {
+      if (carrierGroup) carrierGroup.visible = false;
+      resetPlayer(new THREE.Vector3(0, 160, 0), quatFacing(Z_AXIS), spec.minSpeed * 1.6);
+    }
+    lastRespawn = { pos: player.pos.clone(), q: player.q.clone() };
+    spawnDogfight();
   } else {
     // Space Launch: straight up from the flat launch pad at the origin
     const launch = new THREE.Vector3(0, surfaceY(0, 0) + 3, 0);
@@ -1034,6 +1082,7 @@ function startFlight() {
     lastRespawn = { pos: launch.clone(), q: quatFacing(up) };
     stopIdx = destIndex; routeScore = 0; stopStart = 0; fuel = 100;
   }
+  if (!isDog()) { applyWeather('clear'); if (carrierGroup) carrierGroup.visible = false; }
   jet.visible = camMode !== 'cockpit';
   setState('countdown');
   showHud(true);
@@ -1069,6 +1118,7 @@ function flashMsg(text, sub, ms = 1100) {
 
 function crash(reason) {
   if (state !== 'play') return;
+  if (isDog()) { finishDogfight('crash'); return; }
   setState('crash');
   shake = 0.6;
   document.getElementById('flash').classList.add('on');
@@ -1302,6 +1352,9 @@ function updateCamera(dt) {
 
 // Atmosphere: sky and fog fade to space as the rocket climbs
 function updateAtmosphere() {
+  // Planets and the galaxy are kilometres away; in combat they would show as fake discs through the fog, so hide them
+  for (const p of planets) p.group.visible = !isDog();
+  if (isDog()) { skyMesh.visible = true; stars.visible = weather.stars; stars.material.opacity = weather.stars ? 0.9 : 0; scene.fog.near = weather.fogNear; scene.fog.far = weather.fogFar; return 0; }
   if (mode === 'duel') { skyMesh.visible = true; stars.visible = false; scene.fog.near = 800; scene.fog.far = 7000; return 0; }
   const surf = surfaceY(player.pos.x, player.pos.z);
   const alt = player.pos.y - surf;
@@ -1332,15 +1385,19 @@ function updateHud(force) {
   setText('hAltUnit', alt >= 10000 ? 'km' : 'm');
   $('hThr').style.width = Math.round(player.throttle * 100) + '%';
   $('hBrake').classList.toggle('hidden', !airbrakeOn);
-  $('hFuel').style.width = (mode === 'space' ? Math.round(fuel) : 100) + '%';
+  $('hFuel').style.width = (isDog() ? Math.round(dog.hp) : mode === 'space' ? Math.round(fuel) : 100) + '%';
+  $('hFuelLabel').textContent = isDog() ? 'HULL' : 'FUEL';
   if (mode === 'space') {
     const pl = planets[Math.min(stopIdx, planets.length - 1)];
     setText('hMode', `ROUTE · STOP ${stopIdx - destIndex + 1}/${planets.length - destIndex} · TO ${pl.name.replace(/^the /, '').toUpperCase()}`);
-  } else setText('hMode', mode === 'run' ? 'RING RUN' : 'FREE FLIGHT');
+  } else setText('hMode', mode === 'run' ? 'RING RUN' : mode === 'boss' ? 'BOSS FIGHT' : isDog() ? 'DOGFIGHT' : 'FREE FLIGHT');
   setText('hTime', mode === 'free' ? Math.max(0, freeLeft).toFixed(0) : elapsed.toFixed(1));
   if (mode === 'run') {
     setText('hRings', `RINGS ${passedCount} / ${RUN_RINGS}`);
     setText('hScore', `GATE ${Math.min(passedCount + 1, RUN_RINGS)}`);
+  } else if (isDog()) {
+    setText('hRings', mode === 'boss' ? `ENGINES ${dog.boss ? dog.boss.weak.filter(w => !w.dead).length : 0} / 3 · KILLS ${dog.kills}/${dog.total}` : `KILLS ${dog.kills} / ${dog.total}`);
+    setText('hScore', `${dog.score} PTS`);
   } else if (mode === 'free') {
     setText('hRings', `RINGS ${passedCount}`);
     setText('hScore', `SCORE ${score}`);
@@ -1404,6 +1461,9 @@ function setMode(m) {
   netMenu = false;
   mode = m;
   $('modeNet').setAttribute('aria-pressed', 'false');
+  $('modeDog').setAttribute('aria-pressed', String(m === 'dogfight'));
+  $('modeBoss').setAttribute('aria-pressed', String(m === 'boss'));
+  $('dogRow').classList.toggle('hidden', !isDog(m));
   $('netRow').classList.add('hidden');
   $('startBtn').classList.remove('hidden');
   $('modeRun').setAttribute('aria-pressed', String(m === 'run'));
@@ -1453,13 +1513,17 @@ window.addEventListener('keyup', e => keys.delete(e.code));
 window.addEventListener('blur', () => keys.clear());
 
 function resume() { setState('play'); showHud(true); }
-function goMenu() { stopOnline(); setState('menu'); showHud(false); $('hArrow').classList.add('hidden'); $('duelDivider').classList.add('hidden'); }
+function goMenu() { stopOnline(); clearDogfight(); setState('menu'); showHud(false); $('hArrow').classList.add('hidden'); $('duelDivider').classList.add('hidden'); }
 
 $('startBtn').addEventListener('click', () => startFlight());
 $('modeRun').addEventListener('click', () => setMode('run'));
 $('modeFree').addEventListener('click', () => setMode('free'));
 $('modeSpace').addEventListener('click', () => setMode('space'));
 $('modeDuel').addEventListener('click', () => setMode('duel'));
+$('modeDog').addEventListener('click', () => setMode('dogfight'));
+$('modeBoss').addEventListener('click', () => setMode('boss'));
+for (const b of document.querySelectorAll('[data-loc]')) b.addEventListener('click', () => setDogOpt('loc', b.dataset.loc));
+for (const b of document.querySelectorAll('[data-wx]')) b.addEventListener('click', () => setDogOpt('wx', b.dataset.wx));
 $('assistToggle').addEventListener('change', e => { assistOn = e.target.checked; });
 $('resumeBtn').addEventListener('click', resume);
 $('pauseRestart').addEventListener('click', () => startFlight());
@@ -1959,6 +2023,317 @@ $('netStart').addEventListener('click', () => {
   if (online && online.seat === 1 && online.status === 'ready' && !online.startAsk) { online.startAsk = true; updateNetUi(); }
 });
 
+// ---------- dogfight: take off, shoot down enemy jets and tanks, keep your hull ----------
+// F fires the gun. Enemy jets chase and shoot. Tanks stay put and shoot when you are close.
+const DOG_JETS = 6, DOG_TANKS = 6;
+let dogWeather = 'clear', dogLocation = 'base';
+function isDog(m = mode) { return m === 'dogfight' || m === 'boss'; }
+function setDogOpt(kind, value) {
+  if (kind === 'loc') dogLocation = value; else dogWeather = value;
+  for (const b of document.querySelectorAll(`[data-${kind}]`)) b.setAttribute('aria-pressed', String(b.dataset[kind] === value));
+}
+const BOTTOM_DOG = 'S/W pitch · A/D roll · Shift/Ctrl throttle · F gun · Space afterburner · X airbrake · C camera · P pause · M menu';
+const dog = { hp: 100, kills: 0, total: 0, score: 0, enemies: [], bullets: [], gunCd: 0, done: false };
+const dogBulletGeo = new THREE.SphereGeometry(1.6, 6, 4);
+const dogPlayerMat = new THREE.MeshBasicMaterial({ color: 0xffe066 });
+const dogEnemyMat = new THREE.MeshBasicMaterial({ color: 0xff5a5a });
+const dogTint = { color: 0x7a2424, accent: 0x222222 };
+const dv1 = new THREE.Vector3(), dv2 = new THREE.Vector3(), dv3 = new THREE.Vector3(), dv4 = new THREE.Vector3();
+
+function makeTank() {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: 0x4b5a2a, roughness: 0.8 });
+  const hull = new THREE.Mesh(new THREE.BoxGeometry(10, 3, 6), mat); hull.position.y = 1.5; g.add(hull);
+  const turret = new THREE.Mesh(new THREE.BoxGeometry(5, 2.2, 4), mat); turret.position.y = 4.1; g.add(turret);
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 7, 6), mat);
+  barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 4.1, 5); g.add(barrel);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+
+function clearDogfight() {
+  for (const E of dog.enemies) scene.remove(E.mesh);
+  for (const b of dog.bullets) scene.remove(b.mesh);
+  dog.enemies = []; dog.bullets = []; dog.boss = null;
+  dog.hp = 100; dog.kills = 0; dog.total = 0; dog.score = 0; dog.gunCd = 0; dog.done = false;
+}
+
+function landSpots(c, minD, maxD) {
+  const out = [];
+  for (let x = -WORLD_HALF + 300; x <= WORLD_HALF - 300; x += 250) {
+    for (let z = -WORLD_HALF + 300; z <= WORLD_HALF - 300; z += 250) {
+      const d = Math.hypot(x - c.x, z - c.z);
+      if (d < minD || d > maxD || groundH(x, z) < 4) continue;
+      out.push({ x, z });
+    }
+  }
+  return out;
+}
+
+function spawnEscorts(base, n) {
+  for (let i = 0; i < n; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 1400 + Math.random() * 1600;
+    const x = clamp(base.x + Math.cos(ang) * dist, -WORLD_HALF + 200, WORLD_HALF - 200);
+    const z = clamp(base.z + Math.sin(ang) * dist, -WORLD_HALF + 200, WORLD_HALF - 200);
+    const mesh = buildJet({ ...JETS[0], ...dogTint });
+    mesh.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    const pos = new THREE.Vector3(x, surfaceY(x, z) + 220 + Math.random() * 120, z);
+    const vel = new THREE.Vector3(-Math.sin(ang), 0, Math.cos(ang)).multiplyScalar(110);
+    scene.add(mesh);
+    dog.enemies.push({ kind: 'jet', mesh, pos, vel, hp: 2, r: 16, cd: 1 + Math.random() * 2, dead: false });
+  }
+}
+
+// Tanks always stand on land, so they never end up in the sea
+function spawnTanks(base, n) {
+  let spots = landSpots(base, 700, 2600);
+  if (spots.length < n) spots = landSpots(base, 200, 4000);
+  for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; }
+  for (const sp of spots.slice(0, n)) {
+    const mesh = makeTank();
+    mesh.position.set(sp.x, surfaceY(sp.x, sp.z) + 1, sp.z);
+    mesh.rotation.y = Math.random() * Math.PI * 2;
+    scene.add(mesh);
+    dog.enemies.push({ kind: 'tank', mesh, pos: mesh.position, hp: 3, r: 9, cd: 1 + Math.random() * 2, dead: false });
+  }
+}
+
+// Bomber: flying wing with three red engines. The body is armour; only the engines take damage.
+function makeBomber() {
+  const g = new THREE.Group();
+  const m = new THREE.MeshStandardMaterial({ color: 0x2e3440, roughness: 0.6, metalness: 0.2 });
+  const add = (geo, mat, x, y, z) => { const mesh = new THREE.Mesh(geo, mat); mesh.position.set(x, y, z); mesh.castShadow = true; g.add(mesh); return mesh; };
+  add(new THREE.BoxGeometry(64, 1.6, 40), m, 0, 0, 0);
+  add(new THREE.BoxGeometry(22, 5, 44), m, 0, 1.6, 2);
+  const weakM = new THREE.MeshBasicMaterial({ color: 0xff3b3b });
+  const offs = [new THREE.Vector3(-22, -1, -6), new THREE.Vector3(22, -1, -6), new THREE.Vector3(0, 3, -24)];  // tail engine
+  const weak = offs.map(off => ({ off, r: 9, hp: 10, dead: false, mesh: add(new THREE.SphereGeometry(5, 8, 6), weakM, off.x, off.y, off.z) }));
+  return { group: g, weak };
+}
+
+function spawnBoss(base) {
+  const fwd = dv1.set(0, 0, 1).applyQuaternion(player.q); fwd.y = 0; fwd.normalize();
+  const center = new THREE.Vector3(base.x, 0, base.z).addScaledVector(fwd, 1600);
+  const { group, weak } = makeBomber();
+  const h = 520, R = 1100;
+  const E = { kind: 'boss', mesh: group, pos: new THREE.Vector3(center.x + R, h, center.z), center, theta: 0, R, h, weak, hp: 1, r: 40, cd: 2, dead: false };
+  group.position.copy(E.pos);
+  scene.add(group);
+  dog.enemies.push(E);
+  dog.boss = E;
+}
+
+let dogFrozen = false; // test hook: holds the bomber still so aim can be checked
+function updateBoss(E, dt) {
+  if (!dogFrozen) E.theta += dt * 0.12;
+  const c = Math.cos(E.theta), s = Math.sin(E.theta);
+  E.pos.set(E.center.x + c * E.R, E.h, E.center.z + s * E.R);
+  E.mesh.position.copy(E.pos);
+  E.mesh.quaternion.copy(quatFacing(dv1.set(-s, 0, c)));
+  E.cd -= dt;
+  const aim = dv2.subVectors(player.pos, E.pos);
+  const dist = aim.length();
+  if (dist < 1800 && E.cd <= 0) {
+    E.cd = 2.2;
+    fireBullet(E.pos, spreadDir(aim.normalize(), 0.03).multiplyScalar(420), 'enemy');
+  }
+}
+
+// Closest distance (squared) from point p to the segment a-b. Bullets move far per frame,
+// so checking the whole path keeps fast shots from tunnelling through small targets.
+function segDistSq(a, b, p) {
+  const ab = new THREE.Vector3().subVectors(b, a);
+  const len2 = ab.lengthSq();
+  const t = len2 > 0 ? clamp(new THREE.Vector3().subVectors(p, a).dot(ab) / len2, 0, 1) : 0;
+  return new THREE.Vector3().copy(a).addScaledVector(ab, t).distanceToSquared(p);
+}
+
+// Returns true when the bullet was stopped by the bomber
+function hitBoss(E, b) {
+  for (const w of E.weak) {
+    if (w.dead) continue;
+    const wp = w.off.clone().applyQuaternion(E.mesh.quaternion).add(E.pos);
+    if (segDistSq(b.prev, b.pos, wp) > w.r * w.r) continue;
+    w.hp -= 1; b.dead = true;
+    if (w.hp <= 0) {
+      w.dead = true; w.mesh.visible = false;
+      const left = E.weak.filter(x => !x.dead).length;
+      flashMsg(left ? 'ENGINE DESTROYED' : 'BOMBER DOWN', `${left} engine${left === 1 ? '' : 's'} left`, 900);
+      if (left === 0) killEnemy(E);
+    }
+    return true;
+  }
+  // Armour protects the fuselage core only. The engines sit out on the wings and can be reached.
+  if (segDistSq(b.prev, b.pos, E.pos) < 12 * 12) { b.dead = true; flashMsg('ARMOUR', 'Hit the red engines', 500); return true; }
+  return false;
+}
+
+// Carrier at sea: the deck is 260 m long, 60 m wide, with its bow along +Z.
+let carrierGroup = null, carrierSpot = null;
+function findSeaSpot() {
+  for (let r = 1200; r < WORLD_HALF - 900; r += 150) {
+    for (let k = 0; k < 24; k++) {
+      const a = k / 24 * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r;
+      if ([[0, 0], [110, 0], [-110, 0], [0, 130], [0, -130]].every(([dx, dz]) => groundH(x + dx, z + dz) < -12)) return { x, z };
+    }
+  }
+  return { x: -3150, z: 0 };
+}
+function buildCarrier() {
+  const g = new THREE.Group();
+  const hullM = new THREE.MeshStandardMaterial({ color: 0x59606a, roughness: 0.7 });
+  const deckM = new THREE.MeshStandardMaterial({ color: 0x3b4048, roughness: 0.9 });
+  const lineM = new THREE.MeshBasicMaterial({ color: 0xf2f2f2 });
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+  add(new THREE.BoxGeometry(50, 12, 240), hullM, 0, -3, 0);
+  add(new THREE.BoxGeometry(60, 2, 260), deckM, 0, 7, 0);       // deck top at y = 8
+  add(new THREE.BoxGeometry(14, 22, 30), hullM, -22, 19, -20);  // island
+  for (let i = 0; i < 8; i++) add(new THREE.BoxGeometry(1.6, 0.2, 14), lineM, 0, 8.15, -100 + i * 28);
+  return g;
+}
+function placeCarrier() {
+  if (!carrierGroup) {
+    carrierSpot = findSeaSpot();
+    carrierGroup = buildCarrier();
+    scene.add(carrierGroup);
+  }
+  carrierGroup.position.set(carrierSpot.x, 0, carrierSpot.z);
+  carrierGroup.visible = true;
+}
+
+function spawnDogfight() {
+  clearDogfight();
+  const base = player.pos.clone();
+  if (mode === 'boss') { spawnEscorts(base, 4); spawnBoss(base); }
+  else { spawnEscorts(base, DOG_JETS); spawnTanks(base, DOG_TANKS); }
+  dog.total = dog.enemies.length;
+}
+
+function fireBullet(origin, velocity, owner) {
+  const mesh = new THREE.Mesh(dogBulletGeo, owner === 'player' ? dogPlayerMat : dogEnemyMat);
+  mesh.position.copy(origin);
+  scene.add(mesh);
+  dog.bullets.push({ owner, mesh, pos: origin.clone(), prev: origin.clone(), vel: velocity.clone(), life: 2.2, dead: false });
+}
+
+// Adds a small random spread so enemy shots are not perfect
+function spreadDir(dir, amount) {
+  return dv4.set((Math.random() - 0.5) * amount, (Math.random() - 0.5) * amount, (Math.random() - 0.5) * amount).add(dir).normalize().clone();
+}
+
+function killEnemy(E) {
+  if (E.dead) return;
+  E.dead = true;
+  E.hp = 0;
+  scene.remove(E.mesh);
+  dog.kills++;
+  dog.score += E.kind === 'boss' ? 1500 : E.kind === 'jet' ? 300 : 150;
+  flashMsg(E.kind === 'jet' ? 'JET DOWN' : E.kind === 'boss' ? 'BOMBER DOWN' : 'TANK DESTROYED', `${dog.kills} / ${dog.total}`, 900);
+}
+
+function updateEnemyJet(E, dt) {
+  const speed = 110;
+  const toP = dv1.subVectors(player.pos, E.pos);
+  const dist = toP.length();
+  const want = dv2.copy(toP).normalize();
+  if (dist < 700) want.applyAxisAngle(UP, 0.9);            // close: turn and circle
+  if (E.pos.y - surfaceY(E.pos.x, E.pos.z) < 120) want.y += 0.6; // do not dive into the ground
+  want.normalize();
+  E.vel.lerp(want.multiplyScalar(speed), 1 - Math.exp(-dt * 1.1));
+  E.vel.setLength(speed);
+  E.pos.addScaledVector(E.vel, dt);
+  E.pos.y = Math.max(E.pos.y, surfaceY(E.pos.x, E.pos.z) + 60);
+  E.pos.x = clamp(E.pos.x, -WORLD_HALF + 100, WORLD_HALF - 100);
+  E.pos.z = clamp(E.pos.z, -WORLD_HALF + 100, WORLD_HALF - 100);
+  E.mesh.position.copy(E.pos);
+  E.mesh.quaternion.copy(quatFacing(E.vel));
+  // Fire when the player is roughly in front and in range
+  const fwd = dv3.copy(E.vel).normalize();
+  const aim = dv1.subVectors(player.pos, E.pos).normalize();
+  if (dist < 1400 && E.cd <= 0 && fwd.dot(aim) > 0.93) {
+    E.cd = 1.8;
+    fireBullet(E.pos, spreadDir(aim, 0.05).multiplyScalar(420), 'enemy');
+  }
+}
+
+function updateTank(E, dt) {
+  if (E.cd > 0) return;
+  const dist = E.pos.distanceTo(player.pos);
+  if (dist > 1000) return;
+  E.cd = 2.4;
+  const aim = dv1.subVectors(player.pos, E.pos).normalize();
+  E.mesh.rotation.y = Math.atan2(aim.x, aim.z);
+  const muzzle = dv2.copy(E.pos).add(dv3.set(0, 4, 0));
+  fireBullet(muzzle, spreadDir(aim, 0.03).multiplyScalar(380), 'enemy');
+}
+
+function finishDogfight(outcome) {
+  if (dog.done) return;
+  dog.done = true;
+  setState('done');
+  showHud(false);
+  document.getElementById('doneEyebrow').textContent = mode === 'boss' ? 'BOSS FIGHT' : 'DOGFIGHT';
+  document.getElementById('doneTitle').textContent = outcome === 'win' ? 'Mission complete' : outcome === 'crash' ? 'Crashed' : 'Shot down';
+  document.getElementById('doneBody').innerHTML = `${JETS[selected].name} · Kills: <b>${dog.kills} / ${dog.total}</b><br>Score: <b>${dog.score}</b>`;
+}
+
+function updateDogfight(dt) {
+  lightFlash = Math.max(0, lightFlash - dt);
+  if (weatherKey === 'storm') {
+    lightningIn -= dt;
+    if (lightningIn <= 0) { lightningIn = 3 + Math.random() * 5; lightFlash = 0.22; }
+  }
+  hemiLight.intensity = weather.hemiI + (lightFlash > 0 ? 2.2 : 0);
+  if (dog.done) return;
+  const p = player;
+  // Gun
+  dog.gunCd -= dt;
+  if (held('KeyF') && dog.gunCd <= 0) {
+    dog.gunCd = 0.12;
+    const fwd = dv1.set(0, 0, 1).applyQuaternion(p.q);
+    fireBullet(dv2.copy(p.pos).addScaledVector(fwd, 8), dv3.copy(fwd).multiplyScalar(p.speed + 760), 'player');
+  }
+  // Enemies
+  for (const E of dog.enemies) {
+    if (E.dead) continue;
+    E.cd -= dt;
+    if (E.kind === 'boss') updateBoss(E, dt); else if (E.kind === 'jet') updateEnemyJet(E, dt); else updateTank(E, dt);
+  }
+  // Bullets: move in two steps so fast shots do not skip targets
+  const steps = 2, h = dt / steps;
+  for (const b of dog.bullets) {
+    for (let s = 0; s < steps && !b.dead; s++) {
+      b.prev.copy(b.pos);
+      b.pos.addScaledVector(b.vel, h);
+      b.mesh.position.copy(b.pos);
+      b.life -= h;
+      if (b.life <= 0 || b.pos.y < surfaceY(b.pos.x, b.pos.z)) { b.dead = true; break; }
+      if (b.owner === 'player') {
+        for (const E of dog.enemies) {
+          if (E.dead) continue;
+          if (E.kind === 'boss') { if (hitBoss(E, b)) break; continue; }
+          if (segDistSq(b.prev, b.pos, E.pos) > E.r * E.r) continue;
+          E.hp -= 1;
+          if (E.hp <= 0) killEnemy(E);
+          b.dead = true;
+          break;
+        }
+      } else if (p.pos.distanceToSquared(b.pos) < 12 * 12) {
+        dog.hp = Math.max(0, dog.hp - 6);
+        shake = Math.max(shake, 0.35);
+        b.dead = true;
+        flashMsg('HIT', `HULL ${Math.round(dog.hp)}%`, 500);
+      }
+    }
+    if (b.dead) scene.remove(b.mesh);
+  }
+  dog.bullets = dog.bullets.filter(b => !b.dead);
+  dog.enemies = dog.enemies.filter(E => !E.dead);
+  if (dog.hp <= 0) finishDogfight('shot');
+  else if (dog.enemies.length === 0 && dog.kills > 0) finishDogfight('win');
+}
+
 // ---------- main loop ----------
 const clock = new THREE.Clock();
 const sunTarget = new THREE.Vector3();
@@ -1994,6 +2369,7 @@ function frame() {
       prevPos.copy(player.pos);
       flyStep(dt);
       if (state === 'play') checkRings(prevPos);
+      if (state === 'play' && isDog()) updateDogfight(dt);
       if (state === 'play' && mode === 'space') checkArrival();
       if (state === 'play' && mode === 'free') {
         for (const r of rings) if (!r.passed && r.c.distanceTo(player.pos) > 500) { r.dead = true; ringGroup.remove(r.mesh); }
@@ -2088,6 +2464,11 @@ function frame() {
     duelRing: i => (rings[i] ? { c: rings[i].c.toArray(), n: rings[i].n.toArray() } : null),
     duelPlace: (i, pos, dir) => { const P = duel.p[i]; P.pos.set(...pos); P.q.copy(quatFacing(new THREE.Vector3(...dir))); P.speed = JETS[P.idx].minSpeed * 1.4; P.crashAt = -1; P.camInit = false; },
     duelSetNext: (i, n) => { duel.p[i].next = n; },
+    dogState: () => ({ hp: dog.hp, kills: dog.kills, total: dog.total, alive: dog.enemies.length, done: dog.done, bullets: dog.bullets.length, weakLeft: dog.boss ? dog.boss.weak.filter(w => !w.dead).length : -1, carrier: !!(carrierGroup && carrierGroup.visible), weather: weatherKey, sunVisible: sunSprite ? sunSprite.visible : null, starsVisible: stars.visible, player: { x: player.pos.x, y: player.pos.y, z: player.pos.z }, enemies: dog.enemies.map(E => ({ kind: E.kind, x: E.pos.x, y: E.pos.y, z: E.pos.z, hp: E.hp })) }),
+    dogKillAll: () => { for (const E of dog.enemies.slice()) if (!E.dead) killEnemy(E); },
+    dogFreeze: (on) => { dogFrozen = !!on; },
+    dogAimWeak: (k) => { const E = dog.boss; if (!E) return null; const live = E.weak.filter(w => !w.dead); if (!live.length) return null; const wp = live[k % live.length].off.clone().applyQuaternion(E.mesh.quaternion).add(E.pos); player.pos.set(wp.x, wp.y, wp.z - 260); player.q.copy(quatFacing(new THREE.Vector3().subVectors(wp, player.pos).normalize())); player.speed = 200; if (jet) { jet.position.copy(player.pos); jet.quaternion.copy(player.q); } return true; },
+    dogPlace: (i) => { const E = dog.enemies[i]; if (!E) return null; player.pos.set(E.pos.x, E.pos.y + 120, E.pos.z - 260); player.q.copy(quatFacing(new THREE.Vector3().subVectors(E.pos, player.pos).normalize())); player.speed = 200; if (jet) { jet.position.copy(player.pos); jet.quaternion.copy(player.q); } return true; },
     netState: () => (online ? { code: online.code, seat: online.seat, status: online.status, raceStarted: online.raceStarted, winner: online.winner, remoteJ: online.remote && online.remote.j, err: online.err } : null),
     camera: () => camera.position.toArray(),
     fwdCam: () => camera.getWorldDirection(new THREE.Vector3()).toArray(),
