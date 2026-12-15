@@ -690,6 +690,8 @@
         let hangarTurntable = null;
 
         const enemies = [];
+        const allies = [];
+        let allyTimer = 1.5;
         const projectiles = [];
         const particles = [];
         const wingTrails = [];
@@ -1000,6 +1002,7 @@
                 worldGroup.remove(worldGroup.children[0]);
             }
             enemies.length = 0;
+            allies.length = 0;
             projectiles.length = 0;
             particles.length = 0;
             wingTrails.length = 0;
@@ -1586,20 +1589,18 @@
                     if (keys['KeyW'] || keys['ArrowUp']) drive += 1;
                     if (keys['KeyS'] || keys['ArrowDown']) drive -= 0.7;
                 }
-                let strafe = 0;
+                // A/D turn the body, W/S walk along it; the mouse only moves the camera and aim
                 if (!gameState.repairing) {
-                    if (keys['KeyA'] || keys['ArrowLeft']) strafe -= 1;
-                    if (keys['KeyD'] || keys['ArrowRight']) strafe += 1;
+                    if (keys['KeyA'] || keys['ArrowLeft']) player.rot.y += dt * 2.4;
+                    if (keys['KeyD'] || keys['ArrowRight']) player.rot.y -= dt * 2.4;
                 }
-                player.turretYaw = -mouse.ndcX * Math.PI * 1.25;
+                player.turretYaw = player.rot.y - mouse.ndcX * Math.PI * 0.7;
                 player.turretPitch = THREE.MathUtils.clamp(mouse.ndcY * 0.45, -0.35, 0.45);
-                player.rot.y = player.turretYaw;
 
                 const fwd = new THREE.Vector3(-Math.sin(player.rot.y), 0, -Math.cos(player.rot.y));
-                const right = new THREE.Vector3(Math.cos(player.rot.y), 0, -Math.sin(player.rot.y));
-                const moveVec = new THREE.Vector3().addScaledVector(fwd, drive).addScaledVector(right, strafe);
+                const moveVec = new THREE.Vector3().addScaledVector(fwd, drive);
                 if (moveVec.lengthSq() > 0) moveVec.normalize();
-                player.speed = moveVec.lengthSq() > 0 ? vData.maxSpeed * 0.85 : 0;
+                player.speed = moveVec.lengthSq() > 0 ? 11 : 0;
                 sfx.setPitch(player.speed / 45, 'prop');
 
                 const nextPos = player.pos.clone().addScaledVector(moveVec, player.speed * dt);
@@ -1702,7 +1703,7 @@
                 const dist = toPlayer.length();
                 if (e.prop) e.prop.rotation.z += dt * 42;
                 const desiredYaw = Math.atan2(-toPlayer.x, -toPlayer.z);
-                e.rot.y += Math.sin(desiredYaw - e.rot.y) * dt * 0.9;
+                e.rot.y += Math.sin(desiredYaw - e.rot.y) * dt * 3.2;
                 if (dist > 45) {
                     const fwd = new THREE.Vector3(0, 0, -1).applyEuler(e.rot);
                     e.vel.copy(fwd).multiplyScalar(e.speed);
@@ -1712,7 +1713,55 @@
                 e.fireTimer -= dt;
                 if (e.fireTimer <= 0 && dist < 480) {
                     e.fireTimer = 2.4 + Math.random() * 1.5;
-                    fireProjectile(e.pos.clone().add(new THREE.Vector3(0, 2, 0)), toPlayer.normalize(), 240, 12, 30, false, 'enemy');
+                    let aim = toPlayer;
+                    let nearAlly = null;
+                    let nearD = Math.min(dist, 90);
+                    for (const a of allies) {
+                        const d = a.pos.distanceTo(e.pos);
+                        if (d < nearD) { nearD = d; nearAlly = a; }
+                    }
+                    if (nearAlly) aim = nearAlly.pos.clone().add(new THREE.Vector3(0, 1.5, 0)).sub(e.pos);
+                    fireProjectile(e.pos.clone().add(new THREE.Vector3(0, 2, 0)), aim.normalize(), 240, 12, 30, false, 'enemy');
+                }
+            }
+
+            // Troops unload from the landing craft, push inland and fight the aliens
+            if (gameState.phase === 'battle') {
+                allyTimer -= dt;
+                if (allyTimer <= 0) {
+                    allyTimer = 6;
+                    for (let k = 0; k < 2 && allies.length < 14; k++) {
+                        const boatX = (Math.floor(Math.random() * 7) - 3) * 75;
+                        const mesh = buildSoldierMesh({}, false).mesh;
+                        mesh.position.set(boatX + (Math.random() - 0.5) * 6, 1.6, 410);
+                        worldGroup.add(mesh);
+                        allies.push({ mesh, pos: mesh.position, hp: 60, fireTimer: 0.6 + Math.random() * 0.6 });
+                    }
+                }
+            }
+            for (let i = allies.length - 1; i >= 0; i--) {
+                const a = allies[i];
+                let target = null;
+                let best = 260;
+                for (const e of enemies) {
+                    const d = e.pos.distanceTo(a.pos);
+                    if (d < best) { best = d; target = e; }
+                }
+                if (target) {
+                    const dx = target.pos.x - a.pos.x;
+                    const dz = target.pos.z - a.pos.z;
+                    a.mesh.rotation.y = Math.atan2(-dx, -dz);
+                    if (best > 90) a.pos.addScaledVector(new THREE.Vector3(dx, 0, dz).normalize(), 6 * dt);
+                    a.fireTimer -= dt;
+                    if (a.fireTimer <= 0) {
+                        a.fireTimer = 0.9 + Math.random() * 0.5;
+                        const from = a.pos.clone().add(new THREE.Vector3(0, 1.9, 0));
+                        const dir = target.pos.clone().add(new THREE.Vector3(0, 1.5, 0)).sub(from).normalize();
+                        fireProjectile(from, dir, 300, 9, 24, true, 'ally');
+                    }
+                } else {
+                    a.mesh.rotation.y = 0;
+                    if (a.pos.z > 230) a.pos.z -= 7 * dt;
                 }
             }
 
@@ -1743,15 +1792,30 @@
                                 gameState.enemyTickets = Math.max(0, gameState.enemyTickets - Math.ceil(100 / Math.max(1, gameState.targetKills)));
                                 gameState.sessionSL += 2500;
                                 gameState.sessionRP += 380;
-                                showFeedBanner(`💥 UITGESCHAKELD: ${e.name} (+2.500 SL)`, 'text-purple-300');
+                                showFeedBanner(`💥 DESTROYED: ${e.name} (+2.500 SL)`, 'text-purple-300');
                                 if (enemies.length === 0) setTimeout(() => finishBattle(true), 1000);
                             }
                             break;
                         }
                     }
-                } else if (p.pos.distanceTo(player.pos) < 4.5) {
-                    remove = true;
-                    damagePlayer(p.damage);
+                } else {
+                    for (let j = allies.length - 1; j >= 0; j--) {
+                        const a = allies[j];
+                        if (p.pos.distanceTo(a.pos.clone().add(new THREE.Vector3(0, 1.2, 0))) < 2.2) {
+                            remove = true;
+                            a.hp -= p.damage;
+                            spawnExplosion(p.pos, 0.5);
+                            if (a.hp <= 0) {
+                                worldGroup.remove(a.mesh);
+                                allies.splice(j, 1);
+                            }
+                            break;
+                        }
+                    }
+                    if (!remove && p.pos.distanceTo(player.pos) < 4.5) {
+                        remove = true;
+                        damagePlayer(p.damage);
+                    }
                 }
                 if (p.isPlayer && !remove && p.pos.y < 0.3) {
                     remove = true;
