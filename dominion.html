@@ -430,14 +430,30 @@ for (let i = 0; i < 44; i++) {
 }
 scene.add(clouds);
 
-// Aircraft model built from simple meshes
+// Aircraft model built from simple meshes, now with vertex-colour camouflage (same method as Jet Run)
+const CAMO_BASE = new THREE.Color(0x5d6a55), CAMO_DARK = new THREE.Color(0x343e30), CAMO_SAND = new THREE.Color(0x8e8a70);
+function camoPaint(geo) {
+  const pos = geo.attributes.position, nrm = geo.attributes.normal;
+  const col = new Float32Array(pos.count * 3);
+  const lowGrey = new THREE.Color(0x9aa3a8), c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const v = Math.sin(y * 1.1 + z * 0.7) * Math.sin(x * 2.1 + z * 0.4) + 0.5 * Math.sin(x * 3.1 - y * 1.7 + z * 1.3);
+    c.copy(CAMO_BASE);
+    if (v > 0.5) c.copy(CAMO_DARK); else if (v < -0.65) c.copy(CAMO_SAND);
+    if (nrm && nrm.getY(i) < -0.35) c.lerp(lowGrey, 0.8); // undersides lighter, like real aircraft
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return geo;
+}
 const aircraft = new THREE.Group();
-const bodyMat = new THREE.MeshStandardMaterial({ color: 0x64727a, metalness: 0.62, roughness: 0.36 });
+const bodyMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, metalness: 0.12, roughness: 0.55 });
 const darkMat = new THREE.MeshStandardMaterial({ color: 0x26343b, metalness: 0.4, roughness: 0.4 });
 const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x173b4c, metalness: 0.55, roughness: 0.12, clearcoat: 1, transparent: true, opacity: 0.82 });
 const accentMat = new THREE.MeshStandardMaterial({ color: 0x9aa8a9, metalness: 0.7, roughness: 0.28 });
 
-const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.95, 13, 12), bodyMat);
+const fuselage = new THREE.Mesh(camoPaint(new THREE.CylinderGeometry(0.72, 0.95, 13, 12)), bodyMat);
 fuselage.rotation.x = Math.PI / 2;
 fuselage.castShadow = true;
 aircraft.add(fuselage);
@@ -463,7 +479,7 @@ wingShape.lineTo(-8.7, -0.4);
 wingShape.closePath();
 const wingGeo = new THREE.ExtrudeGeometry(wingShape, { depth: 0.28, bevelEnabled: true, bevelSegments: 1, bevelSize: 0.08, bevelThickness: 0.06 });
 wingGeo.rotateX(Math.PI / 2);
-const wing = new THREE.Mesh(wingGeo, bodyMat);
+const wing = new THREE.Mesh(camoPaint(wingGeo), bodyMat);
 wing.position.y = -0.08;
 wing.castShadow = true;
 wing.receiveShadow = true;
@@ -481,7 +497,7 @@ tailShape.lineTo(-3.9, 0.5);
 tailShape.closePath();
 const tailGeo = new THREE.ExtrudeGeometry(tailShape, { depth: 0.22, bevelEnabled: true, bevelSegments: 1, bevelSize: 0.05, bevelThickness: 0.04 });
 tailGeo.rotateX(Math.PI / 2);
-const tailWing = new THREE.Mesh(tailGeo, bodyMat);
+const tailWing = new THREE.Mesh(camoPaint(tailGeo), bodyMat);
 tailWing.position.set(0, 0.28, 5.1);
 tailWing.castShadow = true;
 aircraft.add(tailWing);
@@ -497,7 +513,7 @@ for (const side of [-1, 1]) {
   aircraft.add(seam);
 }
 
-const fin = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.2, 2.5), bodyMat);
+const fin = new THREE.Mesh(camoPaint(new THREE.BoxGeometry(0.35, 3.2, 2.5)), bodyMat);
 fin.position.set(0, 1.55, 5.2);
 fin.rotation.x = -0.12;
 aircraft.add(fin);
@@ -523,6 +539,15 @@ for (let i = 0; i < 3; i++) {
 const seat = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.75, 0.8), cockpitDark);
 seat.position.set(0, 0.15, 0.2);
 aircraft.add(seat);
+// Pilot silhouette in a flight suit and helmet, visible from the cockpit camera
+const suitMat = new THREE.MeshStandardMaterial({ color: 0x3b4632, roughness: 0.9 });
+const helmetMat = new THREE.MeshStandardMaterial({ color: 0x1b1f22, roughness: 0.5, metalness: 0.2 });
+const torso = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.7, 0.42), suitMat);
+torso.position.set(0, 0.5, 0.2);
+aircraft.add(torso);
+const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10), helmetMat);
+helmet.position.set(0, 1.0, 0.15);
+aircraft.add(helmet);
 
 // Engine exhausts
 for (const x of [-0.48, 0.48]) {
@@ -530,6 +555,9 @@ for (const x of [-0.48, 0.48]) {
   exhaust.rotation.x = Math.PI / 2;
   exhaust.position.set(x, -0.12, 6.7);
   aircraft.add(exhaust);
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(0.46, 14), new THREE.MeshBasicMaterial({ color: 0xff9a4d, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glow.position.set(x, -0.12, 7.35);
+  aircraft.add(glow);
 }
 aircraft.position.set(0, 95, 240);
 scene.add(aircraft);
