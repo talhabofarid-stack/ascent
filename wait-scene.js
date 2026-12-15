@@ -161,7 +161,7 @@ function buildWorld() {
 
   // TB Phantom: dark livery with gold stripe, nose along +Z
   jet = new THREE.Group();
-  const bodyMat = new THREE.MeshStandardMaterial({ color: '#1d2330', roughness: 0.45, metalness: 0.3 });
+  const bodyMat = new THREE.MeshStandardMaterial({ color: '#2c3650', roughness: 0.45, metalness: 0.3, emissive: '#0d1424', emissiveIntensity: 1 });
   const goldMat = new THREE.MeshStandardMaterial({ color: '#d4af37', roughness: 0.3, metalness: 0.7 });
   const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.55, 5.2, 14).rotateX(Math.PI / 2), bodyMat);
   jet.add(fuselage);
@@ -176,7 +176,15 @@ function buildWorld() {
   const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 4.6), goldMat);
   stripe.position.set(0, 0.45, 0); jet.add(stripe);
   const stripeR = stripe.clone(); stripeR.position.x = 0.45; jet.add(stripeR);
-  jet.scale.setScalar(0.9);
+  // navigation lights at the wingtips, blinking red and green
+  jet.userData.navs = [];
+  for (const [s2, col] of [[-1, '#ff3b4e'], [1, '#49ff9a']]) {
+    const nav = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), new THREE.MeshBasicMaterial({ color: col }));
+    nav.position.set(s2 * 3.1, 0, -0.4);
+    jet.add(nav);
+    jet.userData.navs.push(nav);
+  }
+  jet.scale.setScalar(1.25);
   root.add(jet);
 }
 
@@ -233,15 +241,16 @@ function update(dt, t) {
 
   // TB Phantom circles the block at altitude
   const a = t * 0.22 * TIME_SCALE;
-  const R = 21, alt = 12 + Math.sin(t * 0.6) * 0.8;
+  const R = 13, alt = 9 + Math.sin(t * 0.6) * 0.6;
   jet.position.set(Math.cos(a) * R, alt, Math.sin(a) * R);
   const ta = a + 0.05;
   jet.lookAt(Math.cos(ta) * R, alt, Math.sin(ta) * R);
   jet.rotateZ(-0.35);
+  jet.userData.navs.forEach((n, i) => n.visible = Math.sin(t * 6 + i * 3.14) > -0.2);
 
   // camera slowly orbits the chest
   const ca = t * 0.05 * TIME_SCALE + 0.6;
-  camera.position.set(Math.cos(ca) * 21, 8.5, Math.sin(ca) * 21);
+  camera.position.set(Math.cos(ca) * 27, 11, Math.sin(ca) * 27);
   camera.lookAt(0, 1.8, 0);
 
   // labels: flash the time jump
