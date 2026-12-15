@@ -192,8 +192,19 @@ const startScreen = document.querySelector('#start-screen');
 const pauseScreen = document.querySelector('#pause');
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9bc7d7);
-scene.fog = new THREE.FogExp2(0x9bc7d7, 0.00042);
+// Sky dome: deep blue zenith fading to a pale haze at the horizon, War Thunder-style.
+const HORIZON = new THREE.Color(0xbcd9e6), ZENITH = new THREE.Color(0x2b6aae);
+const skyGeo = new THREE.SphereGeometry(9000, 32, 16);
+const skyCols = [];
+for (let i = 0; i < skyGeo.attributes.position.count; i++) {
+  const y = THREE.MathUtils.clamp(skyGeo.attributes.position.getY(i) / 9000, 0, 1);
+  const c = HORIZON.clone().lerp(ZENITH, Math.pow(y, 0.5));
+  skyCols.push(c.r, c.g, c.b);
+}
+skyGeo.setAttribute('color', new THREE.Float32BufferAttribute(skyCols, 3));
+const skyDome = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+scene.add(skyDome);
+scene.fog = new THREE.FogExp2(0xbcd9e6, 0.00036);
 
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 18000);
 camera.position.set(0, 7, 20);
@@ -226,7 +237,7 @@ scene.add(sun.target);
 // Procedural ocean
 const oceanGeo = new THREE.PlaneGeometry(16000, 16000, 256, 256);
 const oceanMat = new THREE.MeshStandardMaterial({
-  color: 0x17647a, roughness: 0.32, metalness: 0.18,
+  color: 0x0f5b74, roughness: 0.2, metalness: 0.06,
   transparent: false
 });
 const ocean = new THREE.Mesh(oceanGeo, oceanMat);
@@ -240,7 +251,7 @@ oceanMat.onBeforeCompile = (shader) => {
   shader.vertexShader = shader.vertexShader.replace(
     '#include <begin_vertex>',
     `#include <begin_vertex>
-     transformed.z += sin(position.x * 0.018 + uTime) * 0.18 + cos(position.y * 0.014 + uTime * 0.8) * 0.13;`
+     transformed.z += sin(position.x * 0.018 + uTime) * 0.42 + cos(position.y * 0.014 + uTime * 0.8) * 0.3;`
   );
   shader.vertexShader = shader.vertexShader.replace(
     '#include <common>',
@@ -258,7 +269,9 @@ function smoothstep(edge0, edge1, value) {
 
 const RUNWAY_ELEVATION = 38;
 function islandHeight(x, z) {
-  const d = Math.sqrt((x / 230) ** 2 + (z / 190) ** 2);
+  // Irregular coastline: a few wobbles on the radius so the shore is not a perfect ellipse.
+  const ang = Math.atan2(z / 190, x / 230);
+  const d = Math.sqrt((x / 230) ** 2 + (z / 190) ** 2) + 0.035 * Math.sin(ang * 7 + 0.6) + 0.018 * Math.sin(ang * 13 + 2.1);
   const coast = THREE.MathUtils.clamp(1 - d, 0, 1);
   const broad = Math.pow(coast, 0.72) * 58;
   const ridge = Math.max(0, 1 - Math.sqrt(((x + 35) / 115) ** 2 + ((z - 10) / 105) ** 2));
@@ -272,8 +285,9 @@ function islandHeight(x, z) {
   const runwayBlend = runwayBlendX * runwayBlendZ;
   const blendedHeight = THREE.MathUtils.lerp(naturalHeight, RUNWAY_ELEVATION, runwayBlend);
 
-  // The submerged seabed is well below the ocean surface, avoiding coplanar surfaces.
-  return d < 1.08 ? blendedHeight : -14;
+  // Gradual slope from the beach down to the seabed, so there is no hard cut-off at the coast.
+  const shore = 1 - smoothstep(0.96, 1.2, d);
+  return THREE.MathUtils.lerp(-14, blendedHeight, shore);
 }
 
 const terrainSize = 560;
@@ -327,42 +341,56 @@ for (let i = 0; i < posAttr.count; i++) {
   let c = y < 5 ? low.clone().lerp(mid, THREE.MathUtils.clamp((y + 3) / 12, 0, 1))
     : mid.clone().lerp(high, THREE.MathUtils.clamp((y - 28) / 80, 0, 1));
   if (y > 105) c.lerp(snow, THREE.MathUtils.clamp((y - 105) / 35, 0, 0.75));
+  // sand on the beach line, deep teal on the seabed
+  c.lerp(new THREE.Color(0xc9b282), THREE.MathUtils.clamp(1 - Math.abs(y - 0.8) / 2.6, 0, 1) * 0.9);
+  if (y < -3) c.lerp(new THREE.Color(0x1d5c68), THREE.MathUtils.clamp((-3 - y) / 6, 0, 1));
   if (slope > 0.35) c.multiplyScalar(0.82);
   colorAttr.push(c.r, c.g, c.b);
 }
 terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute(colorAttr, 3));
 terrainMat.vertexColors = true;
 
-// Beaches and scattered tropical vegetation
+// Trees: instanced meshes, kept off the runway and off steep slopes
+const TREE_MAX = 1100;
 const trunkMat = new THREE.MeshStandardMaterial({ color: 0x72513a, roughness: 1 });
-const leafMat = new THREE.MeshStandardMaterial({ color: 0x28583c, roughness: 1 });
-const treeGroup = new THREE.Group();
+const leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
 const trunkGeo = new THREE.CylinderGeometry(0.22, 0.34, 4.5, 6);
 const leafGeo = new THREE.ConeGeometry(2.2, 5.2, 7);
+const trunkIM = new THREE.InstancedMesh(trunkGeo, trunkMat, TREE_MAX);
+const crownIM = new THREE.InstancedMesh(leafGeo, leafMat, TREE_MAX);
+trunkIM.castShadow = true;
+crownIM.castShadow = true;
 let seed = 42;
 function rand() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
-for (let i = 0; i < 430; i++) {
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
+let placed = 0;
+for (let i = 0; i < TREE_MAX * 3 && placed < TREE_MAX; i++) {
   const angle = rand() * Math.PI * 2;
-  const radius = 65 + rand() * 145;
+  const radius = 65 + rand() * 150;
   const x = Math.cos(angle) * radius;
   const z = Math.sin(angle) * radius;
   const y = islandHeight(x, z);
-  if (y < 1 || y > 45) continue;
-  const tree = new THREE.Group();
-  const trunk = new THREE.Mesh(trunkGeo, trunkMat);
-  trunk.position.y = 2.1;
-  trunk.castShadow = true;
-  const crown = new THREE.Mesh(leafGeo, leafMat);
-  crown.position.y = 6.2;
-  crown.castShadow = true;
-  tree.add(trunk, crown);
-  const s = 0.55 + rand() * 0.65;
-  tree.scale.setScalar(s);
-  tree.position.set(x, y, z);
-  tree.rotation.y = rand() * Math.PI * 2;
-  treeGroup.add(tree);
+  if (y < 1.5 || y > 46) continue;
+  if (Math.abs(x - 95) < 62 && Math.abs(z) < 24) continue; // keep the runway clear
+  const grad = Math.max(Math.abs(islandHeight(x + 2, z) - y), Math.abs(islandHeight(x, z + 2) - y)) / 2;
+  if (grad > 0.8) continue;
+  const sc = 0.55 + rand() * 0.65;
+  _q.setFromAxisAngle(_up, rand() * Math.PI * 2);
+  _s.set(sc, sc, sc);
+  _p.set(x, y, z);
+  _m.compose(_p.clone().addScaledVector(_up, 2.1 * sc), _q, _s);
+  trunkIM.setMatrixAt(placed, _m);
+  _m.compose(_p.clone().addScaledVector(_up, 6.2 * sc), _q, _s);
+  crownIM.setMatrixAt(placed, _m);
+  crownIM.setColorAt(placed, new THREE.Color().setHSL(0.33 + rand() * 0.05, 0.42 + rand() * 0.1, 0.17 + rand() * 0.08));
+  placed++;
 }
-scene.add(treeGroup);
+trunkIM.count = placed;
+crownIM.count = placed;
+trunkIM.instanceMatrix.needsUpdate = true;
+crownIM.instanceMatrix.needsUpdate = true;
+crownIM.instanceColor.needsUpdate = true;
+scene.add(trunkIM, crownIM);
 
 // Small runway near the coast
 const runway = new THREE.Mesh(
@@ -386,12 +414,12 @@ scene.add(runwayLine);
 // Clouds: layered soft-looking cloud clusters
 const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.82 });
 const clouds = new THREE.Group();
-for (let i = 0; i < 32; i++) {
+for (let i = 0; i < 44; i++) {
   const cluster = new THREE.Group();
   const cx = (rand() - 0.5) * 1500;
   const cz = (rand() - 0.5) * 1500;
   const cy = 150 + rand() * 110;
-  for (let j = 0; j < 5; j++) {
+  for (let j = 0; j < 7; j++) {
     const puff = new THREE.Mesh(new THREE.SphereGeometry(12 + rand() * 15, 10, 8), cloudMat);
     puff.position.set((rand() - 0.5) * 42, rand() * 9, (rand() - 0.5) * 35);
     puff.scale.y = 0.55;
