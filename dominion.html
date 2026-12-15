@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>D-Day Invasion • Mensen vs. Aliens (playascent.online)</title>
+    <title>D-Day Invasion • Humans vs. Aliens (playascent.online)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,600;0,700;1,700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -80,6 +80,9 @@
         .hitcam-anim {
             animation: hitPop 0.22s ease-out forwards;
         }
+            #crosshair { transition: transform 0.08s; }
+        #crosshair.hit { transform: translate(-50%, -50%) scale(1.35); }
+        #crosshair.hit circle, #crosshair.hit line { stroke: #f87171; }
     </style>
 </head>
 <body>
@@ -95,12 +98,13 @@
 
     <!-- IN-GAME HUD -->
     <div id="hud" class="fixed inset-0 z-20 pointer-events-none hidden flex flex-col justify-between p-2.5 sm:p-4">
+        <div id="crosshair" class="absolute left-1/2 top-1/2 w-8 h-8 -translate-x-1/2 -translate-y-1/2 pointer-events-none"><svg viewBox="0 0 32 32" width="32" height="32"><circle cx="16" cy="16" r="9" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.5"/><line x1="16" y1="2" x2="16" y2="9" stroke="#fff" stroke-width="2"/><line x1="16" y1="23" x2="16" y2="30" stroke="#fff" stroke-width="2"/><line x1="2" y1="16" x2="9" y2="16" stroke="#fff" stroke-width="2"/><line x1="23" y1="16" x2="30" y2="16" stroke="#fff" stroke-width="2"/></svg></div>
         <div class="flex justify-between items-start gap-2">
             <div class="hud-box rounded-lg px-3 py-1.5 flex items-center gap-3">
                 <div>
                     <div id="hud-vehicle-name" class="text-xs sm:text-sm font-extrabold text-amber-400 tracking-wide uppercase">RIFLEMAN</div>
                     <div class="flex items-center gap-2 mt-0.5">
-                        <span class="text-[10px] text-sky-400 font-bold">MENSEN</span>
+                        <span class="text-[10px] text-sky-400 font-bold">HUMANS</span>
                         <div class="w-20 sm:w-28 h-2 bg-slate-800 rounded-sm overflow-hidden flex">
                             <div id="bar-ally-tickets" class="bg-sky-500 h-full transition-all" style="width: 100%"></div>
                         </div>
@@ -125,15 +129,15 @@
                         <span class="text-slate-200 font-bold" title="Silver Lions">🦁 <span id="hud-sl">0</span></span>
                         <span class="text-sky-400 font-bold" title="Research Points">💡 <span id="hud-rp">0</span></span>
                     </div>
-                    <button id="btn-sound" class="hud-box rounded-lg px-2.5 py-1.5 text-xs hover:text-amber-400 transition cursor-pointer" title="Geluid aan/uit">🔊</button>
+                    <button id="btn-sound" class="hud-box rounded-lg px-2.5 py-1.5 text-xs hover:text-amber-400 transition cursor-pointer" title="Sound on/off">🔊</button>
                     <button id="btn-hangar" class="hud-box rounded-lg px-2.5 py-1.5 text-xs font-bold uppercase text-red-400 hover:bg-red-950/70 transition cursor-pointer">Hangar</button>
                 </div>
 
                 <!-- X-Ray Hit Camera Box -->
                 <div id="xray-hitcam" class="hidden hud-box rounded-xl p-2.5 w-48 sm:w-56 border border-amber-500/60 hitcam-anim">
                     <div class="flex justify-between items-center border-b border-slate-700/80 pb-1 mb-1.5">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">X-RAY TREFFER CAMERA</span>
-                        <span id="hitcam-pen-badge" class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-green-900/90 text-green-300">PENETRATIE</span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">X-RAY HIT CAMERA</span>
+                        <span id="hitcam-pen-badge" class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-green-900/90 text-green-300">PENETRATION</span>
                     </div>
                     <div class="flex items-center gap-2.5">
                         <svg width="56" height="56" viewBox="0 0 100 100" class="shrink-0 bg-slate-950/80 rounded border border-slate-700">
@@ -145,8 +149,8 @@
                         </svg>
                         <div class="text-[10px] space-y-0.5 leading-tight">
                             <div id="hitcam-target" class="font-bold text-white truncate max-w-[125px]">Xeno Warrior</div>
-                            <div id="hitcam-part" class="text-amber-300 font-semibold">Kern geraakt!</div>
-                            <div id="hitcam-result" class="font-extrabold text-red-400 uppercase">DOEL VERNIETIGD</div>
+                            <div id="hitcam-part" class="text-amber-300 font-semibold">Core hit!</div>
+                            <div id="hitcam-result" class="font-extrabold text-red-400 uppercase">TARGET DESTROYED</div>
                         </div>
                     </div>
                 </div>
@@ -196,20 +200,20 @@
             <div class="flex flex-col items-center gap-1 pointer-events-auto">
                 <div class="hud-box rounded-xl px-2.5 py-1.5 flex items-center gap-1.5">
                     <button id="ammo-btn-1" class="px-2.5 py-1 rounded-lg border-2 border-amber-400 bg-slate-800/95 text-left cursor-pointer">
-                        <div class="text-[10px] font-extrabold text-amber-400">[1] <span id="ammo1-title">Primair</span></div>
-                        <div id="ammo1-sub" class="text-[10px] mono text-white">GEREED</div>
+                        <div class="text-[10px] font-extrabold text-amber-400">[1] <span id="ammo1-title">Primary</span></div>
+                        <div id="ammo1-sub" class="text-[10px] mono text-white">READY</div>
                     </button>
                     <button id="ammo-btn-2" class="px-2.5 py-1 rounded-lg border border-slate-600 bg-slate-900/80 text-left cursor-pointer">
-                        <div class="text-[10px] font-extrabold text-sky-400">[2] <span id="ammo2-title">Secundair</span></div>
-                        <div id="ammo2-sub" class="text-[10px] mono text-slate-300">GEREED</div>
+                        <div class="text-[10px] font-extrabold text-sky-400">[2] <span id="ammo2-title">Secondary</span></div>
+                        <div id="ammo2-sub" class="text-[10px] mono text-slate-300">READY</div>
                     </button>
                     <button id="ammo-btn-3" class="px-2.5 py-1 rounded-lg border border-slate-600 bg-slate-900/80 text-left cursor-pointer">
-                        <div class="text-[10px] font-extrabold text-orange-400">[B / Shift] <span id="ammo3-title">Actie</span></div>
-                        <div id="ammo3-sub" class="text-[10px] mono text-slate-300">GEREED</div>
+                        <div class="text-[10px] font-extrabold text-orange-400">[B / Shift] <span id="ammo3-title">Action</span></div>
+                        <div id="ammo3-sub" class="text-[10px] mono text-slate-300">READY</div>
                     </button>
                 </div>
                 <div id="hud-controls-tip" class="text-[10px] text-slate-200 bg-slate-950/65 px-2.5 py-0.5 rounded hidden md:block">
-                    WASD: Bewegen • Muis: Richten • Klik/Spatie: Vuren • R: Herstel • T: Tactiek Talha Bofarid
+                    WASD: Move • Mouse: Aim • Click/Space: Fire • R: Repair • T: Tactics Talha Bofarid
                 </div>
             </div>
 
@@ -228,7 +232,7 @@
             </div>
             <div class="flex gap-1.5">
                 <button id="tm-zoom" class="hud-box bg-sky-950/80 border-sky-400 rounded-lg px-2.5 h-11 text-[10px] font-bold">ZOOM / RKT</button>
-                <button id="tm-fire" class="btn-wt-battle rounded-lg px-4 h-11 text-xs font-extrabold">VUUR</button>
+                <button id="tm-fire" class="btn-wt-battle rounded-lg px-4 h-11 text-xs font-extrabold">FIRE</button>
             </div>
         </div>
     </div>
@@ -242,22 +246,22 @@
                     <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-none">
                         D-DAY <span class="text-purple-400">INVASION</span>
                     </h1>
-                    <p class="text-[11px] text-slate-300">playascent.online • Mensen vs. Aliens • Talha Bofarid</p>
+                    <p class="text-[11px] text-slate-300">playascent.online • Humans vs. Aliens • Talha Bofarid</p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
                 <button id="mode-inf-btn" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 border-amber-500 bg-slate-900/90 text-white cursor-pointer transition">
-                    🪖 Soldaten (D-Day)
+                    🪖 Infantry (D-Day)
                 </button>
                 <button id="mode-tank-btn" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 border-slate-700 bg-slate-900/80 text-slate-300 hover:border-slate-500 cursor-pointer transition">
-                    🛡️ Tankgevecht
+                    🛡️ Tank Battle
                 </button>
                 <button id="mode-air-btn" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 border-slate-700 bg-slate-900/80 text-slate-300 hover:border-slate-500 cursor-pointer transition">
-                    ✈️ Luchtgevecht
+                    ✈️ Air Battle
                 </button>
                 <button id="btn-to-battle" class="btn-wt-battle px-6 py-2.5 rounded-xl font-extrabold text-sm sm:text-base uppercase tracking-wider text-white cursor-pointer">
-                    ⚔️ NAAR DE STRIJD!
+                    ⚔️ TO BATTLE!
                 </button>
             </div>
 
@@ -268,7 +272,7 @@
                 </div>
                 <div class="h-6 w-px bg-slate-700"></div>
                 <div>
-                    <div class="text-[9px] text-slate-400">ONDERZOEK</div>
+                    <div class="text-[9px] text-slate-400">RESEARCH</div>
                     <div class="font-bold text-sky-400">💡 <span id="bank-rp">3.200</span></div>
                 </div>
             </div>
@@ -276,8 +280,8 @@
 
         <div class="pointer-events-auto max-w-5xl w-full mx-auto space-y-2">
             <div class="hud-box rounded-xl px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="font-extrabold text-purple-300">👑 Opperbevelhebber Talha Bofarid: <span id="talha-briefing" class="font-semibold text-white">Bestorm het D-Day strand, schakel de Xeno-aliens uit en verover de wereldmonumenten!</span></span>
-                <button id="btn-talha-tactic" class="px-2.5 py-1 rounded bg-purple-700 hover:bg-purple-600 text-white font-bold text-[11px] cursor-pointer">[T] Tactiek</button>
+                <span class="font-extrabold text-purple-300">👑 Supreme Commander Talha Bofarid: <span id="talha-briefing" class="font-semibold text-white">Storm the D-Day beach, take out the Xeno aliens and reclaim the world monuments!</span></span>
+                <button id="btn-talha-tactic" class="px-2.5 py-1 rounded bg-purple-700 hover:bg-purple-600 text-white font-bold text-[11px] cursor-pointer">[T] Tactics</button>
             </div>
             <div id="hangar-vehicle-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
         </div>
@@ -287,18 +291,18 @@
     <div id="result-modal" class="fixed inset-0 z-40 hidden flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
         <div class="max-w-md w-full hud-box rounded-2xl p-6 border border-slate-600 text-center">
             <div id="res-tag" class="inline-block px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-widest mb-2 bg-green-900/80 text-green-300 border border-green-500">
-                MISSIE VOLTOOID
+                MISSION COMPLETE
             </div>
-            <h2 id="res-heading" class="text-3xl font-extrabold text-white mb-1">OVERWINNING!</h2>
-            <p id="res-desc" class="text-xs text-slate-300 mb-5">Het vijandelijke leger is verslagen.</p>
+            <h2 id="res-heading" class="text-3xl font-extrabold text-white mb-1">VICTORY!</h2>
+            <p id="res-desc" class="text-xs text-slate-300 mb-5">The enemy army has been defeated.</p>
 
             <div class="bg-slate-900/90 rounded-xl p-4 mb-5 border border-slate-700/80 space-y-2.5 text-xs sm:text-sm">
                 <div class="flex justify-between">
-                    <span class="text-slate-400">Vernietigde Vijanden:</span>
+                    <span class="text-slate-400">Enemies Destroyed:</span>
                     <span id="res-kills" class="font-bold text-white mono">0</span>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-slate-400">Voltreffers & Penetraties:</span>
+                    <span class="text-slate-400">Hits & Penetrations:</span>
                     <span id="res-hits" class="font-bold text-amber-400 mono">0</span>
                 </div>
                 <div class="h-px bg-slate-800"></div>
@@ -307,13 +311,13 @@
                     <span id="res-sl" class="font-extrabold text-slate-100 mono">+0 SL</span>
                 </div>
                 <div class="flex justify-between text-base">
-                    <span class="text-slate-200 font-semibold">Onderzoekspunten:</span>
+                    <span class="text-slate-200 font-semibold">Research Points:</span>
                     <span id="res-rp" class="font-extrabold text-sky-400 mono">+0 RP</span>
                 </div>
             </div>
 
             <button id="btn-return-hangar" class="btn-wt-battle w-full py-3 rounded-xl font-extrabold uppercase tracking-wider text-white cursor-pointer">
-                Terug naar de Hangar
+                Back to Hangar
             </button>
         </div>
     </div>
@@ -329,8 +333,8 @@
             inf: [
                 {
                     id: 'rifleman',
-                    name: 'Rifleman (D-Day Marinier)',
-                    nation: '🌍 Mensen • Aanvalssoldaat',
+                    name: 'Rifleman (D-Day Marine)',
+                    nation: '🌍 Humans • Assault Trooper',
                     engineType: 'prop',
                     baseColor: '#4b5338',
                     stripeColor: '#222629',
@@ -340,12 +344,12 @@
                     armor: 25,
                     penetration: 85,
                     reload: 0.15,
-                    desc: 'Tactische D-Day marinier met helm, vizier en snelvuurgeweer voor strandbestorming tegen Xeno-aliens.'
+                    desc: 'Tactical D-Day marine with helmet, visor and a rapid-fire rifle for the beach assault against Xeno aliens.'
                 },
                 {
                     id: 'medic',
                     name: 'Combat Medic',
-                    nation: '🌍 Mensen • Veldhospik',
+                    nation: '🌍 Humans • Field Medic',
                     engineType: 'prop',
                     baseColor: '#4b5338',
                     stripeColor: '#e2e8f0',
@@ -355,12 +359,12 @@
                     armor: 25,
                     penetration: 80,
                     reload: 0.17,
-                    desc: 'Snelle hospik met medische uitrusting; gebruik [R] voor snelle veldhulp en herstel op het strand.'
+                    desc: 'Fast field medic with a medical kit; use [R] for quick first aid and healing on the beach.'
                 },
                 {
                     id: 'heavy',
                     name: 'Heavy Gunner / Engineer',
-                    nation: '🌍 Mensen • Zware Infanterie',
+                    nation: '🌍 Humans • Heavy Infantry',
                     engineType: 'prop',
                     baseColor: '#4b5338',
                     stripeColor: '#1e293b',
@@ -370,14 +374,14 @@
                     armor: 45,
                     penetration: 145,
                     reload: 0.11,
-                    desc: 'Zware infanterist met zwaar vuurwapen en extra pantsering om Xeno Warriors en bunkers te breken.'
+                    desc: 'Heavy infantryman with a heavy weapon and extra armor to break Xeno Warriors and bunkers.'
                 }
             ],
             tank: [
                 {
                     id: 'tiger_h1',
                     name: 'Pz.Kpfw. VI Tiger H1',
-                    nation: '🇩🇪 Geallieerd Pantser • BR 5.7',
+                    nation: '🇩🇪 Allied Armor • BR 5.7',
                     engineType: 'tank',
                     baseColor: '#6b665c',
                     stripeColor: '#44403c',
@@ -387,12 +391,12 @@
                     armor: 102,
                     penetration: 165,
                     reload: 2.5,
-                    desc: 'Zware tank met 88mm kanon. Zet je romp schuin ("angling") en gebruik [Shift] voor Sniper Vizier.'
+                    desc: 'Heavy tank with an 88mm gun. Angle your hull and use [Shift] for the sniper scope.'
                 },
                 {
                     id: 't34_85',
                     name: 'T-34-85 (D-5T)',
-                    nation: '🇸🇺 Geallieerd Pantser • BR 5.3',
+                    nation: '🇸🇺 Allied Armor • BR 5.3',
                     engineType: 'tank',
                     baseColor: '#3f5633',
                     stripeColor: '#2d3e24',
@@ -402,12 +406,12 @@
                     armor: 75,
                     penetration: 148,
                     reload: 2.1,
-                    desc: 'Snelle flanktank met schuin pantser en krachtig 85mm kanon tegen vijandelijke tanks en walkers.'
+                    desc: 'Fast flank tank with sloped armor and a powerful 85mm gun against enemy tanks and walkers.'
                 },
                 {
                     id: 'leopard_2a4',
                     name: 'Leopard 2A4NL',
-                    nation: '🇳🇱 Modern Pantser • BR 10.3',
+                    nation: '🇳🇱 Modern Armor • BR 10.3',
                     engineType: 'tank',
                     baseColor: '#435334',
                     stripeColor: '#29331f',
@@ -417,57 +421,60 @@
                     armor: 130,
                     penetration: 240,
                     reload: 1.9,
-                    desc: 'Moderne gevechtstank met 120mm gladloops kanon, hoge snelheid en composiet frontpantser.'
+                    desc: 'Modern battle tank with a 120mm smoothbore gun, high speed and composite front armor.'
                 }
             ],
             air: [
                 {
                     id: 'spitfire',
                     name: 'Spitfire LF Mk IX',
-                    nation: '🇬🇧 Luchtsteun • BR 5.7',
+                    nation: '🇬🇧 Air Support • BR 5.7',
                     engineType: 'prop',
                     baseColor: '#3f5236',
                     stripeColor: '#6b705c',
                     accentHex: 0x38bdf8,
                     maxSpeed: 645,
+                    cruise: 95,
                     turnSpeed: 2.35,
                     hp: 115,
                     rockets: 6,
                     bombs: 2,
                     fireRate: 0.08,
-                    desc: 'Wendbare jager met 20mm kanonnen, vleugelraketten [E] en bommen [B] boven het D-Day front.'
+                    desc: 'Agile fighter with 20mm cannons, wing rockets [E] and bombs [B] over the D-Day front.'
                 },
                 {
                     id: 'bf109',
                     name: 'Bf 109 G-6 Gustav',
-                    nation: '🇩🇪 Luchtsteun • BR 4.7',
+                    nation: '🇩🇪 Air Support • BR 4.7',
                     engineType: 'prop',
                     baseColor: '#525b66',
                     stripeColor: '#334155',
                     accentHex: 0xfacc15,
                     maxSpeed: 660,
+                    cruise: 100,
                     turnSpeed: 2.15,
                     hp: 120,
                     rockets: 4,
                     bombs: 2,
                     fireRate: 0.075,
-                    desc: 'Sterke klimmer met krachtig neuskanon om vijandelijke vliegtuigen en gronddoelen te treffen.'
+                    desc: 'Strong climber with a powerful nose cannon to hit enemy aircraft and ground targets.'
                 },
                 {
                     id: 'f86_sabre',
                     name: 'F-86F-2 Sabre (Straaljager)',
-                    nation: '🇺🇸 Luchtsteun • BR 8.7',
+                    nation: '🇺🇸 Air Support • BR 8.7',
                     engineType: 'jet',
                     baseColor: '#94a3b8',
                     stripeColor: '#cbd5e1',
                     accentHex: 0xef4444,
                     maxSpeed: 1090,
+                    cruise: 165,
                     turnSpeed: 2.5,
                     hp: 140,
                     rockets: 12,
                     bombs: 2,
                     fireRate: 0.055,
-                    desc: 'Snelle straaljager met pijlvleugels, snelvuurkanonnen en raketsalvo’s.'
+                    desc: 'Fast jet fighter with swept wings, rapid-fire cannons and rocket salvos.'
                 }
             ]
         };
@@ -753,90 +760,145 @@
 
         function buildSoldierMesh(vData, isAlien = false) {
             const group = new THREE.Group();
-            const suitColor = isAlien ? 0x6b21a8 : 0x4b5338;
-            const trimColor = isAlien ? 0x84ff2e : 0x222629;
-            const headColor = isAlien ? 0x581c87 : 0xe6b89c;
+            const suitMat = new THREE.MeshStandardMaterial({ color: isAlien ? 0x6b21a8 : 0x4b5338, roughness: 0.65 });
+            const darkMat = new THREE.MeshStandardMaterial({ color: isAlien ? 0x3b0764 : 0x2a3020, roughness: 0.7 });
+            const glowMat = new THREE.MeshStandardMaterial({ color: isAlien ? 0x84ff2e : 0x222629, emissive: isAlien ? 0x84ff2e : 0x000000, emissiveIntensity: isAlien ? 1.1 : 0, roughness: 0.45 });
+            const headMat = new THREE.MeshStandardMaterial({ color: isAlien ? 0x581c87 : 0xe6b89c, roughness: 0.6 });
+            const bootMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.85 });
+            const metalMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.6 });
+            const put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; group.add(m); return m; };
 
-            const suitMat = new THREE.MeshStandardMaterial({ color: suitColor, roughness: 0.65 });
-            const trimMat = new THREE.MeshStandardMaterial({ color: trimColor, roughness: 0.45 });
-            const headMat = new THREE.MeshStandardMaterial({ color: headColor, roughness: 0.6 });
+            [-0.3, 0.3].forEach(x => {
+                put(new THREE.BoxGeometry(0.44, 1.0, 0.5), suitMat, x, 0.6, 0);
+                put(new THREE.BoxGeometry(0.5, 0.26, 0.66), bootMat, x, 0.13, -0.06);
+            });
+            put(new THREE.BoxGeometry(1.0, 0.34, 0.6), darkMat, 0, 1.18, 0);
+            put(new THREE.BoxGeometry(1.1, 0.1, 0.66), glowMat, 0, 1.4, 0);
 
-            const torso = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.45, 0.7), suitMat);
-            torso.position.y = 1.65;
-            torso.castShadow = true;
-            group.add(torso);
-
-            const head = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.82, 0.82), headMat);
-            head.position.y = 2.82;
-            head.castShadow = true;
-            group.add(head);
+            put(new THREE.BoxGeometry(1.14, 1.0, 0.7), suitMat, 0, 1.9, 0);
+            put(new THREE.BoxGeometry(1.2, 0.72, 0.5), darkMat, 0, 1.98, -0.12);
+            [-0.7, 0.7].forEach(x => put(new THREE.BoxGeometry(0.44, 0.36, 0.5), suitMat, x, 2.3, 0));
 
             if (!isAlien) {
-                const helmet = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.42, 0.96), suitMat);
-                helmet.position.y = 3.22;
-                group.add(helmet);
-
-                const visor = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.22, 0.14), trimMat);
-                visor.position.set(0, 2.86, -0.42);
-                group.add(visor);
+                put(new THREE.BoxGeometry(0.92, 0.98, 0.42), darkMat, 0, 1.9, 0.52);
+                put(new THREE.BoxGeometry(0.2, 0.3, 0.2), glowMat, -0.38, 1.5, -0.42);
+                put(new THREE.BoxGeometry(0.2, 0.3, 0.2), glowMat, 0.38, 1.5, -0.42);
             } else {
-                const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.12), trimMat);
-                eyeL.position.set(-0.2, 2.86, -0.42);
-                const eyeR = eyeL.clone();
-                eyeR.position.x = 0.2;
-                group.add(eyeL, eyeR);
+                put(new THREE.BoxGeometry(0.12, 0.6, 0.12), glowMat, 0, 2.25, 0.36);
             }
 
-            const legL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.05, 0.48), trimMat);
-            legL.position.set(-0.3, 0.52, 0);
-            const legR = legL.clone();
-            legR.position.x = 0.3;
-            group.add(legL, legR);
+            put(new THREE.BoxGeometry(0.66, isAlien ? 0.86 : 0.66, 0.66), headMat, 0, isAlien ? 2.86 : 2.78, 0);
+            if (!isAlien) {
+                put(new THREE.BoxGeometry(0.9, 0.36, 0.94), suitMat, 0, 3.1, 0.02);
+                put(new THREE.BoxGeometry(0.98, 0.1, 1.02), darkMat, 0, 2.94, 0.02);
+                put(new THREE.BoxGeometry(0.7, 0.16, 0.08), metalMat, 0, 2.8, -0.36);
+            } else {
+                [-0.18, 0.18].forEach(x => {
+                    const eye = put(new THREE.SphereGeometry(0.11, 10, 8), glowMat, x, 2.9, -0.34);
+                    eye.scale.set(1.5, 0.8, 0.6);
+                });
+                put(new THREE.ConeGeometry(0.1, 0.42, 6), headMat, 0, 3.4, 0);
+            }
 
-            const armR = new THREE.Mesh(new THREE.BoxGeometry(0.38, 1.0, 0.42), suitMat);
-            armR.position.set(0.76, 1.68, -0.22);
-            armR.rotation.x = -0.7;
-            group.add(armR);
+            const armL = put(new THREE.BoxGeometry(0.34, 0.98, 0.36), suitMat, -0.72, 1.75, -0.1);
+            armL.rotation.x = -0.5;
+            const armR = put(new THREE.BoxGeometry(0.36, 0.98, 0.38), suitMat, 0.72, 1.7, -0.25);
+            armR.rotation.x = -0.9;
 
-            const gun = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 1.65), new THREE.MeshStandardMaterial({ color: isAlien ? 0x84ff2e : 0x1e293b }));
-            gun.position.set(0.55, 1.62, -0.95);
-            group.add(gun);
+            if (isAlien) {
+                put(new THREE.CylinderGeometry(0.07, 0.1, 1.1, 8), darkMat, 0.55, 1.6, -0.9).rotation.x = Math.PI / 2;
+                put(new THREE.SphereGeometry(0.22, 12, 10), glowMat, 0.55, 1.6, -1.5);
+            } else {
+                put(new THREE.BoxGeometry(0.26, 0.3, 1.7), metalMat, 0.55, 1.6, -1.0);
+                put(new THREE.BoxGeometry(0.22, 0.26, 0.5), darkMat, 0.55, 1.56, -0.22);
+                put(new THREE.BoxGeometry(0.12, 0.34, 0.18), metalMat, 0.55, 1.3, -0.9);
+                put(new THREE.BoxGeometry(0.08, 0.1, 0.3), glowMat, 0.55, 1.8, -0.8);
+            }
 
             return { mesh: group, turret: group, gunPivot: null, prop: null };
         }
 
         function buildAircraftMesh(vData) {
             const group = new THREE.Group();
+            const isJet = vData.engineType === 'jet';
             const tex = createCamoTexture(vData.baseColor || '#3f5236', vData.stripeColor || '#6b705c');
-            const hullMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45, metalness: vData.engineType === 'jet' ? 0.65 : 0.25 });
-            const accentMat = new THREE.MeshStandardMaterial({ color: vData.accentHex || 0x38bdf8, roughness: 0.35 });
-            const glassMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.1, metalness: 0.85 });
+            const hullMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5, metalness: isJet ? 0.6 : 0.2 });
+            const accentColor = vData.accentHex || 0x38bdf8;
+            const accentMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.35, emissive: accentColor, emissiveIntensity: 0.22 });
+            const glassMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.08, metalness: 0.9 });
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.4 });
+            const glowMat = new THREE.MeshBasicMaterial({ color: 0xfb923c });
+            const add = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; group.add(m); return m; };
+            const planform = (pts, depth) => {
+                const shape = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)));
+                const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
+                geo.rotateX(-Math.PI / 2);
+                return geo;
+            };
 
-            const fuse = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.55, 9.6), hullMat);
-            fuse.castShadow = true;
-            group.add(fuse);
+            const R = isJet ? 0.78 : 0.92;
+            const pts = [];
+            for (let i = 0; i <= 24; i++) {
+                const t = i / 24;
+                pts.push(new THREE.Vector2(Math.max(0.02, R * Math.sqrt(Math.sin(Math.PI * Math.pow(t, 0.7)))), -5 + 10 * t));
+            }
+            const fuseGeo = new THREE.LatheGeometry(pts, 24);
+            fuseGeo.rotateX(Math.PI / 2);
+            add(fuseGeo, hullMat);
 
-            const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.78, 2.5), glassMat);
-            canopy.position.set(0, 1.02, -1.0);
+            const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.72, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), glassMat);
+            canopy.scale.set(0.8, 0.62, 1.9);
+            canopy.position.set(0, 0.5, -1.6);
             group.add(canopy);
 
-            const wings = new THREE.Mesh(new THREE.BoxGeometry(14.6, 0.22, 2.2), hullMat);
-            wings.position.set(0, 0.05, -0.8);
-            wings.castShadow = true;
-            group.add(wings);
+            const wingPts = isJet
+                ? [[-7.0, 2.4], [-1.1, -2.6], [1.1, -2.6], [7.0, 2.4], [7.0, 3.0], [1.1, 1.8], [-1.1, 1.8], [-7.0, 3.0]]
+                : [[-7.4, -0.4], [-1.0, -2.2], [1.0, -2.2], [7.4, -0.4], [7.4, 0.9], [1.0, 1.6], [-1.0, 1.6], [-7.4, 0.9]];
+            add(planform(wingPts, 0.16), hullMat, 0, -0.08, 0);
+            const tipZ = isJet ? 2.7 : 0.25;
+            add(new THREE.SphereGeometry(0.16, 8, 6), accentMat, 7.2, 0.1, tipZ);
+            add(new THREE.SphereGeometry(0.16, 8, 6), accentMat, -7.2, 0.1, tipZ);
 
-            const hTail = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.18, 1.25), hullMat);
-            hTail.position.set(0, 0.2, 4.1);
-            const vTail = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.1, 1.5), accentMat);
-            vTail.position.set(0, 1.15, 4.0);
-            group.add(hTail, vTail);
+            add(planform([[-2.7, 3.6], [-0.8, 2.0], [0.8, 2.0], [2.7, 3.6], [2.7, 4.4], [0.8, 4.2], [-0.8, 4.2], [-2.7, 4.4]], 0.12), hullMat, 0, 0.04, 0);
+
+            const finPts = [[2.9, 0.3], [4.9, 0.3], [4.9, 1.5], [4.5, 2.6], [3.5, 2.6], [2.9, 1.3]];
+            const finGeo = new THREE.ExtrudeGeometry(new THREE.Shape(finPts.map(([z, y]) => new THREE.Vector2(-z, y))), { depth: 0.2, bevelEnabled: false });
+            finGeo.rotateY(Math.PI / 2);
+            finGeo.translate(-0.1, 0, 0);
+            add(finGeo, accentMat);
+
+            const roundelCanvas = document.createElement('canvas');
+            roundelCanvas.width = roundelCanvas.height = 128;
+            const rc = roundelCanvas.getContext('2d');
+            rc.fillStyle = '#1e3a8a'; rc.beginPath(); rc.arc(64, 64, 64, 0, Math.PI * 2); rc.fill();
+            rc.fillStyle = '#f8fafc'; rc.beginPath(); rc.arc(64, 64, 44, 0, Math.PI * 2); rc.fill();
+            rc.fillStyle = '#b91c1c'; rc.beginPath(); rc.arc(64, 64, 24, 0, Math.PI * 2); rc.fill();
+            const roundelMat = new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(roundelCanvas), transparent: true, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -4 });
+            [-1, 1].forEach(side => {
+                const decal = new THREE.Mesh(new THREE.CircleGeometry(1.1, 24), roundelMat);
+                decal.rotation.x = -Math.PI / 2;
+                decal.position.set(side * 4.3, 0.14, isJet ? 0.6 : -0.3);
+                group.add(decal);
+            });
 
             let propGroup = null;
-            if (vData.engineType !== 'jet') {
+            if (isJet) {
+                add(new THREE.BoxGeometry(0.7, 0.6, 2.4), darkMat, 0.72, -0.1, -1.6);
+                add(new THREE.BoxGeometry(0.7, 0.6, 2.4), darkMat, -0.72, -0.1, -1.6);
+                const ex = new THREE.CylinderGeometry(0.42, 0.55, 0.9, 16);
+                ex.rotateX(Math.PI / 2);
+                add(ex, glowMat, 0, 0, 5.4);
+            } else {
+                const spinner = new THREE.ConeGeometry(0.42, 1.0, 16);
+                spinner.rotateX(-Math.PI / 2);
+                add(spinner, accentMat, 0, 0, -5.3);
                 propGroup = new THREE.Group();
-                propGroup.position.set(0, 0, -5.6);
-                const blade = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.28, 0.08), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-                propGroup.add(blade);
+                propGroup.position.set(0, 0, -5.3);
+                for (let i = 0; i < 3; i++) {
+                    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.6, 0.08), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+                    blade.rotation.z = i * (Math.PI * 2 / 3);
+                    propGroup.add(blade);
+                }
                 group.add(propGroup);
             }
 
@@ -848,31 +910,40 @@
             const tex = createCamoTexture(vData.baseColor || '#6b665c', vData.stripeColor || '#44403c');
             const armorMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.62, metalness: 0.25 });
             const trackMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.9 });
+            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.8, metalness: 0.2 });
             const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.65 });
+            const add = (geo, mat, x, y, z, parent = group) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
 
-            const hull = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.35, 7.2), armorMat);
-            hull.position.y = 1.15;
-            hull.castShadow = true;
-            group.add(hull);
+            add(new THREE.BoxGeometry(3.9, 0.95, 6.2), armorMat, 0, 1.2, 0.3);
+            const glacis = add(new THREE.BoxGeometry(3.9, 0.3, 2.2), armorMat, 0, 1.45, -3.5);
+            glacis.rotation.x = -0.42;
+            [-2.1, 2.1].forEach(x => add(new THREE.BoxGeometry(0.12, 0.42, 6.6), armorMat, x, 1.85, 0.3));
 
-            [-2.35, 2.35].forEach(sideX => {
-                const track = new THREE.Mesh(new THREE.BoxGeometry(0.88, 1.25, 7.5), trackMat);
-                track.position.set(sideX, 0.65, 0);
-                group.add(track);
+            [-2.35, 2.35].forEach(x => {
+                add(new THREE.BoxGeometry(0.9, 1.25, 7.6), trackMat, x, 0.65, 0.2);
+                for (let k = 0; k < 5; k++) {
+                    const w = add(new THREE.CylinderGeometry(0.42, 0.42, 0.2, 14), wheelMat, x + Math.sign(x) * 0.48, 0.5, -2.6 + k * 1.3);
+                    w.rotation.z = Math.PI / 2;
+                }
             });
 
             const turret = new THREE.Group();
             turret.position.set(0, 2.15, -0.2);
-            const turretHead = new THREE.Mesh(new THREE.BoxGeometry(3.15, 1.15, 3.9), armorMat);
-            turretHead.castShadow = true;
-            turret.add(turretHead);
+            add(new THREE.BoxGeometry(3.1, 1.05, 3.6), armorMat, 0, 0, 0, turret);
+            add(new THREE.BoxGeometry(1.5, 0.6, 1.0), armorMat, 0, 0.1, 1.9, turret);
+            add(new THREE.CylinderGeometry(0.42, 0.46, 0.2, 14), steelMat, 0.55, 0.6, 0.5, turret);
+            add(new THREE.BoxGeometry(0.5, 0.25, 0.5), steelMat, -0.7, 0.62, 0.3, turret);
 
             const gunPivot = new THREE.Group();
             gunPivot.position.set(0, 0.05, -1.9);
-            const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.23, 5.2, 12), steelMat);
+            const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 5.2, 14), steelMat);
             barrel.rotation.x = Math.PI / 2;
             barrel.position.set(0, 0, -2.6);
             gunPivot.add(barrel);
+            const brake = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.6, 12), steelMat);
+            brake.rotation.x = Math.PI / 2;
+            brake.position.set(0, 0, -5.1);
+            gunPivot.add(brake);
             turret.add(gunPivot);
             group.add(turret);
 
@@ -936,10 +1007,49 @@
             hangarTurntable = null;
         }
 
+        let envMapCache = null;
+        function makeSkyTexture(top, mid, bottom) {
+            const c = document.createElement('canvas');
+            c.width = 4;
+            c.height = 512;
+            const ctx = c.getContext('2d');
+            const g = ctx.createLinearGradient(0, 0, 0, 512);
+            g.addColorStop(0, top);
+            g.addColorStop(0.55, mid);
+            g.addColorStop(1, bottom);
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 4, 512);
+            const tex = new THREE.CanvasTexture(c);
+            tex.magFilter = THREE.LinearFilter;
+            return tex;
+        }
+
+        function getEnvMap() {
+            if (envMapCache) return envMapCache;
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 256;
+            const ctx = c.getContext('2d');
+            const g = ctx.createLinearGradient(0, 0, 0, 256);
+            g.addColorStop(0, '#bfdbfe');
+            g.addColorStop(0.5, '#e2e8f0');
+            g.addColorStop(0.52, '#8c7b5e');
+            g.addColorStop(1, '#3f3a2e');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 512, 256);
+            const eq = new THREE.CanvasTexture(c);
+            eq.mapping = THREE.EquirectangularReflectionMapping;
+            const pmrem = new THREE.PMREMGenerator(renderer);
+            envMapCache = pmrem.fromEquirectangular(eq).texture;
+            pmrem.dispose();
+            return envMapCache;
+        }
+
         function buildHangarScene() {
             if (!webglReady) return;
             clearWorld();
-            scene.background = new THREE.Color(0x7dd3fc);
+            scene.background = makeSkyTexture('#38bdf8', '#bae6fd', '#e0f2fe');
+            scene.environment = getEnvMap();
             scene.fog = new THREE.FogExp2(0xbae6fd, 0.0025);
 
             const ground = new THREE.Mesh(
@@ -979,52 +1089,230 @@
         function buildCombinedBattlefield() {
             if (!webglReady) return;
             clearWorld();
-            scene.background = new THREE.Color(0x60a5fa);
-            scene.fog = new THREE.FogExp2(0x93c5fd, 0.00032);
+            scene.background = makeSkyTexture('#4a6fa5', '#9fb8cc', '#d7e3ee');
+            scene.environment = getEnvMap();
+            scene.fog = new THREE.FogExp2(0xb4c6d6, 0.00032);
 
-            const ground = new THREE.Mesh(
-                new THREE.PlaneGeometry(6000, 6000),
-                new THREE.MeshStandardMaterial({ map: createTerrainTexture(), roughness: 0.92 })
-            );
-            ground.rotation.x = -Math.PI / 2;
+            let seed = 7;
+            const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+            const put = (obj, x = 0, y = 0, z = 0) => { obj.position.set(x, y, z); worldGroup.add(obj); return obj; };
+            const flat = (mesh) => { mesh.rotation.x = -Math.PI / 2; return mesh; };
+            const std = (color, roughness = 0.85, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+            const shadowed = (mesh) => { mesh.castShadow = true; mesh.receiveShadow = true; return mesh; };
+            const canvasTex = (size, draw, repX, repY) => {
+                const c = document.createElement('canvas');
+                c.width = size;
+                c.height = size;
+                draw(c.getContext('2d'), size);
+                const t = new THREE.CanvasTexture(c);
+                t.wrapS = THREE.RepeatWrapping;
+                t.wrapT = THREE.RepeatWrapping;
+                t.repeat.set(repX, repY);
+                return t;
+            };
+
+            const sandTex = canvasTex(256, (ctx, s) => {
+                ctx.fillStyle = '#d8b67a';
+                ctx.fillRect(0, 0, s, s);
+                const cols = ['#c9a46a', '#e8c893', '#b48f58'];
+                for (let i = 0; i < 900; i++) {
+                    ctx.fillStyle = cols[i % 3];
+                    ctx.globalAlpha = 0.5;
+                    ctx.fillRect(rnd() * s, rnd() * s, 1 + rnd() * 2, 1 + rnd() * 2);
+                }
+                ctx.globalAlpha = 1;
+            }, 40, 2);
+            const seaTex = canvasTex(256, (ctx, s) => {
+                ctx.fillStyle = '#0b5f86';
+                ctx.fillRect(0, 0, s, s);
+                ctx.strokeStyle = 'rgba(186,230,253,0.35)';
+                ctx.lineWidth = 3;
+                for (let y = 0; y < s; y += 32) {
+                    ctx.beginPath();
+                    for (let x = 0; x <= s; x += 8) ctx.lineTo(x, y + Math.sin((x / s) * Math.PI * 4 + y) * 5);
+                    ctx.stroke();
+                }
+            }, 14, 6);
+
+            // Grasland, strand, natte zandstrook, branding en zee
+            const ground = flat(new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.MeshStandardMaterial({ map: createTerrainTexture(), roughness: 0.92 })));
             ground.receiveShadow = true;
-            worldGroup.add(ground);
+            put(ground, 0, 0, 0);
+            put(flat(shadowed(new THREE.Mesh(new THREE.PlaneGeometry(6000, 200), new THREE.MeshStandardMaterial({ map: sandTex, roughness: 0.95 })))), 0, 0.15, 340);
+            put(flat(new THREE.Mesh(new THREE.PlaneGeometry(6000, 26), std(0x8f7452, 0.35, 0.05))), 0, 0.18, 438);
+            put(flat(new THREE.Mesh(new THREE.PlaneGeometry(6000, 9), new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.75, depthWrite: false }))), 0, 0.22, 452);
+            put(flat(new THREE.Mesh(new THREE.PlaneGeometry(6000, 1200), new THREE.MeshStandardMaterial({ map: seaTex, roughness: 0.25, metalness: 0.35 }))), 0, 0.05, 1020);
 
-            const beach = new THREE.Mesh(
-                new THREE.PlaneGeometry(6000, 180),
-                new THREE.MeshStandardMaterial({ color: 0xd6b87c, roughness: 0.9 })
-            );
-            beach.rotation.x = -Math.PI / 2;
-            beach.position.set(0, 0.15, 340);
-            worldGroup.add(beach);
+            // Klif links, duinen en een wal
+            for (let i = 0; i < 7; i++) {
+                const h = 60 + rnd() * 50;
+                put(shadowed(new THREE.Mesh(new THREE.BoxGeometry(180, h, 120), std(0x7c7468, 0.95))), -640, h / 2, -420 + i * 130);
+            }
+            for (let i = 0; i < 18; i++) {
+                const dune = new THREE.Mesh(new THREE.SphereGeometry(70 + rnd() * 60, 16, 10), std(0xb9975f, 0.95));
+                dune.scale.y = 0.22;
+                put(dune, -1500 + i * 175, 0, 60 + rnd() * 25);
+            }
 
-            const sea = new THREE.Mesh(
-                new THREE.PlaneGeometry(6000, 1200),
-                new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.2, metalness: 0.55 })
-            );
-            sea.rotation.x = -Math.PI / 2;
-            sea.position.set(0, 0.05, 1020);
-            worldGroup.add(sea);
+            // Tankversperringen (Tsjechische egels)
+            const hedgeMat = std(0x57534e, 0.7, 0.4);
+            for (let i = 0; i < 90; i++) {
+                const hx = (rnd() - 0.5) * 2600;
+                const hz = 270 + rnd() * 130;
+                if (Math.abs(hx - 220) < 60 && Math.abs(hz - 265) < 60) continue;
+                const g = new THREE.Group();
+                [[0, 0.785, 0.2], [0, -0.785, -0.2], [0.785, 0, 0]].forEach(([rx, ry, rz]) => {
+                    const beam = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 2.6), hedgeMat));
+                    beam.position.y = 0.9;
+                    beam.rotation.set(rx, ry, rz);
+                    g.add(beam);
+                });
+                g.rotation.y = rnd() * Math.PI;
+                put(g, hx, 0, hz);
+            }
 
+            // Zandzakken langs de duinen (ruimte gelaten voor het Vrijheidsbeeld)
+            const bagGeo = new THREE.BoxGeometry(2.2, 0.85, 1.1);
+            const bagMesh = new THREE.InstancedMesh(bagGeo, std(0xb89b5e, 0.95), 1800);
+            const m4 = new THREE.Matrix4();
+            let n = 0;
+            for (let row = 0; row < 2; row++) {
+                for (let x = -1000; x <= 1000; x += 2.3) {
+                    if (x > 150 && x < 300) continue;
+                    m4.makeTranslation(x, 0.43 + row * 0.85, 240 + (row % 2) * 0.5);
+                    bagMesh.setMatrixAt(n++, m4);
+                }
+            }
+            bagMesh.count = n;
+            bagMesh.receiveShadow = true;
+            worldGroup.add(bagMesh);
+
+            // Bunkers en wachttorens
+            const bunkerX = [-1300, -900, -560, -330, -110, 110, 440, 640, 900, 1300];
+            bunkerX.forEach(x => {
+                const g = new THREE.Group();
+                g.add(shadowed(new THREE.Mesh(new THREE.BoxGeometry(11, 4.6, 6.5), std(0x7b7568, 0.9))));
+                const roof = shadowed(new THREE.Mesh(new THREE.BoxGeometry(12, 0.7, 7.5), std(0x6b6558, 0.9)));
+                roof.position.y = 2.6;
+                g.add(roof);
+                const slit = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.9, 0.3), std(0x0f172a, 1));
+                slit.position.set(0, 0.6, -3.3);
+                g.add(slit);
+                put(g, x, 0, 300);
+            });
+            const towerWood = std(0x6b4f2a, 0.9);
+            [-1100, -720, 720, 1100].forEach(x => {
+                const g = new THREE.Group();
+                [-2.2, 2.2].forEach(lx => [-2.2, 2.2].forEach(lz => {
+                    const leg = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.6, 12, 0.6), towerWood));
+                    leg.position.set(lx, 6, lz);
+                    g.add(leg);
+                }));
+                const deck = shadowed(new THREE.Mesh(new THREE.BoxGeometry(6, 0.5, 6), towerWood));
+                deck.position.y = 12;
+                g.add(deck);
+                const rail = shadowed(new THREE.Mesh(new THREE.BoxGeometry(6, 1, 0.3), towerWood));
+                rail.position.set(0, 12.75, -3);
+                g.add(rail);
+                put(g, x, 0, 150);
+            });
+
+            // Dorp aan de horizon met kerk, ruines en paarse banieren
+            for (let x = -1500; x <= 1500; x += 105) {
+                const ruin = rnd() < 0.25;
+                const w = 56 + rnd() * 20;
+                const h = 26 + rnd() * 14;
+                const g = new THREE.Group();
+                g.add(shadowed(new THREE.Mesh(new THREE.BoxGeometry(w, h, 44), std([0xd6c7a1, 0xa8a29e, 0x9a6b4f, 0xc2b280][Math.floor(rnd() * 4)], 0.9))));
+                if (!ruin) {
+                    const roof = new THREE.Mesh(new THREE.ConeGeometry(40, 16, 4), std(0x7f1d1d, 0.8));
+                    roof.rotation.y = Math.PI / 4;
+                    roof.position.y = h / 2 + 8;
+                    g.add(roof);
+                }
+                put(g, x + (rnd() - 0.5) * 20, 0, -820);
+            }
+            const church = new THREE.Group();
+            church.add(shadowed(new THREE.Mesh(new THREE.BoxGeometry(28, 60, 28), std(0xe7e5e4, 0.85))));
+            const spire = new THREE.Mesh(new THREE.ConeGeometry(18, 46, 8), std(0x44403c, 0.6));
+            spire.position.y = 53;
+            church.add(spire);
+            put(church, 60, 0, -820);
+            [-420, -40, 380].forEach(x => {
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 30, 8), std(0x64748b, 0.5, 0.5));
+                pole.position.set(x, 15, -792);
+                worldGroup.add(pole);
+                const banner = new THREE.Mesh(new THREE.BoxGeometry(9, 14, 0.4), std(0x6b21a8, 0.7));
+                banner.position.set(x + 5, 22, -792);
+                worldGroup.add(banner);
+                const emblem = new THREE.Mesh(new THREE.BoxGeometry(3, 3, 0.5), new THREE.MeshStandardMaterial({ color: 0x84ff2e, emissive: 0x84ff2e, emissiveIntensity: 1 }));
+                emblem.position.set(x + 5, 22, -791.7);
+                worldGroup.add(emblem);
+            });
+            [-250, 300, 620].forEach(x => {
+                const smoke = new THREE.Mesh(new THREE.CylinderGeometry(20, 60, 260, 10, 1, true), new THREE.MeshBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.35, depthWrite: false }));
+                put(smoke, x, 130, -760);
+            });
+
+            // Landingsboten op zee
             for (let b = -3; b <= 3; b++) {
-                const boat = new THREE.Mesh(
-                    new THREE.BoxGeometry(11, 3.5, 22),
-                    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75 })
-                );
-                boat.position.set(b * 75, 1.5, 425);
-                worldGroup.add(boat);
+                const boat = new THREE.Group();
+                boat.add(shadowed(new THREE.Mesh(new THREE.BoxGeometry(11, 3.5, 22), std(0x334155, 0.75))));
+                const ramp = shadowed(new THREE.Mesh(new THREE.BoxGeometry(7, 1.4, 6), std(0x475569, 0.7)));
+                ramp.position.set(0, 2.2, -13);
+                boat.add(ramp);
+                put(boat, b * 75, 1.5, 425);
                 colliders.push({ x: b * 75, z: 425, r: 9 });
             }
+
+            // Slagschepen aan de horizon
+            [-1500, -900, -300, 350, 900, 1500].forEach(x => {
+                put(shadowed(new THREE.Mesh(new THREE.BoxGeometry(160, 22, 36), std(0x475569, 0.7))), x, 8, 1400);
+                put(shadowed(new THREE.Mesh(new THREE.BoxGeometry(40, 26, 24), std(0x64748b, 0.7))), x - 20, 30, 1400);
+                put(new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 46, 8), std(0x94a3b8, 0.5, 0.5)), x - 20, 60, 1400);
+            });
+
+            // Blimps in de lucht
+            [[-600, 230, -300], [300, 260, -650], [700, 210, -150], [-1200, 240, -900], [1200, 250, -400]].forEach(([x, y, z]) => {
+                const g = new THREE.Group();
+                const body = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), std(0xa8b5c4, 0.6));
+                body.scale.set(30, 9, 9);
+                g.add(body);
+                const fin = new THREE.Mesh(new THREE.BoxGeometry(0.5, 7, 6), std(0x64748b, 0.6));
+                fin.position.set(-27, 0, 0);
+                g.add(fin);
+                put(g, x, y, z);
+            });
+
+            // Moederschip met groene lichtbundel
+            const ufo = new THREE.Group();
+            const saucer = new THREE.Mesh(new THREE.SphereGeometry(55, 32, 16), std(0x3f3f46, 0.35, 0.7));
+            saucer.scale.y = 0.2;
+            ufo.add(saucer);
+            const dome = new THREE.Mesh(new THREE.SphereGeometry(22, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), std(0x4c1d95, 0.3, 0.4));
+            dome.position.y = 9;
+            ufo.add(dome);
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0x84ff2e });
+            for (let i = 0; i < 10; i++) {
+                const ang = (i / 10) * Math.PI * 2;
+                const light = new THREE.Mesh(new THREE.SphereGeometry(2.4, 8, 6), ringMat);
+                light.position.set(Math.cos(ang) * 42, -2.2, Math.sin(ang) * 42);
+                ufo.add(light);
+            }
+            const beam = new THREE.Mesh(new THREE.CylinderGeometry(18, 60, 280, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x84ff2e, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }));
+            beam.position.y = -140;
+            ufo.add(beam);
+            put(ufo, 420, 280, -560);
 
             buildWorldLandmarks();
         }
 
         function spawnCombinedEnemies() {
             if (!webglReady) return;
-            for (let i = 0; i < 6; i++) {
+            for (let i = 0; i < 16; i++) {
                 const { mesh } = buildSoldierMesh({}, true);
-                const ax = (i - 2.5) * 42;
-                const az = 180 - (i % 2) * 65;
+                const ax = (i - 7.5) * 46;
+                const az = 120 + (i % 4) * 45;
                 mesh.position.set(ax, 0, az);
                 worldGroup.add(mesh);
                 enemies.push({
@@ -1048,10 +1336,10 @@
                 { name: 'Xeno Walker / Panther', baseColor: '#57534e', stripeColor: '#292524', armor: 80 },
                 { name: 'Xeno Heavy / IS-2', baseColor: '#44403c', stripeColor: '#1c1917', armor: 95 }
             ];
-            for (let i = 0; i < 3; i++) {
+            for (let i = 0; i < 7; i++) {
                 const tpl = enemyTankTemplates[i % enemyTankTemplates.length];
                 const { mesh, turret } = buildTankMesh(tpl);
-                mesh.position.set((i - 1) * 120, 0, -140);
+                mesh.position.set((i - 3) * 150, 0, -150 - (i % 2) * 90);
                 worldGroup.add(mesh);
                 enemies.push({
                     category: 'tank',
@@ -1070,9 +1358,9 @@
                 });
             }
 
-            for (let i = 0; i < 2; i++) {
+            for (let i = 0; i < 5; i++) {
                 const { mesh, prop } = buildAircraftMesh({ name: 'Xeno Interceptor', engineType: 'prop', baseColor: '#4c1d95', stripeColor: '#84ff2e', accentHex: 0x84ff2e });
-                mesh.position.set((i - 0.5) * 260, 185, -180);
+                mesh.position.set((i - 2) * 240, 170 + (i % 2) * 40, -200 - (i % 3) * 60);
                 worldGroup.add(mesh);
                 enemies.push({
                     category: 'air',
@@ -1086,7 +1374,7 @@
                     hp: 85,
                     maxHp: 85,
                     armor: 15,
-                    speed: 95,
+                    speed: 55,
                     fireTimer: 2.0 + i
                 });
             }
@@ -1113,7 +1401,7 @@
             if (!webglReady || !worldGroup) return;
             const col = isPlayer ? (kind === 'rocket' ? 0x38bdf8 : 0xfbbf24) : 0x84ff2e;
             const mesh = new THREE.Mesh(
-                new THREE.BoxGeometry(0.35, 0.35, 3.4),
+                isPlayer ? new THREE.BoxGeometry(0.22, 0.22, 6.5) : new THREE.BoxGeometry(0.35, 0.35, 3.4),
                 new THREE.MeshBasicMaterial({ color: col })
             );
             mesh.position.copy(origin);
@@ -1153,13 +1441,39 @@
             const box = document.getElementById('xray-hitcam');
             if (!box) return;
             document.getElementById('hitcam-target').textContent = enemy.name;
-            document.getElementById('hitcam-part').textContent = penStatus === 'he' ? 'Explosieve inslag!' : 'Pantser & kern geraakt!';
-            document.getElementById('hitcam-result').textContent = destroyed ? '💥 DOEL VERNIETIGD!' : 'KRITIEKE TREFFER';
+            document.getElementById('hitcam-part').textContent = penStatus === 'he' ? 'Explosive impact!' : 'Armor & core hit!';
+            document.getElementById('hitcam-result').textContent = destroyed ? '💥 TARGET DESTROYED!' : 'CRITICAL HIT';
             box.classList.remove('hidden', 'hitcam-anim');
             void box.offsetWidth;
             box.classList.add('hitcam-anim');
             clearTimeout(box._hideTimeout);
             box._hideTimeout = setTimeout(() => box.classList.add('hidden'), 3000);
+        }
+
+        function flashHitMarker() {
+            const c = document.getElementById('crosshair');
+            if (!c) return;
+            c.classList.add('hit');
+            clearTimeout(c._hitTimer);
+            c._hitTimer = setTimeout(() => c.classList.remove('hit'), 140);
+        }
+
+        // Light aim assist: pulls a shot toward the closest target inside a small cone, with lead.
+        function aimAssist(origin, dir, speed) {
+            let best = null;
+            let bestAngle = 0.22;
+            enemies.forEach(e => {
+                const v = e.pos.clone().sub(origin);
+                const d = v.length();
+                if (d < 1 || d > 480) return;
+                const ang = dir.angleTo(v.clone().normalize());
+                if (ang < bestAngle) { bestAngle = ang; best = e; }
+            });
+            if (!best) return dir;
+            const t = best.pos.distanceTo(origin) / speed;
+            const predicted = best.pos.clone().addScaledVector(best.vel || new THREE.Vector3(), t);
+            const desired = predicted.sub(origin).normalize();
+            return dir.clone().lerp(desired, 0.6).normalize();
         }
 
         function shootPrimary() {
@@ -1168,18 +1482,19 @@
 
             if (gameState.mode === 'air') {
                 if (gameState.mgTimer > 0) return;
-                gameState.mgTimer = vData.fireRate || 0.08;
+                gameState.mgTimer = (vData.fireRate || 0.08) * 0.6;
                 sfx.playMG();
-                const fwd = new THREE.Vector3(0, 0, -1).applyEuler(player.rot);
-                fireProjectile(player.pos.clone().add(new THREE.Vector3(-2.4, 0, -2.5).applyEuler(player.rot)), fwd, 580, 18, 40, true, 'cannon');
-                fireProjectile(player.pos.clone().add(new THREE.Vector3(2.4, 0, -2.5).applyEuler(player.rot)), fwd, 580, 18, 40, true, 'cannon');
+                const fwd = aimAssist(player.pos, new THREE.Vector3(0, 0, -1).applyEuler(player.rot), 700);
+                fireProjectile(player.pos.clone().add(new THREE.Vector3(-2.4, 0, -2.5).applyEuler(player.rot)), fwd, 700, 18, 40, true, 'cannon');
+                fireProjectile(player.pos.clone().add(new THREE.Vector3(2.4, 0, -2.5).applyEuler(player.rot)), fwd, 700, 18, 40, true, 'cannon');
             } else if (gameState.mode === 'inf') {
                 if (gameState.mgTimer > 0) return;
-                gameState.mgTimer = vData.reload || 0.15;
+                gameState.mgTimer = (vData.reload || 0.15) * 0.6;
                 sfx.playMG();
-                const dir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(player.turretPitch, player.turretYaw, 0, 'YXZ'));
-                const muzzle = player.pos.clone().add(new THREE.Vector3(0, 1.9, 0)).addScaledVector(dir, 1.8);
-                fireProjectile(muzzle, dir, 360, vData.id === 'heavy' ? 34 : 24, vData.penetration, true, 'cannon');
+                const rawDir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(player.turretPitch, player.turretYaw, 0, 'YXZ'));
+                const muzzle = player.pos.clone().add(new THREE.Vector3(0, 1.9, 0)).addScaledVector(rawDir, 1.8);
+                const dir = aimAssist(muzzle, rawDir, 460);
+                fireProjectile(muzzle, dir, 460, vData.id === 'heavy' ? 34 : 24, vData.penetration, true, 'cannon');
             } else {
                 if (gameState.reloadTimer > 0) return;
                 gameState.reloadTimer = vData.reload || 2.2;
@@ -1219,7 +1534,7 @@
             if (gameState.repairing || player.hp >= player.maxHp) return;
             gameState.repairing = true;
             gameState.repairTimer = 3.5;
-            showFeedBanner('🔧 Veldhulp & reparatie gestart...', 'text-sky-300');
+            showFeedBanner('🔧 Field repair started...', 'text-sky-300');
         }
 
         function selectAmmo(slot) {
@@ -1256,7 +1571,7 @@
                 if (gameState.repairTimer <= 0) {
                     gameState.repairing = false;
                     player.hp = Math.min(player.maxHp, player.hp + 55);
-                    showFeedBanner('✅ Veldhulp voltooid!', 'text-green-400');
+                    showFeedBanner('✅ Field repair complete!', 'text-green-400');
                 }
             }
 
@@ -1355,7 +1670,7 @@
             } else {
                 if (keys['KeyW'] || keys['ShiftLeft']) player.throttle = Math.min(1.12, player.throttle + dt * 0.55);
                 if (keys['KeyS'] || keys['ControlLeft']) player.throttle = Math.max(0.35, player.throttle - dt * 0.55);
-                player.speed += ((vData.maxSpeed / 3.6) * player.throttle - player.speed) * dt * 2.4;
+                player.speed += ((vData.cruise || vData.maxSpeed / 3.6) * player.throttle - player.speed) * dt * 2.4;
                 sfx.setPitch(player.throttle, vData.engineType);
 
                 player.rot.x = THREE.MathUtils.clamp(player.rot.x - mouse.ndcY * vData.turnSpeed * 1.15 * dt, -1.2, 1.2);
@@ -1410,9 +1725,10 @@
                 if (p.isPlayer) {
                     for (let j = enemies.length - 1; j >= 0; j--) {
                         const e = enemies[j];
-                        if (p.pos.distanceTo(e.pos) < (e.category === 'air' ? 11 : 6.2)) {
+                        if (p.pos.distanceTo(e.pos) < (e.category === 'air' ? 14 : 8.5)) {
                             remove = true;
                             gameState.hits++;
+                            flashHitMarker();
                             e.hp -= p.damage;
                             const destroyed = e.hp <= 0;
                             spawnExplosion(p.pos, 0.9);
@@ -1436,6 +1752,10 @@
                 } else if (p.pos.distanceTo(player.pos) < 4.5) {
                     remove = true;
                     damagePlayer(p.damage);
+                }
+                if (p.isPlayer && !remove && p.pos.y < 0.3) {
+                    remove = true;
+                    spawnExplosion(p.pos, 0.35, 0xd6b87c);
                 }
                 if (remove || p.life <= 0) {
                     worldGroup.remove(p.mesh);
@@ -1581,14 +1901,14 @@
                     <div>
                         <div class="flex justify-between items-center gap-2">
                             <span class="font-bold text-sm sm:text-base text-white">${v.name}</span>
-                            ${sel ? '<span class="text-[9px] bg-amber-500 text-slate-950 font-extrabold px-1.5 py-0.5 rounded">ACTIEF</span>' : ''}
+                            ${sel ? '<span class="text-[9px] bg-amber-500 text-slate-950 font-extrabold px-1.5 py-0.5 rounded">ACTIVE</span>' : ''}
                         </div>
                         <div class="text-[11px] text-amber-400 font-semibold mb-1.5">${v.nation}</div>
                         <p class="text-[11px] text-slate-300 leading-snug mb-2.5">${v.desc}</p>
                     </div>
                     <div class="flex justify-between pt-2 border-t border-slate-700/70 text-[11px] mono">
                         <span class="text-slate-400">HP: <strong class="text-white">${v.hp}</strong></span>
-                        <span class="text-slate-400">Kracht: <strong class="text-amber-400">${v.penetration || v.rockets}</strong></span>
+                        <span class="text-slate-400">Power: <strong class="text-amber-400">${v.penetration || v.rockets}</strong></span>
                     </div>
                 `;
                 card.addEventListener('click', () => {
@@ -1658,7 +1978,7 @@
                     player.pos.set(0, 220, 460);
                     player.rot.set(0, 0, 0, 'YXZ');
                     player.throttle = 0.88;
-                    player.speed = vData.maxSpeed / 3.6;
+                    player.speed = vData.cruise || vData.maxSpeed / 3.6;
                     gameState.rocketsLeft = vData.rockets;
                     gameState.bombsLeft = vData.bombs;
                 }
@@ -1669,9 +1989,10 @@
 
             selectAmmo(1);
             document.getElementById('hangar-overlay').classList.add('hidden');
+            document.getElementById('crosshair').style.display = gameState.mode === 'tank' ? 'none' : '';
             document.getElementById('result-modal').classList.add('hidden');
             document.getElementById('hud').classList.remove('hidden');
-            showFeedBanner('⚔️ D-DAY MENSEN VS. ALIENS GESTART! Opperbevelhebber Talha Bofarid leidt de aanval.', 'text-amber-300');
+            showFeedBanner('⚔️ D-DAY: HUMANS VS. ALIENS BEGINS! Supreme Commander Talha Bofarid leads the assault.', 'text-amber-300');
         }
 
         function finishBattle(victory) {
@@ -1688,7 +2009,7 @@
 
             document.getElementById('bank-sl').textContent = gameState.bankSL.toLocaleString('nl-NL');
             document.getElementById('bank-rp').textContent = gameState.bankRP.toLocaleString('nl-NL');
-            document.getElementById('res-heading').textContent = victory ? 'OVERWINNING!' : 'NEDERLAAG';
+            document.getElementById('res-heading').textContent = victory ? 'VICTORY!' : 'DEFEAT';
             document.getElementById('res-kills').textContent = `${gameState.kills} / ${gameState.targetKills}`;
             document.getElementById('res-hits').textContent = gameState.hits;
             document.getElementById('res-sl').textContent = `+${gameState.sessionSL.toLocaleString('nl-NL')} SL`;
@@ -1745,9 +2066,9 @@
             if (e.code === 'KeyR' && gameState.phase === 'battle') triggerRepair();
             if (e.code === 'KeyT') {
                 const tips = [
-                    'Bestorm het D-Day strand met de mariniers en schakel de paarse Xeno-aliens uit!',
-                    'Gebruik Sniper Zoom [Shift] met de tank en kijk naar de X-Ray Treffer Camera!',
-                    'Vlieg langs de Eiffeltoren, Piramides, Vrijheidsbeeld en het Colosseum en jaag op Xeno-troepen!'
+                    'Storm the D-Day beach with the marines and take out the purple Xeno aliens!',
+                    'Use Sniper Zoom [Shift] in the tank and watch the X-ray hit camera!',
+                    'Fly past the Eiffel Tower, the Pyramids, the Statue of Liberty and the Colosseum and hunt Xeno forces!'
                 ];
                 const pick = tips[Math.floor(Math.random() * tips.length)];
                 const el = document.getElementById('talha-briefing');
@@ -1812,7 +2133,7 @@
             if (webglReady && renderer && scene && camera) {
                 renderer.render(scene, camera);
             }
-            drawFallbackLiveCanvas(nowMs / 1000);
+            if (!webglReady) drawFallbackLiveCanvas(nowMs / 1000);
         }
 
         handleResize();
