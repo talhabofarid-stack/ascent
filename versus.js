@@ -320,6 +320,8 @@
   function showScreen(name) {
     screens.forEach(screen => $(`${screen}Screen`)?.classList.toggle('is-hidden', screen !== name));
     document.body.dataset.screen = name;
+    // The waiting scene in the lobby only renders while the lobby is on screen.
+    window.AscentWaitScene?.setActive(name === 'lobby');
   }
 
   function setStatus(message = '', tone = '') {

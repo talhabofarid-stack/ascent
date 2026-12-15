@@ -16,7 +16,10 @@ const CREW = [
   { id:'sharman',   name:'Helen Sharman',        role:'British astronaut',     fact:'First Briton in space · Soyuz TM-12, 1991.', code:'GB', initials:'HS', suit:'#e9edff', accent:'#9fb4ff', visor:['#c3d0ff','#4a5fd6'] },
   { id:'hadfield',  name:'Chris Hadfield',       role:'Canadian astronaut',    fact:'Commanded the International Space Station in 2013.', code:'CA', initials:'CH', suit:'#f5eeee', accent:'#ff6b6b', visor:['#ffc2c2','#d62839'] },
   { id:'ronaldo',   name:'Cristiano Ronaldo',    tag:'THE GOAT', role:'Football legend · guest', fact:'5× Ballon d\'Or · 5× Champions League · record breaker, all-time top scorer for Portugal · fan pick: best player ever. Not an astronaut: a guest crew member.', code:'GUEST', initials:'CR7', suit:'#f7f4e8', accent:'#ffd166', visor:['#fff0b3','#d4a017'] },
-  { id:'cristoforetti', name:'Samantha Cristoforetti', role:'Italian ESA astronaut', fact:'First Italian woman in space.', code:'IT', initials:'SC', suit:'#eef8f4', accent:'#5eead4', visor:['#d9ffe6','#10b981'] }
+  { id:'cristoforetti', name:'Samantha Cristoforetti', role:'Italian ESA astronaut', fact:'First Italian woman in space.', code:'IT', initials:'SC', suit:'#eef8f4', accent:'#5eead4', visor:['#d9ffe6','#10b981'] },
+  { id:'khabib', name:'Khabib Nurmagomedov', tag:'UNDEFEATED', role:'MMA legend · guest', fact:'UFC lightweight champion · 29–0 pro MMA record · retired undefeated in 2020. Guest crew member, not an astronaut.', code:'GUEST', initials:'KN', suit:'#f3f0e6', accent:'#e0a526', visor:['#fff4cc','#b7791f'] },
+  { id:'badr', name:'Badr Hari', tag:'GUEST', role:'Kickboxing legend · guest', fact:'Dutch-Moroccan kickboxer from Amsterdam · a star of K-1 and the Glory rings · guest crew member, not an astronaut.', code:'GUEST', initials:'BH', suit:'#eef2f6', accent:'#e4572e', visor:['#ffe2d6','#b83a14'] },
+  { id:'ziyech', name:'Hakim Ziyech', tag:'GUEST', role:'Football winger · guest', fact:'Dutch-Moroccan winger · Ajax and Chelsea · Champions League winner with Chelsea · Morocco international. Guest crew member, not an astronaut.', code:'GUEST', initials:'HZ', suit:'#eef6ef', accent:'#2fbf71', visor:['#d9ffe9','#17813f'] },
 ];
 const CREW_BY_ID = Object.fromEntries(CREW.map(c => [c.id, c]));
 

@@ -1211,6 +1211,74 @@ const retiredBroadPromptTexts=new Set([
  'Name something starting with S that you could scoop up.','Name something in a kitchen starting with B.','Name an animal with stripes.','Name something usually sold in pairs.','Name something made of glass.','Name something in a bathroom starting with T.','Name something you can fold.','Name something with a key.','Name something at home that runs on batteries.','Name a food made with eggs.','Name a dish whose name includes a place.','Name something that has a tail but no legs.','Name something that might have a handle.','Name an instrument you blow into.','Name a musical instrument starting with C.','Name a musical instrument starting with P.','Name a musical instrument starting with S.','Name a musical instrument starting with T.','Name a musical instrument with strings.','Name a percussion instrument.'
 ]);
 for(let index=banks.length-1;index>=0;index--)if(retiredBroadPromptTexts.has(banks[index].prompt))banks.splice(index,1);
+// New multi-answer questions: each prompt has a complete, finite set of correct answers and accepts any one of them.
+addNames('GEOGRAPHY','Name a Dutch province.','Groningen;Friesland|Fryslan,Fryslân;Drenthe;Overijssel;Flevoland;Gelderland;Utrecht;Noord-Holland|North Holland;Zuid-Holland|South Holland;Zeeland;Noord-Brabant|North Brabant;Limburg','Several answers are accepted. Any one of them counts.');
+addNames('GEOGRAPHY','Name an inhabited Wadden island.','Texel;Vlieland;Terschelling;Ameland;Schiermonnikoog','Several answers are accepted. Any one of them counts.');
+addNames('GEOGRAPHY','Name a country that borders the Netherlands.','Belgium;Germany','Several answers are accepted. Any one of them counts.');
+addNames('GEOGRAPHY','Name a country that borders Belgium.','France;Germany;Luxembourg;Netherlands','Several answers are accepted. Any one of them counts.');
+addNames('GEOGRAPHY','Name a country that borders Austria.','Germany;Switzerland;Liechtenstein;Italy;Slovenia;Hungary;Slovakia;Czechia|Czech Republic','Several answers are accepted. Any one of them counts.');
+addNames('GEOGRAPHY','Name a country that borders the Adriatic Sea.','Italy;Slovenia;Croatia;Bosnia and Herzegovina|Bosnia;Montenegro;Albania','Several answers are accepted. Any one of them counts.');
+addNames('GEOGRAPHY','Name a country on the Baltic Sea.','Denmark;Germany;Poland;Lithuania;Latvia;Estonia;Finland;Sweden;Russia','Several answers are accepted. Any one of them counts.');
+addNames('GEOGRAPHY','Name a Nordic country.','Norway;Sweden;Denmark;Finland;Iceland','Several answers are accepted. Any one of them counts.');
+addNames('GEOGRAPHY','Name a US state on the Pacific coast.','Washington;Oregon;California;Alaska;Hawaii','Several answers are accepted. Any one of them counts.');
+addNames('GEOGRAPHY','Name a Greek island in the Ionian Sea.','Corfu|Kerkyra;Kefalonia|Cephalonia;Zakynthos|Zante;Lefkada|Lefkas;Ithaca|Ithaki;Paxos','Several answers are accepted. Any one of them counts.');
+addNames('GEOGRAPHY','Name a continent.','Africa;Antarctica;Asia;Australia|Oceania;Europe;North America;South America','Several answers are accepted. Any one of them counts.');
+addNames('GEOGRAPHY','Name an ocean.','Pacific;Atlantic;Indian;Southern|Antarctic;Arctic','Several answers are accepted. Any one of them counts.');
+addNames('GEOGRAPHY','Name a G7 member.','United States|USA|US;United Kingdom|UK|Britain;France;Germany;Italy;Japan;Canada','Several answers are accepted. Any one of them counts.');
+addNames('GEOGRAPHY','Name a landlocked country in Africa.','Burkina Faso;Burundi;Central African Republic;Chad;Ethiopia;Lesotho;Malawi;Mali;Niger;Rwanda;South Sudan;Uganda;Zambia;Zimbabwe;Eswatini;Botswana','Several answers are accepted. Any one of them counts.');
+addNames('GEOGRAPHY','Name one of the eleven towns on the Elfstedentocht route.','Leeuwarden;Sneek;Sloten;IJlst;Stavoren;Hindeloopen;Workum;Bolsward;Harlingen;Dokkum;Franeker','Several answers are accepted. Any one of them counts.');
+addNames('SPACE','Name a planet with rings.','Jupiter;Saturn;Uranus;Neptune','Several answers are accepted. Any one of them counts.');
+addNames('SPACE','Name a dwarf planet.','Pluto;Ceres;Eris;Haumea;Makemake','Several answers are accepted. Any one of them counts.');
+addNames('SPACE','Name a Galilean moon of Jupiter.','Io;Europa;Ganymede;Callisto','Several answers are accepted. Any one of them counts.');
+addNames('SPACE','Name one of the planets of the Solar System.','Mercury;Venus;Earth;Mars;Jupiter;Saturn;Uranus;Neptune','Several answers are accepted. Any one of them counts.');
+addNames('SPACE','Name a constellation of the zodiac.','Aries;Taurus;Gemini;Cancer;Leo;Virgo;Libra;Scorpius|Scorpio;Sagittarius;Capricornus|Capricorn;Aquarius;Pisces','Several answers are accepted. Any one of them counts.');
+addNames('SCIENCE','Name a noble gas.','helium;neon;argon;krypton;xenon;radon;oganesson','Several answers are accepted. Any one of them counts.');
+addNames('SCIENCE','Name a halogen.','fluorine;chlorine;bromine;iodine;astatine;tennessine','Several answers are accepted. Any one of them counts.');
+addNames('SCIENCE','Name an SI base unit.','metre|meter;kilogram;second;ampere;kelvin;mole;candela','Several answers are accepted. Any one of them counts.');
+addNames('SCIENCE','Name an element that is liquid at room temperature.','mercury;bromine','Several answers are accepted. Any one of them counts.');
+addNames('SCIENCE','Name a fat-soluble vitamin.','A;D;E;K','Several answers are accepted. Any one of them counts.');
+addNames('SCIENCE','Name a human blood group.','A;B;AB;O','Several answers are accepted. Any one of them counts.');
+addNames('ANATOMY','Name a bone of the cranium, the braincase.','frontal;parietal;temporal;occipital;sphenoid;ethmoid','Several answers are accepted. Any one of them counts.');
+addNames('ANATOMY','Name a bone of the forearm.','radius;ulna','Several answers are accepted. Any one of them counts.');
+addNames('ANATOMY','Name a bone of the lower leg.','tibia|shinbone|shin bone;fibula','Several answers are accepted. Any one of them counts.');
+addNames('ANATOMY','Name an adult tooth type.','incisor;canine;premolar;molar','Several answers are accepted. Any one of them counts.');
+addNames('ANIMALS','Name a species of sea turtle.','loggerhead;green turtle|green sea turtle;leatherback;hawksbill;Kemp’s ridley|Kemps ridley|Kemp ridley;olive ridley;flatback','Several answers are accepted. Any one of them counts.');
+addNames('ANIMALS','Name a Panthera species, a big cat.','lion;tiger;leopard;jaguar;snow leopard','Several answers are accepted. Any one of them counts.');
+addNames('ANIMALS','Name an animal in the Chinese zodiac.','rat;ox;tiger;rabbit|hare;dragon;snake;horse;goat|sheep|ram;monkey;rooster|cockerel;dog;pig','Several answers are accepted. Any one of them counts.');
+addNames('NATURE','Name a type of cloud.','cirrus;cumulus;stratus;nimbus;cirrostratus;altostratus;cumulonimbus;stratocumulus;nimbostratus;altocumulus;cirrocumulus','Several answers are accepted. Any one of them counts.');
+addNames('NATURE','Name a type of precipitation.','rain;snow;sleet;hail;drizzle;freezing rain','Several answers are accepted. Any one of them counts.');
+addNames('NATURE','Name a phase of the Moon.','new moon;waxing crescent|crescent;first quarter;waxing gibbous|gibbous;full moon;waning gibbous;last quarter|third quarter;waning crescent','Several answers are accepted. Any one of them counts.');
+addNames('FOOD','Name a Dutch cheese.','Gouda;Edam;Leerdammer;Maasdam;Leidse kaas|Leyden cheese','Several answers are accepted. Any one of them counts.');
+addNames('FOOD','Name a Dutch dish of mashed potatoes and vegetables.','stamppot;hutspot','Several answers are accepted. Any one of them counts.');
+addNames('FOOD','Name a Dutch snack.','bitterballen;kroket|croquette;frikandel;kaassoufflé|kaassouffle|cheese souffle','Several answers are accepted. Any one of them counts.');
+addNames('MUSIC','Name a string instrument of the symphony orchestra.','violin;viola;cello;double bass;harp','Several answers are accepted. Any one of them counts.');
+addNames('MUSIC','Name a Beatle.','John Lennon|John;Paul McCartney|Paul;George Harrison|George;Ringo Starr|Ringo','Several answers are accepted. Any one of them counts.');
+addNames('MUSIC','Name a note in the musical alphabet.','A;B;C;D;E;F;G','Several answers are accepted. Any one of them counts.');
+addNames('MUSIC','Name a solfège syllable.','do;re;mi;fa;sol|so;la;ti|si','Several answers are accepted. Any one of them counts.');
+addNames('HISTORY','Name an emperor of the Julio-Claudian dynasty.','Augustus;Tiberius;Caligula;Claudius;Nero','Several answers are accepted. Any one of them counts.');
+addNames('HISTORY','Name one of the Olympian gods of Greek myth.','Zeus;Hera;Poseidon;Demeter;Athena;Apollo;Artemis;Ares;Aphrodite;Hephaestus;Hermes;Dionysus;Hestia','Several answers are accepted. Any one of them counts.');
+addNames('HISTORY','Name one of the Seven Wonders of the Ancient World.','Great Pyramid of Giza|Great Pyramid|Pyramid of Giza;Hanging Gardens of Babylon|Hanging Gardens;Statue of Zeus at Olympia|Statue of Zeus;Temple of Artemis at Ephesus|Temple of Artemis;Mausoleum at Halicarnassus|Mausoleum;Colossus of Rhodes|Colossus;Lighthouse of Alexandria|Pharos|Lighthouse','Several answers are accepted. Any one of them counts.');
+addNames('HISTORY','Name a Nobel Prize category.','Physics;Chemistry;Physiology or Medicine|Medicine;Literature;Peace;Economics','Several answers are accepted. Any one of them counts.');
+addNames('HISTORY','Name a Hogwarts house.','Gryffindor;Hufflepuff;Ravenclaw;Slytherin','Several answers are accepted. Any one of them counts.');
+addNames('HISTORY','Name a member of the Fellowship of the Ring.','Frodo;Sam|Samwise;Merry;Pippin;Gandalf;Aragorn;Boromir;Legolas;Gimli','Several answers are accepted. Any one of them counts.');
+addNames('HISTORY','Name one of Snow White’s seven dwarfs.','Doc;Grumpy;Happy;Sleepy;Bashful;Sneezy;Dopey','Several answers are accepted. Any one of them counts.');
+addNames('HISTORY','Name a villager of the Gaulish village in Asterix.','Asterix;Obelix;Getafix|Panoramix;Vitalstatistix;Cacofonix;Dogmatix;Fulliautomatix;Unhygienix;Impedimenta','Several answers are accepted. Any one of them counts.');
+addNames('SPORT','Name a winter Olympic sport.','alpine skiing;biathlon;bobsleigh;cross-country skiing;curling;figure skating;freestyle skiing;ice hockey;luge;nordic combined;short track;skeleton;ski jumping;snowboarding;speed skating','Several answers are accepted. Any one of them counts.');
+addNames('SPORT','Name an Olympic ring colour.','blue;yellow;black;green;red','Several answers are accepted. Any one of them counts.');
+addNames('MATH','Name a prime number under 20.','2;3;5;7;11;13;17;19','Several answers are accepted. Any one of them counts.');
+addNames('MATH','Name a perfect number under 100.','6;28','Several answers are accepted. Any one of them counts.');
+addNames('MATH','Name a Fibonacci number between 1 and 20.','1;2;3;5;8;13','Several answers are accepted. Any one of them counts.');
+addNames('MATH','Name a perfect square under 50.','1;4;9;16;25;36;49','Several answers are accepted. Any one of them counts.');
+addNames('MATH','Name a regular polygon.','triangle;square;pentagon;hexagon;heptagon;octagon;nonagon;decagon','Several answers are accepted. Any one of them counts.');
+addNames('MATH','Name a Platonic solid.','tetrahedron;cube|hexahedron;octahedron;dodecahedron;icosahedron','Several answers are accepted. Any one of them counts.');
+addNames('MATH','Name a triangle classified by its sides.','equilateral;isosceles;scalene','Several answers are accepted. Any one of them counts.');
+addNames('EVERYDAY OBJECTS','Name a playing card suit.','hearts;diamonds;clubs;spades','Several answers are accepted. Any one of them counts.');
+addNames('EVERYDAY OBJECTS','Name a poker hand.','high card;one pair;two pair;three of a kind;straight;flush;full house;four of a kind;straight flush;royal flush','Several answers are accepted. Any one of them counts.');
+addNames('EVERYDAY OBJECTS','Name a chess piece.','king;queen;rook;bishop;knight;pawn','Several answers are accepted. Any one of them counts.');
+addNames('EVERYDAY OBJECTS','Name a compass intercardinal direction.','northeast|north-east|NE;southeast|south-east|SE;southwest|south-west|SW;northwest|north-west|NW','Several answers are accepted. Any one of them counts.');
+addNames('EVERYDAY OBJECTS','Name a Roman numeral symbol.','I;V;X;L;C;D;M','Several answers are accepted. Any one of them counts.');
+addNames('EVERYDAY OBJECTS','Name a letter of the Greek alphabet.','alpha;beta;gamma;delta;epsilon;zeta;eta;theta;iota;kappa;lambda;mu;nu;xi;omicron;pi;rho;sigma;tau;upsilon;phi;chi;psi;omega','Several answers are accepted. Any one of them counts.');
+addNames('NATURE','Name a fruit with a stone.','cherry;plum;peach;apricot;mango;olive;date','Several answers are accepted. Any one of them counts.');
 const featuredCount=banks.length;
 // A few otherwise-valid prompts are better as later stretch questions than as a new player's first route.
 const stretchCuratedPromptTexts=new Set(['Name a dog breed starting with B.','Name a moon of Uranus.',,,'Name a novel by Jane Austen.','Name a Shakespeare tragedy.','Name a country whose English name contains “and”.','Name a gemstone starting with A.','Name a gemstone starting with C.']);
@@ -1274,6 +1342,8 @@ function buildAtlasRoutes(){
  }
 }
 buildAtlasRoutes();
+// Single-answer questions were removed: every prompt must accept more than one correct answer.
+for(let index=banks.length-1;index>=0;index--)if(new Set(banks[index].answers.map(answer=>norm(answer.name))).size<2)banks.splice(index,1);
 // A fact route asks for a fixed answer, not a rare one. Those prompts must always be worth the
 // complete score, including the few facts with multiple officially accepted answers.
 function applyQuestionScoring(){
@@ -1290,7 +1360,7 @@ const standardCuratedIds=banks.map((bank,index)=>!bank.atlas&&bank.difficulty===
 const standardAtlasIds=banks.map((bank,index)=>bank.atlas&&bank.difficulty==='standard'?index:null).filter(Number.isInteger);
 const deepArchiveIds=banks.map((bank,index)=>bank.difficulty==='deep'?index:null).filter(Number.isInteger);
 const standardBigQuizIds=[...standardCuratedIds,...standardAtlasIds];
-const BIG_QUIZ_BAG_KEY='ascent-question-bag-v11';
+const BIG_QUIZ_BAG_KEY='ascent-question-bag-v12';
 function variants(s){const n=norm(s);const out=[n];if(n.endsWith('ies'))out.push(n.slice(0,-3)+'y');if(n.endsWith('es'))out.push(n.slice(0,-2));if(n.endsWith('s'))out.push(n.slice(0,-1));return out}
 // Dutch words typed as answers are turned into the English answer the quiz expects.
 // Entries that are English synonyms (not Dutch) are left as typed.
