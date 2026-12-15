@@ -108,6 +108,11 @@
     <section class="panel is-hidden" id="lobbyScreen" aria-labelledby="lobbyTitle">
       <div class="panel-overline"><span id="lobbyModeLabel">WORD SPRINT</span><span>LOBBY OPEN</span></div>
       <h2 id="lobbyTitle">SHARE THIS<br><em>ROOM CODE.</em></h2>
+      <div class="wait-scene" id="waitScene" aria-hidden="true">
+        <canvas id="waitCanvas"></canvas>
+        <div class="wait-hud"><span class="wait-clock" id="waitClock">16:00</span><span class="wait-jump" id="waitJump"></span></div>
+        <p class="wait-caption">WAITING AROUND THE BLOCK · YOUR RIVAL IS ON THE WAY</p>
+      </div>
       <p class="panel-copy" id="lobbyGameCopy">Your opponent enters this code on their own device. The host starts once both pilots are connected.</p>
       <div class="room-code-card"><strong class="room-code" id="roomCode">------</strong><button class="copy-code" id="roomCodeCopy" type="button" data-code="">COPY CODE</button></div>
       <p class="code-caption">ONE CODE · ONE RIVAL · YOUR GAME</p>
@@ -143,6 +148,17 @@
 
   <p class="footer">ASCENT VERSUS ARCADE · <a href="privacy.html">PRIVACY</a> · SERVER-CHECKED GAMES · NO ANALYTICS ANSWER EVENTS</p>
 </main>
+<style>
+.wait-scene{position:relative;margin:0 0 18px;height:230px;border:1px solid #7eeeff40;border-radius:18px;overflow:hidden;background:#0a1330;box-shadow:0 0 0 1px #030815 inset}
+.wait-scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wait-hud{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.wait-clock{font:900 15px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;color:#fff;background:rgba(3,8,21,.72);padding:7px 10px;border-radius:10px}
+.wait-jump{font:900 13px/1 Inter,system-ui,sans-serif;letter-spacing:.12em;color:#03131c;background:#ffd166;padding:7px 10px;border-radius:10px;opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .35s}
+.wait-jump.is-on{opacity:1;transform:none}
+.wait-caption{position:absolute;left:0;right:0;bottom:0;margin:0;padding:9px 12px;font:800 11px/1.3 Inter,system-ui,sans-serif;letter-spacing:.12em;text-align:center;color:#c9f4ff;background:linear-gradient(transparent,rgba(3,8,21,.85))}
+@media (max-width:520px){.wait-scene{height:190px}}
+</style>
+<script type="module" src="wait-scene.js"></script>
 <script src="multiplayer-config.js"></script>
 <script src="versus.js"></script>
 </body>
