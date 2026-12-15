@@ -430,6 +430,7 @@
                     stripeColor: '#6b705c',
                     accentHex: 0x38bdf8,
                     maxSpeed: 645,
+                    cruise: 95,
                     turnSpeed: 2.35,
                     hp: 115,
                     rockets: 6,
@@ -446,6 +447,7 @@
                     stripeColor: '#334155',
                     accentHex: 0xfacc15,
                     maxSpeed: 660,
+                    cruise: 100,
                     turnSpeed: 2.15,
                     hp: 120,
                     rockets: 4,
@@ -462,6 +464,7 @@
                     stripeColor: '#cbd5e1',
                     accentHex: 0xef4444,
                     maxSpeed: 1090,
+                    cruise: 165,
                     turnSpeed: 2.5,
                     hp: 140,
                     rockets: 12,
@@ -753,90 +756,131 @@
 
         function buildSoldierMesh(vData, isAlien = false) {
             const group = new THREE.Group();
-            const suitColor = isAlien ? 0x6b21a8 : 0x4b5338;
-            const trimColor = isAlien ? 0x84ff2e : 0x222629;
-            const headColor = isAlien ? 0x581c87 : 0xe6b89c;
+            const suitMat = new THREE.MeshStandardMaterial({ color: isAlien ? 0x6b21a8 : 0x4b5338, roughness: 0.65 });
+            const darkMat = new THREE.MeshStandardMaterial({ color: isAlien ? 0x3b0764 : 0x2a3020, roughness: 0.7 });
+            const glowMat = new THREE.MeshStandardMaterial({ color: isAlien ? 0x84ff2e : 0x222629, emissive: isAlien ? 0x84ff2e : 0x000000, emissiveIntensity: isAlien ? 1.1 : 0, roughness: 0.45 });
+            const headMat = new THREE.MeshStandardMaterial({ color: isAlien ? 0x581c87 : 0xe6b89c, roughness: 0.6 });
+            const bootMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.85 });
+            const metalMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.6 });
+            const put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; group.add(m); return m; };
 
-            const suitMat = new THREE.MeshStandardMaterial({ color: suitColor, roughness: 0.65 });
-            const trimMat = new THREE.MeshStandardMaterial({ color: trimColor, roughness: 0.45 });
-            const headMat = new THREE.MeshStandardMaterial({ color: headColor, roughness: 0.6 });
+            [-0.3, 0.3].forEach(x => {
+                put(new THREE.BoxGeometry(0.44, 1.0, 0.5), suitMat, x, 0.6, 0);
+                put(new THREE.BoxGeometry(0.5, 0.26, 0.66), bootMat, x, 0.13, -0.06);
+            });
+            put(new THREE.BoxGeometry(1.0, 0.34, 0.6), darkMat, 0, 1.18, 0);
+            put(new THREE.BoxGeometry(1.1, 0.1, 0.66), glowMat, 0, 1.4, 0);
 
-            const torso = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.45, 0.7), suitMat);
-            torso.position.y = 1.65;
-            torso.castShadow = true;
-            group.add(torso);
-
-            const head = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.82, 0.82), headMat);
-            head.position.y = 2.82;
-            head.castShadow = true;
-            group.add(head);
+            put(new THREE.BoxGeometry(1.14, 1.0, 0.7), suitMat, 0, 1.9, 0);
+            put(new THREE.BoxGeometry(1.2, 0.72, 0.5), darkMat, 0, 1.98, -0.12);
+            [-0.7, 0.7].forEach(x => put(new THREE.BoxGeometry(0.44, 0.36, 0.5), suitMat, x, 2.3, 0));
 
             if (!isAlien) {
-                const helmet = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.42, 0.96), suitMat);
-                helmet.position.y = 3.22;
-                group.add(helmet);
-
-                const visor = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.22, 0.14), trimMat);
-                visor.position.set(0, 2.86, -0.42);
-                group.add(visor);
+                put(new THREE.BoxGeometry(0.92, 0.98, 0.42), darkMat, 0, 1.9, 0.52);
+                put(new THREE.BoxGeometry(0.2, 0.3, 0.2), glowMat, -0.38, 1.5, -0.42);
+                put(new THREE.BoxGeometry(0.2, 0.3, 0.2), glowMat, 0.38, 1.5, -0.42);
             } else {
-                const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.12), trimMat);
-                eyeL.position.set(-0.2, 2.86, -0.42);
-                const eyeR = eyeL.clone();
-                eyeR.position.x = 0.2;
-                group.add(eyeL, eyeR);
+                put(new THREE.BoxGeometry(0.12, 0.6, 0.12), glowMat, 0, 2.25, 0.36);
             }
 
-            const legL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.05, 0.48), trimMat);
-            legL.position.set(-0.3, 0.52, 0);
-            const legR = legL.clone();
-            legR.position.x = 0.3;
-            group.add(legL, legR);
+            put(new THREE.BoxGeometry(0.66, isAlien ? 0.86 : 0.66, 0.66), headMat, 0, isAlien ? 2.86 : 2.78, 0);
+            if (!isAlien) {
+                put(new THREE.BoxGeometry(0.9, 0.36, 0.94), suitMat, 0, 3.1, 0.02);
+                put(new THREE.BoxGeometry(0.98, 0.1, 1.02), darkMat, 0, 2.94, 0.02);
+                put(new THREE.BoxGeometry(0.7, 0.16, 0.08), metalMat, 0, 2.8, -0.36);
+            } else {
+                [-0.18, 0.18].forEach(x => {
+                    const eye = put(new THREE.SphereGeometry(0.11, 10, 8), glowMat, x, 2.9, -0.34);
+                    eye.scale.set(1.5, 0.8, 0.6);
+                });
+                put(new THREE.ConeGeometry(0.1, 0.42, 6), headMat, 0, 3.4, 0);
+            }
 
-            const armR = new THREE.Mesh(new THREE.BoxGeometry(0.38, 1.0, 0.42), suitMat);
-            armR.position.set(0.76, 1.68, -0.22);
-            armR.rotation.x = -0.7;
-            group.add(armR);
+            const armL = put(new THREE.BoxGeometry(0.34, 0.98, 0.36), suitMat, -0.72, 1.75, -0.1);
+            armL.rotation.x = -0.5;
+            const armR = put(new THREE.BoxGeometry(0.36, 0.98, 0.38), suitMat, 0.72, 1.7, -0.25);
+            armR.rotation.x = -0.9;
 
-            const gun = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 1.65), new THREE.MeshStandardMaterial({ color: isAlien ? 0x84ff2e : 0x1e293b }));
-            gun.position.set(0.55, 1.62, -0.95);
-            group.add(gun);
+            if (isAlien) {
+                put(new THREE.CylinderGeometry(0.07, 0.1, 1.1, 8), darkMat, 0.55, 1.6, -0.9).rotation.x = Math.PI / 2;
+                put(new THREE.SphereGeometry(0.22, 12, 10), glowMat, 0.55, 1.6, -1.5);
+            } else {
+                put(new THREE.BoxGeometry(0.26, 0.3, 1.7), metalMat, 0.55, 1.6, -1.0);
+                put(new THREE.BoxGeometry(0.22, 0.26, 0.5), darkMat, 0.55, 1.56, -0.22);
+                put(new THREE.BoxGeometry(0.12, 0.34, 0.18), metalMat, 0.55, 1.3, -0.9);
+                put(new THREE.BoxGeometry(0.08, 0.1, 0.3), glowMat, 0.55, 1.8, -0.8);
+            }
 
             return { mesh: group, turret: group, gunPivot: null, prop: null };
         }
 
         function buildAircraftMesh(vData) {
             const group = new THREE.Group();
+            const isJet = vData.engineType === 'jet';
             const tex = createCamoTexture(vData.baseColor || '#3f5236', vData.stripeColor || '#6b705c');
-            const hullMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45, metalness: vData.engineType === 'jet' ? 0.65 : 0.25 });
-            const accentMat = new THREE.MeshStandardMaterial({ color: vData.accentHex || 0x38bdf8, roughness: 0.35 });
-            const glassMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.1, metalness: 0.85 });
+            const hullMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5, metalness: isJet ? 0.6 : 0.2 });
+            const accentColor = vData.accentHex || 0x38bdf8;
+            const accentMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.35, emissive: accentColor, emissiveIntensity: 0.22 });
+            const glassMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.08, metalness: 0.9 });
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.4 });
+            const glowMat = new THREE.MeshBasicMaterial({ color: 0xfb923c });
+            const add = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; group.add(m); return m; };
+            const planform = (pts, depth) => {
+                const shape = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)));
+                const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
+                geo.rotateX(-Math.PI / 2);
+                return geo;
+            };
 
-            const fuse = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.55, 9.6), hullMat);
-            fuse.castShadow = true;
-            group.add(fuse);
+            const R = isJet ? 0.78 : 0.92;
+            const pts = [];
+            for (let i = 0; i <= 24; i++) {
+                const t = i / 24;
+                pts.push(new THREE.Vector2(Math.max(0.02, R * Math.sqrt(Math.sin(Math.PI * Math.pow(t, 0.7)))), -5 + 10 * t));
+            }
+            const fuseGeo = new THREE.LatheGeometry(pts, 24);
+            fuseGeo.rotateX(Math.PI / 2);
+            add(fuseGeo, hullMat);
 
-            const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.78, 2.5), glassMat);
-            canopy.position.set(0, 1.02, -1.0);
+            const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.72, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), glassMat);
+            canopy.scale.set(0.8, 0.62, 1.9);
+            canopy.position.set(0, 0.5, -1.6);
             group.add(canopy);
 
-            const wings = new THREE.Mesh(new THREE.BoxGeometry(14.6, 0.22, 2.2), hullMat);
-            wings.position.set(0, 0.05, -0.8);
-            wings.castShadow = true;
-            group.add(wings);
+            const wingPts = isJet
+                ? [[-7.0, 2.4], [-1.1, -2.6], [1.1, -2.6], [7.0, 2.4], [7.0, 3.0], [1.1, 1.8], [-1.1, 1.8], [-7.0, 3.0]]
+                : [[-7.4, -0.4], [-1.0, -2.2], [1.0, -2.2], [7.4, -0.4], [7.4, 0.9], [1.0, 1.6], [-1.0, 1.6], [-7.4, 0.9]];
+            add(planform(wingPts, 0.16), hullMat, 0, -0.08, 0);
+            const tipZ = isJet ? 2.7 : 0.25;
+            add(new THREE.SphereGeometry(0.16, 8, 6), accentMat, 7.2, 0.1, tipZ);
+            add(new THREE.SphereGeometry(0.16, 8, 6), accentMat, -7.2, 0.1, tipZ);
 
-            const hTail = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.18, 1.25), hullMat);
-            hTail.position.set(0, 0.2, 4.1);
-            const vTail = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.1, 1.5), accentMat);
-            vTail.position.set(0, 1.15, 4.0);
-            group.add(hTail, vTail);
+            add(planform([[-2.7, 3.6], [-0.8, 2.0], [0.8, 2.0], [2.7, 3.6], [2.7, 4.4], [0.8, 4.2], [-0.8, 4.2], [-2.7, 4.4]], 0.12), hullMat, 0, 0.04, 0);
+
+            const finPts = [[2.9, 0.3], [4.9, 0.3], [4.9, 1.5], [4.5, 2.6], [3.5, 2.6], [2.9, 1.3]];
+            const finGeo = new THREE.ExtrudeGeometry(new THREE.Shape(finPts.map(([z, y]) => new THREE.Vector2(-z, y))), { depth: 0.2, bevelEnabled: false });
+            finGeo.rotateY(Math.PI / 2);
+            finGeo.translate(-0.1, 0, 0);
+            add(finGeo, accentMat);
 
             let propGroup = null;
-            if (vData.engineType !== 'jet') {
+            if (isJet) {
+                add(new THREE.BoxGeometry(0.7, 0.6, 2.4), darkMat, 0.72, -0.1, -1.6);
+                add(new THREE.BoxGeometry(0.7, 0.6, 2.4), darkMat, -0.72, -0.1, -1.6);
+                const ex = new THREE.CylinderGeometry(0.42, 0.55, 0.9, 16);
+                ex.rotateX(Math.PI / 2);
+                add(ex, glowMat, 0, 0, 5.4);
+            } else {
+                const spinner = new THREE.ConeGeometry(0.42, 1.0, 16);
+                spinner.rotateX(-Math.PI / 2);
+                add(spinner, accentMat, 0, 0, -5.3);
                 propGroup = new THREE.Group();
-                propGroup.position.set(0, 0, -5.6);
-                const blade = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.28, 0.08), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-                propGroup.add(blade);
+                propGroup.position.set(0, 0, -5.3);
+                for (let i = 0; i < 3; i++) {
+                    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.6, 0.08), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+                    blade.rotation.z = i * (Math.PI * 2 / 3);
+                    propGroup.add(blade);
+                }
                 group.add(propGroup);
             }
 
@@ -848,31 +892,40 @@
             const tex = createCamoTexture(vData.baseColor || '#6b665c', vData.stripeColor || '#44403c');
             const armorMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.62, metalness: 0.25 });
             const trackMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.9 });
+            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.8, metalness: 0.2 });
             const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.65 });
+            const add = (geo, mat, x, y, z, parent = group) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
 
-            const hull = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.35, 7.2), armorMat);
-            hull.position.y = 1.15;
-            hull.castShadow = true;
-            group.add(hull);
+            add(new THREE.BoxGeometry(3.9, 0.95, 6.2), armorMat, 0, 1.2, 0.3);
+            const glacis = add(new THREE.BoxGeometry(3.9, 0.3, 2.2), armorMat, 0, 1.45, -3.5);
+            glacis.rotation.x = -0.42;
+            [-2.1, 2.1].forEach(x => add(new THREE.BoxGeometry(0.12, 0.42, 6.6), armorMat, x, 1.85, 0.3));
 
-            [-2.35, 2.35].forEach(sideX => {
-                const track = new THREE.Mesh(new THREE.BoxGeometry(0.88, 1.25, 7.5), trackMat);
-                track.position.set(sideX, 0.65, 0);
-                group.add(track);
+            [-2.35, 2.35].forEach(x => {
+                add(new THREE.BoxGeometry(0.9, 1.25, 7.6), trackMat, x, 0.65, 0.2);
+                for (let k = 0; k < 5; k++) {
+                    const w = add(new THREE.CylinderGeometry(0.42, 0.42, 0.2, 14), wheelMat, x + Math.sign(x) * 0.48, 0.5, -2.6 + k * 1.3);
+                    w.rotation.z = Math.PI / 2;
+                }
             });
 
             const turret = new THREE.Group();
             turret.position.set(0, 2.15, -0.2);
-            const turretHead = new THREE.Mesh(new THREE.BoxGeometry(3.15, 1.15, 3.9), armorMat);
-            turretHead.castShadow = true;
-            turret.add(turretHead);
+            add(new THREE.BoxGeometry(3.1, 1.05, 3.6), armorMat, 0, 0, 0, turret);
+            add(new THREE.BoxGeometry(1.5, 0.6, 1.0), armorMat, 0, 0.1, 1.9, turret);
+            add(new THREE.CylinderGeometry(0.42, 0.46, 0.2, 14), steelMat, 0.55, 0.6, 0.5, turret);
+            add(new THREE.BoxGeometry(0.5, 0.25, 0.5), steelMat, -0.7, 0.62, 0.3, turret);
 
             const gunPivot = new THREE.Group();
             gunPivot.position.set(0, 0.05, -1.9);
-            const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.23, 5.2, 12), steelMat);
+            const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 5.2, 14), steelMat);
             barrel.rotation.x = Math.PI / 2;
             barrel.position.set(0, 0, -2.6);
             gunPivot.add(barrel);
+            const brake = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.6, 12), steelMat);
+            brake.rotation.x = Math.PI / 2;
+            brake.position.set(0, 0, -5.1);
+            gunPivot.add(brake);
             turret.add(gunPivot);
             group.add(turret);
 
@@ -979,42 +1032,219 @@
         function buildCombinedBattlefield() {
             if (!webglReady) return;
             clearWorld();
-            scene.background = new THREE.Color(0x60a5fa);
-            scene.fog = new THREE.FogExp2(0x93c5fd, 0.00032);
+            scene.background = new THREE.Color(0x9fb8cc);
+            scene.fog = new THREE.FogExp2(0xb4c6d6, 0.00032);
 
-            const ground = new THREE.Mesh(
-                new THREE.PlaneGeometry(6000, 6000),
-                new THREE.MeshStandardMaterial({ map: createTerrainTexture(), roughness: 0.92 })
-            );
-            ground.rotation.x = -Math.PI / 2;
+            let seed = 7;
+            const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+            const put = (obj, x = 0, y = 0, z = 0) => { obj.position.set(x, y, z); worldGroup.add(obj); return obj; };
+            const flat = (mesh) => { mesh.rotation.x = -Math.PI / 2; return mesh; };
+            const std = (color, roughness = 0.85, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+            const shadowed = (mesh) => { mesh.castShadow = true; mesh.receiveShadow = true; return mesh; };
+            const canvasTex = (size, draw, repX, repY) => {
+                const c = document.createElement('canvas');
+                c.width = size;
+                c.height = size;
+                draw(c.getContext('2d'), size);
+                const t = new THREE.CanvasTexture(c);
+                t.wrapS = THREE.RepeatWrapping;
+                t.wrapT = THREE.RepeatWrapping;
+                t.repeat.set(repX, repY);
+                return t;
+            };
+
+            const sandTex = canvasTex(256, (ctx, s) => {
+                ctx.fillStyle = '#d8b67a';
+                ctx.fillRect(0, 0, s, s);
+                const cols = ['#c9a46a', '#e8c893', '#b48f58'];
+                for (let i = 0; i < 900; i++) {
+                    ctx.fillStyle = cols[i % 3];
+                    ctx.globalAlpha = 0.5;
+                    ctx.fillRect(rnd() * s, rnd() * s, 1 + rnd() * 2, 1 + rnd() * 2);
+                }
+                ctx.globalAlpha = 1;
+            }, 40, 2);
+            const seaTex = canvasTex(256, (ctx, s) => {
+                ctx.fillStyle = '#0b5f86';
+                ctx.fillRect(0, 0, s, s);
+                ctx.strokeStyle = 'rgba(186,230,253,0.35)';
+                ctx.lineWidth = 3;
+                for (let y = 0; y < s; y += 32) {
+                    ctx.beginPath();
+                    for (let x = 0; x <= s; x += 8) ctx.lineTo(x, y + Math.sin((x / s) * Math.PI * 4 + y) * 5);
+                    ctx.stroke();
+                }
+            }, 14, 6);
+
+            // Grasland, strand, natte zandstrook, branding en zee
+            const ground = flat(new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.MeshStandardMaterial({ map: createTerrainTexture(), roughness: 0.92 })));
             ground.receiveShadow = true;
-            worldGroup.add(ground);
+            put(ground, 0, 0, 0);
+            put(flat(shadowed(new THREE.Mesh(new THREE.PlaneGeometry(6000, 200), new THREE.MeshStandardMaterial({ map: sandTex, roughness: 0.95 })))), 0, 0.15, 340);
+            put(flat(new THREE.Mesh(new THREE.PlaneGeometry(6000, 26), std(0x8f7452, 0.35, 0.05))), 0, 0.18, 438);
+            put(flat(new THREE.Mesh(new THREE.PlaneGeometry(6000, 9), new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.75, depthWrite: false }))), 0, 0.22, 452);
+            put(flat(new THREE.Mesh(new THREE.PlaneGeometry(6000, 1200), new THREE.MeshStandardMaterial({ map: seaTex, roughness: 0.25, metalness: 0.35 }))), 0, 0.05, 1020);
 
-            const beach = new THREE.Mesh(
-                new THREE.PlaneGeometry(6000, 180),
-                new THREE.MeshStandardMaterial({ color: 0xd6b87c, roughness: 0.9 })
-            );
-            beach.rotation.x = -Math.PI / 2;
-            beach.position.set(0, 0.15, 340);
-            worldGroup.add(beach);
+            // Klif links, duinen en een wal
+            for (let i = 0; i < 7; i++) {
+                const h = 60 + rnd() * 50;
+                put(shadowed(new THREE.Mesh(new THREE.BoxGeometry(180, h, 120), std(0x7c7468, 0.95))), -640, h / 2, -420 + i * 130);
+            }
+            for (let i = 0; i < 9; i++) {
+                const dune = new THREE.Mesh(new THREE.SphereGeometry(70 + rnd() * 60, 16, 10), std(0xb9975f, 0.95));
+                dune.scale.y = 0.22;
+                put(dune, -700 + i * 175, 0, 60 + rnd() * 25);
+            }
 
-            const sea = new THREE.Mesh(
-                new THREE.PlaneGeometry(6000, 1200),
-                new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.2, metalness: 0.55 })
-            );
-            sea.rotation.x = -Math.PI / 2;
-            sea.position.set(0, 0.05, 1020);
-            worldGroup.add(sea);
+            // Tankversperringen (Tsjechische egels)
+            const hedgeMat = std(0x57534e, 0.7, 0.4);
+            for (let i = 0; i < 46; i++) {
+                const hx = (rnd() - 0.5) * 1400;
+                const hz = 270 + rnd() * 130;
+                if (Math.abs(hx - 220) < 60 && Math.abs(hz - 265) < 60) continue;
+                const g = new THREE.Group();
+                [[0, 0.785, 0.2], [0, -0.785, -0.2], [0.785, 0, 0]].forEach(([rx, ry, rz]) => {
+                    const beam = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 2.6), hedgeMat));
+                    beam.position.y = 0.9;
+                    beam.rotation.set(rx, ry, rz);
+                    g.add(beam);
+                });
+                g.rotation.y = rnd() * Math.PI;
+                put(g, hx, 0, hz);
+            }
 
+            // Zandzakken langs de duinen (ruimte gelaten voor het Vrijheidsbeeld)
+            const bagGeo = new THREE.BoxGeometry(2.2, 0.85, 1.1);
+            const bagMesh = new THREE.InstancedMesh(bagGeo, std(0xb89b5e, 0.95), 760);
+            const m4 = new THREE.Matrix4();
+            let n = 0;
+            for (let row = 0; row < 2; row++) {
+                for (let x = -420; x <= 420; x += 2.3) {
+                    if (x > 150 && x < 300) continue;
+                    m4.makeTranslation(x, 0.43 + row * 0.85, 240 + (row % 2) * 0.5);
+                    bagMesh.setMatrixAt(n++, m4);
+                }
+            }
+            bagMesh.count = n;
+            bagMesh.receiveShadow = true;
+            worldGroup.add(bagMesh);
+
+            // Bunkers en wachttorens
+            const bunkerX = [-560, -330, -110, 110, 440, 640];
+            bunkerX.forEach(x => {
+                const g = new THREE.Group();
+                g.add(shadowed(new THREE.Mesh(new THREE.BoxGeometry(11, 4.6, 6.5), std(0x7b7568, 0.9))));
+                const roof = shadowed(new THREE.Mesh(new THREE.BoxGeometry(12, 0.7, 7.5), std(0x6b6558, 0.9)));
+                roof.position.y = 2.6;
+                g.add(roof);
+                const slit = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.9, 0.3), std(0x0f172a, 1));
+                slit.position.set(0, 0.6, -3.3);
+                g.add(slit);
+                put(g, x, 0, 300);
+            });
+            const towerWood = std(0x6b4f2a, 0.9);
+            [-720, 720].forEach(x => {
+                const g = new THREE.Group();
+                [-2.2, 2.2].forEach(lx => [-2.2, 2.2].forEach(lz => {
+                    const leg = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.6, 12, 0.6), towerWood));
+                    leg.position.set(lx, 6, lz);
+                    g.add(leg);
+                }));
+                const deck = shadowed(new THREE.Mesh(new THREE.BoxGeometry(6, 0.5, 6), towerWood));
+                deck.position.y = 12;
+                g.add(deck);
+                const rail = shadowed(new THREE.Mesh(new THREE.BoxGeometry(6, 1, 0.3), towerWood));
+                rail.position.set(0, 12.75, -3);
+                g.add(rail);
+                put(g, x, 0, 150);
+            });
+
+            // Dorp aan de horizon met kerk, ruines en paarse banieren
+            for (let x = -900; x <= 900; x += 105) {
+                const ruin = rnd() < 0.25;
+                const w = 56 + rnd() * 20;
+                const h = 26 + rnd() * 14;
+                const g = new THREE.Group();
+                g.add(shadowed(new THREE.Mesh(new THREE.BoxGeometry(w, h, 44), std([0xd6c7a1, 0xa8a29e, 0x9a6b4f, 0xc2b280][Math.floor(rnd() * 4)], 0.9))));
+                if (!ruin) {
+                    const roof = new THREE.Mesh(new THREE.ConeGeometry(40, 16, 4), std(0x7f1d1d, 0.8));
+                    roof.rotation.y = Math.PI / 4;
+                    roof.position.y = h / 2 + 8;
+                    g.add(roof);
+                }
+                put(g, x + (rnd() - 0.5) * 20, 0, -820);
+            }
+            const church = new THREE.Group();
+            church.add(shadowed(new THREE.Mesh(new THREE.BoxGeometry(28, 60, 28), std(0xe7e5e4, 0.85))));
+            const spire = new THREE.Mesh(new THREE.ConeGeometry(18, 46, 8), std(0x44403c, 0.6));
+            spire.position.y = 53;
+            church.add(spire);
+            put(church, 60, 0, -820);
+            [-420, -40, 380].forEach(x => {
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 30, 8), std(0x64748b, 0.5, 0.5));
+                pole.position.set(x, 15, -792);
+                worldGroup.add(pole);
+                const banner = new THREE.Mesh(new THREE.BoxGeometry(9, 14, 0.4), std(0x6b21a8, 0.7));
+                banner.position.set(x + 5, 22, -792);
+                worldGroup.add(banner);
+                const emblem = new THREE.Mesh(new THREE.BoxGeometry(3, 3, 0.5), new THREE.MeshStandardMaterial({ color: 0x84ff2e, emissive: 0x84ff2e, emissiveIntensity: 1 }));
+                emblem.position.set(x + 5, 22, -791.7);
+                worldGroup.add(emblem);
+            });
+            [-250, 300, 620].forEach(x => {
+                const smoke = new THREE.Mesh(new THREE.CylinderGeometry(20, 60, 260, 10, 1, true), new THREE.MeshBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.35, depthWrite: false }));
+                put(smoke, x, 130, -760);
+            });
+
+            // Landingsboten op zee
             for (let b = -3; b <= 3; b++) {
-                const boat = new THREE.Mesh(
-                    new THREE.BoxGeometry(11, 3.5, 22),
-                    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75 })
-                );
-                boat.position.set(b * 75, 1.5, 425);
-                worldGroup.add(boat);
+                const boat = new THREE.Group();
+                boat.add(shadowed(new THREE.Mesh(new THREE.BoxGeometry(11, 3.5, 22), std(0x334155, 0.75))));
+                const ramp = shadowed(new THREE.Mesh(new THREE.BoxGeometry(7, 1.4, 6), std(0x475569, 0.7)));
+                ramp.position.set(0, 2.2, -13);
+                boat.add(ramp);
+                put(boat, b * 75, 1.5, 425);
                 colliders.push({ x: b * 75, z: 425, r: 9 });
             }
+
+            // Slagschepen aan de horizon
+            [-900, -300, 350, 900].forEach(x => {
+                put(shadowed(new THREE.Mesh(new THREE.BoxGeometry(160, 22, 36), std(0x475569, 0.7))), x, 8, 1400);
+                put(shadowed(new THREE.Mesh(new THREE.BoxGeometry(40, 26, 24), std(0x64748b, 0.7))), x - 20, 30, 1400);
+                put(new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 46, 8), std(0x94a3b8, 0.5, 0.5)), x - 20, 60, 1400);
+            });
+
+            // Blimps in de lucht
+            [[-600, 230, -300], [300, 260, -650], [700, 210, -150]].forEach(([x, y, z]) => {
+                const g = new THREE.Group();
+                const body = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), std(0xa8b5c4, 0.6));
+                body.scale.set(30, 9, 9);
+                g.add(body);
+                const fin = new THREE.Mesh(new THREE.BoxGeometry(0.5, 7, 6), std(0x64748b, 0.6));
+                fin.position.set(-27, 0, 0);
+                g.add(fin);
+                put(g, x, y, z);
+            });
+
+            // Moederschip met groene lichtbundel
+            const ufo = new THREE.Group();
+            const saucer = new THREE.Mesh(new THREE.SphereGeometry(55, 32, 16), std(0x3f3f46, 0.35, 0.7));
+            saucer.scale.y = 0.2;
+            ufo.add(saucer);
+            const dome = new THREE.Mesh(new THREE.SphereGeometry(22, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), std(0x4c1d95, 0.3, 0.4));
+            dome.position.y = 9;
+            ufo.add(dome);
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0x84ff2e });
+            for (let i = 0; i < 10; i++) {
+                const ang = (i / 10) * Math.PI * 2;
+                const light = new THREE.Mesh(new THREE.SphereGeometry(2.4, 8, 6), ringMat);
+                light.position.set(Math.cos(ang) * 42, -2.2, Math.sin(ang) * 42);
+                ufo.add(light);
+            }
+            const beam = new THREE.Mesh(new THREE.CylinderGeometry(18, 60, 280, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x84ff2e, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }));
+            beam.position.y = -140;
+            ufo.add(beam);
+            put(ufo, 420, 280, -560);
 
             buildWorldLandmarks();
         }
@@ -1086,7 +1316,7 @@
                     hp: 85,
                     maxHp: 85,
                     armor: 15,
-                    speed: 95,
+                    speed: 55,
                     fireTimer: 2.0 + i
                 });
             }
@@ -1355,7 +1585,7 @@
             } else {
                 if (keys['KeyW'] || keys['ShiftLeft']) player.throttle = Math.min(1.12, player.throttle + dt * 0.55);
                 if (keys['KeyS'] || keys['ControlLeft']) player.throttle = Math.max(0.35, player.throttle - dt * 0.55);
-                player.speed += ((vData.maxSpeed / 3.6) * player.throttle - player.speed) * dt * 2.4;
+                player.speed += ((vData.cruise || vData.maxSpeed / 3.6) * player.throttle - player.speed) * dt * 2.4;
                 sfx.setPitch(player.throttle, vData.engineType);
 
                 player.rot.x = THREE.MathUtils.clamp(player.rot.x - mouse.ndcY * vData.turnSpeed * 1.15 * dt, -1.2, 1.2);
@@ -1658,7 +1888,7 @@
                     player.pos.set(0, 220, 460);
                     player.rot.set(0, 0, 0, 'YXZ');
                     player.throttle = 0.88;
-                    player.speed = vData.maxSpeed / 3.6;
+                    player.speed = vData.cruise || vData.maxSpeed / 3.6;
                     gameState.rocketsLeft = vData.rockets;
                     gameState.bombsLeft = vData.bombs;
                 }
@@ -1812,7 +2042,7 @@
             if (webglReady && renderer && scene && camera) {
                 renderer.render(scene, camera);
             }
-            drawFallbackLiveCanvas(nowMs / 1000);
+            if (!webglReady) drawFallbackLiveCanvas(nowMs / 1000);
         }
 
         handleResize();
