@@ -788,7 +788,6 @@
             tex.wrapT = THREE.RepeatWrapping;
             tex.repeat.set(28, 28);
             tex.anisotropy = renderer && renderer.capabilities ? renderer.capabilities.getMaxAnisotropy() : 1;
-            tex.colorSpace = THREE.SRGBColorSpace || tex.colorSpace;
             return tex;
         }
 
