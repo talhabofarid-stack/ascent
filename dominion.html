@@ -1915,7 +1915,7 @@
             document.getElementById('hud-rp').textContent = gameState.sessionRP.toLocaleString('nl-NL');
             document.getElementById('bar-enemy-tickets').style.width = `${gameState.enemyTickets}%`;
             const allyBar = document.getElementById('bar-ally-tickets');
-            if (allyBar) allyBar.style.width = `${Math.max(0, Math.min(100, 34 + allies.length * 4.7))}%`;
+            if (allyBar) allyBar.style.width = `${Math.max(0, Math.min(100, allies.length / 14 * 100))}%`;
             const radar = document.getElementById('radar-canvas');
             if (radar) {
                 const rctx = radar.getContext('2d'), rw = radar.width, rh = radar.height, cx = rw / 2, cy = rh / 2;
@@ -1936,7 +1936,7 @@
                 };
                 enemies.forEach(e => plot(e, e.category === 'air' ? '#e5c46b' : '#c084fc', e.category === 'tank' ? 5 : 4, e.category === 'tank'));
                 allies.forEach(a => plot(a, '#60b8ed', 4, false));
-                rctx.save(); rctx.translate(cx, cy); rctx.rotate(player.rot.y);
+                rctx.save(); rctx.translate(cx, cy);
                 rctx.fillStyle = '#f5d38a'; rctx.beginPath(); rctx.moveTo(0, -8); rctx.lineTo(5.5, 6); rctx.lineTo(0, 3); rctx.lineTo(-5.5, 6); rctx.closePath(); rctx.fill(); rctx.restore();
             }
             const hpPct = Math.round((player.hp / player.maxHp) * 100);
@@ -1950,6 +1950,12 @@
             if (controlsTip) controlsTip.textContent = gameState.mode === 'air'
                 ? 'W / Shift: Throttle up • S / Ctrl: Throttle down • Mouse: Pitch + bank • A/D: Bank • ↑/↓: Pitch • Click: Fire • E: Rockets • B: Bombs'
                 : 'WASD: Move • Mouse: Aim • Click/Space: Fire • E: Secondary • R: Repair • T: Briefing';
+            const throttleUpButton = document.getElementById('tm-throttle-up');
+            const throttleDownButton = document.getElementById('tm-throttle-down');
+            if (throttleUpButton) throttleUpButton.style.display = gameState.mode === 'air' ? '' : 'none';
+            if (throttleDownButton) throttleDownButton.style.display = gameState.mode === 'air' ? '' : 'none';
+            const mobileAction = document.getElementById('tm-zoom');
+            if (mobileAction) mobileAction.textContent = gameState.mode === 'air' ? 'ROCKET' : gameState.mode === 'tank' ? 'ZOOM' : 'ACTION';
         }
 
         // ========================================================
