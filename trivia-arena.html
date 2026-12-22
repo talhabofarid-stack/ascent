@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#070b18">
+<meta name="description" content="96 questions. Eight worlds. Five ways to play. Enter Trivia Arena on ASCENT.">
+<title>Trivia Arena · ASCENT</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="shared.css">
+<style>
+:root{color-scheme:dark;--bg:#070b18;--panel:#101a31;--line:#263957;--muted:#91a5c4;--text:#f2f7ff;--cyan:#73e5e8;--pink:#ff718c;--gold:#ffd27b;--green:#91efc4}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -12%,#243c69 0,#0b1429 42%,#060914 100%);color:var(--text);font-family:var(--font,system-ui,sans-serif)}button{font:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}a{color:inherit;text-decoration:none}.shell{width:min(1120px,calc(100% - 32px));margin:auto;padding:22px 0 56px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid #ffffff18;padding:0 0 18px}.brand{font-weight:1000;letter-spacing:.2em;font-size:13px}.brand span{color:var(--pink)}.back{color:#a9bdd7;font-size:10px;font-weight:900;letter-spacing:.15em}.hero{padding:42px 0 26px;display:grid;grid-template-columns:1.3fr .7fr;gap:30px;align-items:end}.eyebrow{font-size:10px;color:var(--cyan);font-weight:950;letter-spacing:.22em}.hero h1{font-size:clamp(48px,8vw,92px);line-height:.88;letter-spacing:-.08em;margin:16px 0}.hero h1 em{font-style:normal;color:var(--pink)}.hero p{color:#b9c9df;max-width:560px;line-height:1.6;margin:0}.hero-stat{border:1px solid #7fe6e53a;background:linear-gradient(145deg,#132542c9,#0b1428c9);padding:22px}.hero-stat strong{font-size:46px;letter-spacing:-.07em}.hero-stat small{display:block;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.18em}.hero-stat p{font-size:12px;margin-top:8px}.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 13px}.section-title h2{font-size:12px;letter-spacing:.18em;margin:0}.section-title span{font-size:10px;color:var(--muted)}.modes{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.mode{min-height:150px;text-align:left;border:1px solid var(--line);background:linear-gradient(150deg,#142440,#0b1427);color:var(--text);padding:16px;transition:.18s;position:relative;overflow:hidden}.mode:hover{transform:translateY(-3px);border-color:#6edfe5;box-shadow:0 12px 30px #0005}.mode .emoji{font-size:24px}.mode strong{display:block;font-size:12px;letter-spacing:.08em;margin:13px 0 6px}.mode small{display:block;color:#9eb2ce;font-size:10px;line-height:1.45}.mode.daily{border-color:#7a638d;background:linear-gradient(145deg,#32254a,#11182d)}.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.cat{border:1px solid var(--line);background:#0d172b;color:var(--text);padding:12px 13px;display:flex;align-items:center;justify-content:space-between;text-align:left}.cat:hover,.cat.active{border-color:var(--cyan);background:#13263b}.cat span{font-size:11px;font-weight:850}.cat small{font-size:9px;color:var(--muted)}.panel{border:1px solid #314663;background:linear-gradient(145deg,#111e35f5,#0b1427f5);box-shadow:0 24px 70px #0005;padding:clamp(18px,3vw,30px);margin-top:24px}.hidden{display:none!important}.hud{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.hud-stat small{display:block;color:var(--muted);font-size:8px;letter-spacing:.17em;font-weight:900}.hud-stat strong{font-size:22px;letter-spacing:-.04em}.hud-stat.center{text-align:center}.hud-stat.right{text-align:right}.progress{height:5px;background:#293b56;margin:18px 0 26px;overflow:hidden}.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .25s}.q-top{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--cyan);font-size:9px;font-weight:950;letter-spacing:.16em}.boss{color:var(--gold)}.question{font-size:clamp(24px,4vw,40px);line-height:1.13;letter-spacing:-.045em;margin:18px 0 23px;max-width:850px}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answer{border:1px solid #3b506f;background:#14223a;color:#eff6ff;min-height:65px;padding:14px 16px;text-align:left;font-size:13px;font-weight:750;display:flex;align-items:center;gap:13px}.answer b{width:26px;height:26px;border:1px solid #59708d;color:#a8bdd5;display:grid;place-items:center;font-size:10px;flex:none}.answer:hover:not(:disabled){border-color:var(--cyan);background:#1a304a}.answer.correct{border-color:var(--green);background:#12352f}.answer.wrong{border-color:var(--pink);background:#3a1c30}.answer:disabled{cursor:default;opacity:.85}.fact{border-left:2px solid var(--gold);background:#1a2437;padding:13px 15px;color:#c5d3e6;font-size:12px;line-height:1.5;margin-top:18px}.fact strong{color:var(--gold);display:block;font-size:8px;letter-spacing:.18em;margin-bottom:5px}.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:19px}.tool{border:1px solid #415777;background:#0d192d;color:#dcecff;padding:10px 13px;font-size:9px;font-weight:950;letter-spacing:.08em}.tool:hover:not(:disabled){border-color:var(--cyan)}.tool:disabled{opacity:.35;cursor:not-allowed}.feedback{min-height:22px;color:var(--muted);font-size:11px;margin-top:13px}.result{text-align:center;padding:35px 20px}.result .big{font-size:clamp(54px,9vw,92px);font-weight:1000;letter-spacing:-.09em;color:var(--cyan)}.result h2{font-size:30px;margin:5px 0 8px}.result p{color:#b7c8df}.result-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:22px}.primary,.secondary{border:0;padding:14px 18px;font-size:10px;font-weight:950;letter-spacing:.12em}.primary{background:var(--pink);color:white}.secondary{border:1px solid #49617e;background:#14223a;color:#eaf4ff}.primary:hover{background:#ff8ca0}.rank{color:var(--gold);font-weight:950;letter-spacing:.12em}.leaderboard{display:grid;grid-template-columns:1fr 1fr;gap:22px}.leaderboard ol{margin:10px 0 0;padding-left:22px;color:#dceaff;font-size:12px}.leaderboard li{padding:5px 0}.leaderboard li span{color:var(--cyan);float:right;font-weight:900}.empty{color:var(--muted);font-size:11px}.toast{position:fixed;inset:auto 16px 16px auto;background:#10233a;border:1px solid #54718f;padding:12px 15px;color:#eaf5ff;font-size:11px;z-index:5;box-shadow:0 10px 35px #0008}
+@media(max-width:850px){.modes{grid-template-columns:repeat(3,1fr)}.hero{grid-template-columns:1fr .55fr}.categories{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.hero{grid-template-columns:1fr;padding-top:30px}.hero-stat{display:flex;align-items:center;gap:15px}.hero-stat p{margin:0}.modes{grid-template-columns:1fr 1fr}.mode{min-height:132px;padding:12px}.answers{grid-template-columns:1fr}.leaderboard{grid-template-columns:1fr}.hud-stat strong{font-size:18px}.question{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top"><div class="brand">ASCENT <span>✦</span> ARCADE</div><a class="back" href="index.html">← BACK TO ASCENT</a></header>
+<section class="hero"><div><div class="eyebrow">KNOWLEDGE IS YOUR WEAPON</div><h1>TRIVIA<br><em>ARENA.</em></h1><p>Eight categories. Ninety-six questions. Five ways to prove what you know. Build a streak, earn XP and climb from Cadet to Legend.</p></div><div class="hero-stat"><div><strong>96</strong><small>QUESTIONS IN THE ARENA</small></div><p>Fresh runs, boss rounds and a new daily challenge every day.</p></div></section>
+<div id="lobby">
+<div class="section-title"><h2>CHOOSE YOUR MODE</h2><span>Pick your challenge</span></div>
+<div class="modes">
+<button class="mode" data-mode="quick"><span class="emoji">⚡</span><strong>QUICK RUN</strong><small>10 questions. Fast, focused and built for a quick win.</small></button>
+<button class="mode" data-mode="survival"><span class="emoji">🛡️</span><strong>SURVIVAL</strong><small>Three hearts. Keep answering until your run ends.</small></button>
+<button class="mode" data-mode="blitz"><span class="emoji">⏱️</span><strong>BLITZ 60</strong><small>One minute on the clock. Correct answers add time.</small></button>
+<button class="mode" data-mode="category"><span class="emoji">🎯</span><strong>CATEGORY QUEST</strong><small>Choose one world and master its questions.</small></button>
+<button class="mode daily" data-mode="daily"><span class="emoji">🌍</span><strong>DAILY CHALLENGE</strong><small>A date-seeded run. Everyone gets the same daily set.</small></button>
+</div>
+<div class="section-title"><h2>EXPLORE THE CATEGORIES</h2><span>12 questions each</span></div>
+<div class="categories" id="categoryList"></div>
+</div>
+<section class="panel hidden" id="game">
+<div class="hud">
+<div class="hud-stat"><small>MODE / ROUND</small><strong id="roundLabel">QUICK · 1/10</strong></div>
+<div class="hud-stat center"><small>YOUR SCORE</small><strong id="score">0</strong></div>
+<div class="hud-stat center"><small>STREAK MULTIPLIER</small><strong id="multiplier">×1</strong></div>
+<div class="hud-stat center"><small>HEARTS</small><strong id="lives">—</strong></div>
+<div class="hud-stat right"><small id="timerLabel">TIME LEFT</small><strong id="timer">15s</strong></div>
+</div>
+<div class="progress"><div id="progressBar"></div></div>
+<div class="q-top"><span id="categoryLabel">SCIENCE</span><span id="bossLabel"></span></div>
+<h2 class="question" id="question">Question goes here</h2>
+<div class="answers" id="answers"></div>
+<div class="fact hidden" id="fact"><strong>QUICK FACT</strong><span id="factText"></span></div>
+<div class="tools">
+<button class="tool" data-tool="fifty">◐ 50:50</button><button class="tool" data-tool="time">＋10 SEC</button><button class="tool" data-tool="skip">↷ SKIP</button><button class="tool" data-tool="shield">⬡ SHIELD</button>
+<button class="tool" id="quit">QUIT RUN</button>
+</div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+</section>
+<section class="panel hidden result" id="result" aria-live="polite">
+<div class="eyebrow">RUN COMPLETE</div><div class="big" id="finalScore">0</div><h2 id="resultTitle">ARENA CLEARED</h2><p id="resultText"></p><p class="rank" id="rankText"></p>
+<div class="result-actions"><button class="primary" id="again">PLAY AGAIN</button><button class="secondary" id="home">BACK TO ARENA</button></div>
+</section>
+<section class="panel">
+<div class="section-title"><h2>LOCAL HALL OF FAME</h2><span>This device only</span></div>
+<div class="leaderboard"><div><div class="eyebrow">TOP RUNS</div><ol id="scores"><li class="empty">No runs yet. Set the first record.</li></ol></div><div><div class="eyebrow">YOUR PROGRESS</div><p id="progressText" class="empty">Complete a run to earn XP and unlock your rank.</p><div class="progress"><div id="xpBar"></div></div></div></div>
+</section>
+</div>
+<div class="toast hidden" id="toast" role="status"></div>
+<script>
+(()=>{
+'use strict';
+const categories={
+"Space":[
+["Which planet has the most confirmed moons?","Saturn","Jupiter","Neptune","Uranus",0,"Saturn currently leads the confirmed moon count; discoveries and confirmations can change the total."],
+["What is the name of the galaxy that contains our Solar System?","Andromeda","Milky Way","Whirlpool","Sombrero",1,"The Solar System sits in the Milky Way, a barred spiral galaxy."],
+["Which planet rotates on its side?","Mars","Venus","Uranus","Mercury",2,"Uranus has an extreme axial tilt of about 98 degrees."],
+["What is a light-year a measure of?","Time","Brightness","Distance","Speed",2,"A light-year is the distance light travels in one year."],
+["Which object is at the centre of our Solar System?","Earth","The Sun","Jupiter","Polaris",1,"The Sun contains about 99.8% of the Solar System's mass."],
+["What is the name of the first human-made satellite?","Voyager 1","Sputnik 1","Explorer 1","Luna 2",1,"Sputnik 1 was launched by the Soviet Union in 1957."],
+["Which planet is known for its giant red spot?","Jupiter","Neptune","Mars","Saturn",0,"The Great Red Spot is a long-lived storm in Jupiter's atmosphere."],
+["What do astronomers call a star explosion?","Eclipse","Supernova","Nebula","Transit",1,"A supernova is an exceptionally energetic stellar explosion."],
+["Which planet is closest to the Sun?","Venus","Earth","Mercury","Mars",2,"Mercury completes an orbit in about 88 Earth days."],
+["What is the name of the force that keeps planets in orbit?","Magnetism","Friction","Gravity","Radiation",2,"Gravity keeps planets and other objects bound in orbit."],
+["Which space telescope launched in 2021?","Hubble","Kepler","James Webb","Chandra",2,"The James Webb Space Telescope began science operations in 2022."],
+["What is the boundary around a black hole beyond which light cannot escape?","Event horizon","Photosphere","Magnetopause","Terminator",0,"The event horizon marks the point of no return."]
+],
+"Science":[
+["Which particle has a negative electric charge?","Proton","Neutron","Electron","Photon",2,"Electrons carry a negative elementary charge."],
+["What is the chemical symbol for gold?","Go","Gd","Au","Ag",2,"Au comes from the Latin word aurum."],
+["Which gas do plants absorb during photosynthesis?","Oxygen","Carbon dioxide","Nitrogen","Hydrogen",1,"Plants use carbon dioxide and water to build sugars."],
+["What is the hardest naturally occurring mineral?","Quartz","Diamond","Topaz","Corundum",1,"Diamond is the hardest on the Mohs scale, though not the toughest."],
+["What is the approximate speed of light in vacuum?","300,000 km/s","30,000 km/s","3,000 km/s","3 million km/s",0,"Light travels at about 299,792 kilometres per second in vacuum."],
+["Which organelle is often called the powerhouse of the cell?","Nucleus","Ribosome","Mitochondrion","Golgi apparatus",2,"Mitochondria produce most of the ATP used by many eukaryotic cells."],
+["What is the pH of pure water at 25°C?","0","7","10","14",1,"Pure water is neutral at pH 7 under standard conditions."],
+["Which scientist proposed the three laws of motion?","Isaac Newton","Marie Curie","Charles Darwin","Niels Bohr",0,"Newton published his laws of motion in 1687."],
+["What is the most abundant gas in Earth's atmosphere?","Oxygen","Carbon dioxide","Nitrogen","Argon",2,"Nitrogen makes up roughly 78% of dry air."],
+["Which blood cells help fight infections?","Red blood cells","White blood cells","Platelets","Plasma cells only",1,"White blood cells are key components of the immune system."],
+["What is the chemical formula for table salt?","NaCl","H₂O","CO₂","KCl",0,"Sodium chloride forms from sodium and chloride ions."],
+["What type of energy is stored in a stretched spring?","Thermal","Chemical","Elastic potential","Nuclear",2,"A stretched or compressed spring stores elastic potential energy."]
+],
+"Earth":[
+["What is the largest ocean on Earth?","Atlantic","Indian","Arctic","Pacific",3,"The Pacific Ocean covers more area than all of Earth's land combined."],
+["Which layer of Earth is liquid?","Inner core","Outer core","Crust","Upper mantle",1,"Earth's outer core is liquid metal, mainly iron and nickel."],
+["What is the world's highest mountain above sea level?","K2","Kilimanjaro","Mount Everest","Denali",2,"Everest's official height is 8,848.86 metres."],
+["Which river flows through Egypt?","Amazon","Danube","Nile","Mekong",2,"The Nile has supported settlements in northeastern Africa for millennia."],
+["What is molten rock beneath Earth's surface called?","Lava","Magma","Basalt","Ash",1,"Magma is underground; once it reaches the surface it is called lava."],
+["Which continent has the most countries?","Asia","Africa","Europe","South America",1,"Africa has 54 widely recognised sovereign countries."],
+["What is the largest hot desert in the world?","Gobi","Arabian","Sahara","Kalahari",2,"Antarctica is the largest desert overall; Sahara is the largest hot desert."],
+["Which scale is commonly used to measure earthquake magnitude today?","Beaufort","Moment magnitude","Celsius","Richter temperature",1,"The moment magnitude scale is used for modern earthquake reporting."],
+["What is the capital of New Zealand?","Auckland","Christchurch","Wellington","Queenstown",2,"Wellington is the capital and sits at the southern end of the North Island."],
+["Which country contains the Atacama Desert?","Chile","India","Morocco","Australia",0,"The Atacama in northern Chile is one of the driest places on Earth."],
+["What causes the seasons on Earth?","Changing distance from Sun","Earth's axial tilt","Ocean currents","The Moon's orbit",1,"Earth's tilted axis changes the angle and duration of sunlight through the year."],
+["Which is the deepest known ocean trench?","Tonga Trench","Java Trench","Mariana Trench","Puerto Rico Trench",2,"The Challenger Deep lies within the Mariana Trench."]
+],
+"History":[
+["In which year did the Berlin Wall fall?","1987","1989","1991","1993",1,"The Berlin Wall opened in November 1989."],
+["Which ancient civilisation built Machu Picchu?","Maya","Aztec","Inca","Olmec",2,"Machu Picchu was built by the Inca in the Andes of present-day Peru."],
+["Who was the first woman to win a Nobel Prize?","Ada Lovelace","Marie Curie","Rosalind Franklin","Jane Addams",1,"Marie Curie won the 1903 Nobel Prize in Physics."],
+["The Renaissance began in which country?","France","Italy","Spain","Germany",1,"The Renaissance first flourished in Italian city-states."],
+["Which ship famously sank on its maiden voyage in 1912?","Lusitania","Britannic","Titanic","Endeavour",2,"The Titanic sank in the North Atlantic in April 1912."],
+["Who was the first person to walk on the Moon?","Buzz Aldrin","Yuri Gagarin","Neil Armstrong","Michael Collins",2,"Neil Armstrong stepped onto the lunar surface in July 1969."],
+["Which empire was ruled from Constantinople?","Mongol Empire","Byzantine Empire","Mali Empire","Mughal Empire",1,"Constantinople was the capital of the Byzantine Empire for centuries."],
+["What was the ancient Egyptian writing system called?","Cuneiform","Hieroglyphs","Linear B","Runes",1,"Egyptian hieroglyphs combined logographic and alphabetic signs."],
+["Which document was sealed in England in 1215?","Magna Carta","Bill of Rights","Domesday Book","Act of Union",0,"Magna Carta placed limits on the English king's power."],
+["Who led the Haitian Revolution and became a key independence leader?","Toussaint Louverture","Simón Bolívar","José de San Martín","Emiliano Zapata",0,"Toussaint Louverture was a central leader of the Haitian Revolution."],
+["Which city was divided by a wall during the Cold War?","Prague","Berlin","Vienna","Warsaw",1,"The Berlin Wall divided East and West Berlin from 1961 to 1989."],
+["The printing press with movable metal type in Europe is associated with whom?","Galileo","Johannes Gutenberg","Leonardo da Vinci","Copernicus",1,"Gutenberg's press helped transform the spread of books and ideas."]
+],
+"Sport":[
+["How many players from one football team are on the pitch at kickoff?","9","10","11","12",2,"A standard association football team fields eleven players."],
+["In tennis, what score comes after 30?","35","40","45","Advantage",1,"The standard sequence is love, 15, 30, 40, then game."],
+["Which country won the first FIFA World Cup in 1930?","Brazil","Italy","Uruguay","Argentina",2,"Uruguay hosted and won the inaugural men's World Cup."],
+["How many rings are on the Olympic symbol?","4","5","6","7",1,"The five rings represent the union of the five inhabited continents in the Olympic era's symbolism."],
+["In basketball, how many points is a shot from beyond the arc worth?","1","2","3","4",2,"A successful field goal beyond the three-point line scores three points."],
+["Which sport uses a shuttlecock?","Squash","Badminton","Table tennis","Lacrosse",1,"A shuttlecock is also known as a birdie."],
+["What colour jersey is worn by the Tour de France leader?","Green","Polka dot","Yellow","White",2,"The maillot jaune identifies the overall race leader."],
+["How long is a marathon?","40 km","42.195 km","45 km","50 km",1,"The official marathon distance is 42.195 kilometres."],
+["Which country is strongly associated with sumo wrestling?","China","Japan","Thailand","Mongolia",1,"Sumo is a traditional Japanese form of wrestling."],
+["In Formula 1, what does the chequered flag signal?","Safety car","Race start","Session or race finish","Pit lane closed",2,"The chequered flag marks the end of a race or session."],
+["How many holes are in a standard round of golf?","9","12","18","21",2,"A standard full round of golf consists of eighteen holes."],
+["Which swimming stroke is named after an insect?","Backstroke","Butterfly","Freestyle","Breaststroke",1,"The butterfly stroke is named for the wing-like arm movement."]
+],
+"Gaming":[
+["Which company created the Mario franchise?","Sega","Nintendo","Capcom","Atari",1,"Mario first appeared in Nintendo's 1981 arcade game Donkey Kong."],
+["What is the best-selling video game of all time by copies sold?","Tetris","Minecraft","GTA V","Wii Sports",1,"Minecraft has sold hundreds of millions of copies worldwide."],
+["Which game features the island of Los Santos?","Red Dead Redemption 2","Grand Theft Auto V","Watch Dogs 2","Cyberpunk 2077",1,"Los Santos is the fictional city at the centre of GTA V."],
+["What is the main resource collected in Minecraft to craft many tools?","Wool","Wood","Glass","Clay",1,"Wood is an early-game resource used for basic crafting recipes."],
+["Which studio developed the original Halo: Combat Evolved?","Bungie","Valve","Epic Games","BioWare",0,"Bungie developed the original Halo before the series moved to 343 Industries."],
+["What is the name of the hero in The Legend of Zelda series?","Zelda","Ganondorf","Link","Epona",2,"The player usually controls Link; Zelda is the princess."],
+["Which game popularised the battle royale map Erangel?","Fortnite","PUBG: Battlegrounds","Apex Legends","Warzone",1,"Erangel is one of PUBG's original maps."],
+["What does NPC stand for?","New Player Challenge","Non-Player Character","Network Play Control","Next Position Command",1,"NPCs are characters not directly controlled by a player."],
+["Which company makes the PlayStation console?","Microsoft","Sony","Nintendo","Sega",1,"PlayStation is a Sony gaming brand."],
+["In Portal, what device does the player use to create linked doorways?","Gravity gun","Portal gun","Energy sword","Wrench",1,"The portal device links two surfaces to create a traversable portal."],
+["Which game series features the fictional continent of Tamriel?","The Witcher","Elder Scrolls","Dragon Age","Final Fantasy",1,"The Elder Scrolls games include Skyrim, Oblivion and Morrowind."],
+["What colour are the crewmates commonly shown as in Among Us?","Only red","Only blue","Many selectable colours","Always green",2,"Players can choose from a range of crewmate colours."]
+],
+"Netherlands":[
+["What is the capital of the Netherlands?","Rotterdam","The Hague","Amsterdam","Utrecht",2,"Amsterdam is the constitutional capital; the government sits in The Hague."],
+["Which Dutch province has Maastricht as its capital?","Gelderland","Limburg","Overijssel","Zeeland",1,"Maastricht is the capital of the southern province of Limburg."],
+["What is the Dutch national flower often associated with the country?","Rose","Tulip","Daisy","Sunflower",1,"Tulips became a major symbol of Dutch horticulture."],
+["Which Dutch painter created The Night Watch?","Vincent van Gogh","Johannes Vermeer","Rembrandt","Piet Mondrian",2,"Rembrandt completed The Night Watch in 1642."],
+["What is the largest Dutch Wadden island by area?","Texel","Vlieland","Terschelling","Schiermonnikoog",0,"Texel is the largest and most populated Dutch Wadden island."],
+["Which body of water was partly enclosed by the Afsluitdijk?","IJsselmeer","North Sea","Wadden Sea","Markermeer only",0,"The Afsluitdijk separated the Zuiderzee from the Wadden Sea, creating the IJsselmeer."],
+["What is the seat of the Dutch government?","Amsterdam","The Hague","Rotterdam","Eindhoven",1,"The Dutch parliament and government are based in The Hague."],
+["Which city is famous for its cube houses?","Utrecht","Groningen","Rotterdam","Leiden",2,"Rotterdam's Cube Houses were designed by architect Piet Blom."],
+["What is the name of the Dutch King's official residence and workplace?","Noordeinde Palace","Huis ten Bosch","Royal Palace Amsterdam","Binnenhof",0,"Noordeinde Palace in The Hague is the King's working palace."],
+["Which Dutch engineer is associated with the Delta Works plan?","Cornelis Lely","Johan van Veen","Anton Philips","Hendrik Lorentz",1,"Johan van Veen's work helped shape the Delta Plan after the 1953 flood."],
+["What is the currency used in the Netherlands?","Guilder","Euro","Krone","Franc",1,"The euro replaced the Dutch guilder in cash form in 2002."],
+["Which Dutch city hosts the annual Four Days Marches?","Nijmegen","Haarlem","Delft","Breda",0,"The Nijmegen Marches attract walkers from around the world."]
+],
+"Wildcard":[
+["What is the only mammal capable of true sustained flight?","Flying squirrel","Bat","Sugar glider","Colugo",1,"Bats are the only mammals capable of powered, sustained flight."],
+["Which animal has three hearts?","Shark","Octopus","Dolphin","Sea turtle",1,"Octopuses have three hearts: two pump blood to the gills and one to the body."],
+["What is the name for a word that reads the same backwards?","Anagram","Palindrome","Acronym","Homonym",1,"Examples include level, radar and civic."],
+["Which metal is liquid at typical room temperature?","Iron","Mercury","Aluminium","Copper",1,"Mercury is liquid at ordinary room temperatures."],
+["How many sides does a dodecagon have?","10","11","12","14",2,"A dodecagon is a twelve-sided polygon."],
+["Which language has the most native speakers worldwide?","English","Spanish","Mandarin Chinese","Hindi",2,"Mandarin Chinese has the largest number of native speakers."],
+["What is the fear of spiders called?","Acrophobia","Arachnophobia","Claustrophobia","Nyctophobia",1,"Arachnophobia is a strong fear of spiders and other arachnids."],
+["Which instrument has 88 keys on a standard modern version?","Violin","Piano","Harp","Accordion",1,"A standard full-size piano usually has 88 keys."],
+["What is the smallest prime number?","0","1","2","3",2,"Two is the only even prime number."],
+["Which bird is famous for mimicking human speech?","Penguin","Parrot","Ostrich","Albatross",1,"Some parrot species can imitate a wide range of sounds."],
+["What is the name of the Japanese art of paper folding?","Ikebana","Origami","Kintsugi","Bonsai",1,"Origami transforms paper through folds, traditionally without cutting."],
+["Which board game includes the locations Boardwalk and Park Place?","Cluedo","Risk","Monopoly","Catan",2,"Boardwalk and Park Place are two high-value properties in the US Monopoly board."]
+]
+};
+const catNames=Object.keys(categories),all=[];
+catNames.forEach(cat=>categories[cat].forEach((q,i)=>all.push({cat,q:q[0],opts:q.slice(1,5),correct:q[5],fact:q[6],id:cat+'-'+i})));
+const $=id=>document.getElementById(id);
+let state={mode:'quick',category:'Space',deck:[],index:0,score:0,streak:0,lives:3,seconds:15,clock:15,interval:null,locked:false,used:{fifty:false,time:false,skip:false,shield:false},shield:false,answered:0,correct:0};
+const today=()=>new Date().toLocaleDateString('en-CA');
+const rank=x=>x>=1600?'LEGEND':x>=950?'MASTER':x>=500?'VETERAN':x>=200?'EXPLORER':'CADET';
+const mult=()=>state.streak>=10?3:state.streak>=5?2:state.streak>=3?1.5:1;
+function shuffle(list,seed){let a=list.slice(),s=seed||Math.floor(Math.random()*1e9);for(let i=a.length-1;i>0;i--){s=(s*1664525+1013904223)>>>0;let j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function showToast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),1900)}
+function loadScores(){try{return JSON.parse(localStorage.getItem('ascent-trivia-scores')||'[]')}catch(e){return []}}
+function saveScore(){let rows=loadScores();rows.push({score:state.score,mode:state.mode,date:today()});rows.sort((a,b)=>b.score-a.score);try{localStorage.setItem('ascent-trivia-scores',JSON.stringify(rows.slice(0,10)));let xp=Number(localStorage.getItem('ascent-trivia-xp')||0)+state.score;localStorage.setItem('ascent-trivia-xp',String(xp))}catch(e){}renderRecords()}
+function renderRecords(){let rows=loadScores();$('scores').replaceChildren();if(!rows.length){let li=document.createElement('li');li.className='empty';li.textContent='No runs yet. Set the first record.';$('scores').append(li)}rows.slice(0,5).forEach((r,i)=>{let li=document.createElement('li');li.textContent=(i+1)+'. '+r.mode.toUpperCase()+' · '+r.date;let span=document.createElement('span');span.textContent=r.score+' XP';li.append(span);$('scores').append(li)});let xp=Number(localStorage.getItem('ascent-trivia-xp')||0);$('progressText').textContent=xp+' total XP · '+rank(xp)+' rank';$('xpBar').style.width=Math.min(100,xp/20)+'%'}
+function deckFor(mode,cat){if(mode==='category')return shuffle(categories[cat].map((q,i)=>makeQuestion(cat,q,i)).slice(),null);if(mode==='daily'){let seed=Number(today().replaceAll('-',''));return shuffle(all,seed).slice(0,10)}return shuffle(all).slice(0,mode==='survival'?30:mode==='blitz'?30:10)}
+function makeQuestion(cat,q,i){return {cat,q:q[0],opts:q.slice(1,5),correct:q[5],fact:q[6],id:cat+'-'+i}}
+function start(mode,cat){clearInterval(state.interval);state={...state,mode,category:cat||'Space',deck:deckFor(mode,cat||'Space'),index:0,score:0,streak:0,lives:3,seconds:mode==='blitz'?60:15,clock:mode==='blitz'?60:15,interval:null,locked:false,used:{fifty:false,time:false,skip:false,shield:false},shield:false,answered:0,correct:0};$('lobby').classList.add('hidden');$('result').classList.add('hidden');$('game').classList.remove('hidden');renderQuestion()}
+function renderQuestion(){if(state.index>=state.deck.length){finish();return}state.locked=false;let q=state.deck[state.index];state.clock=state.mode==='blitz'?state.seconds:15;$('roundLabel').textContent=state.mode.toUpperCase()+' · '+(state.index+1)+'/'+state.deck.length;$('score').textContent=state.score;$('multiplier').textContent='×'+mult();$('lives').textContent=state.mode==='survival'?'♥ '.repeat(state.lives).trim():'—';$('timerLabel').textContent=state.mode==='blitz'?'TIME REMAINING':'TIME LEFT';$('categoryLabel').textContent=q.cat.toUpperCase();$('bossLabel').textContent=(state.index+1)%10===0?'★ BOSS QUESTION':'';$('bossLabel').className=(state.index+1)%10===0?'boss':'';$('question').textContent=q.q;$('fact').classList.add('hidden');$('feedback').textContent='';$('progressBar').style.width=(state.index/state.deck.length*100)+'%';$('answers').replaceChildren();q.opts.forEach((v,i)=>{let b=document.createElement('button');b.className='answer';let k=document.createElement('b');k.textContent=String.fromCharCode(65+i);let span=document.createElement('span');span.textContent=v;b.append(k,span);b.addEventListener('click',()=>answer(i));$('answers').append(b)});document.querySelectorAll('[data-tool]').forEach(b=>b.disabled=state.used[b.dataset.tool]);updateTimer();clearInterval(state.interval);state.interval=setInterval(tick,1000)}
+function updateTimer(){$('timer').textContent=state.clock+'s';$('timer').style.color=state.clock<=5?'var(--pink)':'var(--text)'}
+function tick(){if(state.locked)return;state.clock--;updateTimer();if(state.mode==='blitz')state.seconds=state.clock;if(state.clock<=0){clearInterval(state.interval);if(state.mode==='blitz'){finish();return}miss()}}
+function answer(choice){if(state.locked)return;let q=state.deck[state.index],ok=choice===q.correct;state.locked=true;clearInterval(state.interval);state.answered++;let buttons=[...$('answers').children];buttons.forEach((b,i)=>{b.disabled=true;if(i===q.correct)b.classList.add('correct');else if(i===choice)b.classList.add('wrong')});if(ok){state.correct++;state.streak++;let base=(state.index+1)%10===0?250:100;let speed=Math.max(0,state.clock*2);let gained=Math.round((base+speed)*mult());state.score+=gained;if(state.mode==='blitz')state.seconds=Math.min(90,state.clock+2);$('feedback').textContent='Correct! +'+gained+' XP'+(mult()>1?' · streak bonus ×'+mult():'');}else{state.streak=0;if(state.mode==='survival'&&!state.shield){state.lives--;$('lives').textContent='♥ '.repeat(Math.max(0,state.lives)).trim()||'0';}else if(state.mode==='survival'&&state.shield)state.shield=false;$('feedback').textContent='Not quite. The correct answer is '+q.opts[q.correct]+'.';} $('multiplier').textContent='×'+mult();$('score').textContent=state.score;$('factText').textContent=q.fact;$('fact').classList.remove('hidden');setTimeout(()=>{if(state.mode==='survival'&&state.lives<=0)finish();else next()},1750)}
+function miss(){state.locked=true;state.streak=0;if(state.mode==='survival'){if(state.shield)state.shield=false;else state.lives--;$('lives').textContent='♥ '.repeat(Math.max(0,state.lives)).trim()||'0';}let q=state.deck[state.index];$('feedback').textContent='Time is up. Answer: '+q.opts[q.correct];$('factText').textContent=q.fact;$('fact').classList.remove('hidden');setTimeout(()=>{if(state.mode==='survival'&&state.lives<=0)finish();else next()},1700)}
+function next(){state.index++;renderQuestion()}
+function useTool(name){if(state.locked||state.used[name])return;state.used[name]=true;document.querySelector('[data-tool="'+name+'"]').disabled=true;if(name==='fifty'){let q=state.deck[state.index],wrong=[0,1,2,3].filter(i=>i!==q.correct),remove=shuffle(wrong).slice(0,2);[...$('answers').children].forEach((b,i)=>{if(remove.includes(i))b.disabled=true})}if(name==='time'){state.clock+=10;if(state.mode==='blitz')state.seconds=state.clock;updateTimer();showToast('10 seconds added')}if(name==='skip'){clearInterval(state.interval);state.locked=true;state.streak=0;showToast('Question skipped');setTimeout(next,350)}if(name==='shield'){state.shield=true;showToast('Shield ready: next mistake is protected')}}
+function finish(){clearInterval(state.interval);$('game').classList.add('hidden');$('result').classList.remove('hidden');$('finalScore').textContent=state.score;$('resultTitle').textContent=state.score>=1000?'LEGENDARY RUN':state.score>=500?'ARENA CLEARED':'RUN COMPLETE';$('resultText').textContent=state.correct+' correct out of '+state.answered+' answered · '+(state.answered?Math.round(state.correct/state.answered*100):0)+'% accuracy.';$('rankText').textContent='RANK · '+rank(Number(localStorage.getItem('ascent-trivia-xp')||0)+state.score);saveScore()}
+function back(){clearInterval(state.interval);$('game').classList.add('hidden');$('result').classList.add('hidden');$('lobby').classList.remove('hidden')}
+catNames.forEach(cat=>{let b=document.createElement('button');b.className='cat';let s=document.createElement('span');s.textContent=cat;let n=document.createElement('small');n.textContent='12 Q';b.append(s,n);b.addEventListener('click',()=>{document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));b.classList.add('active');showToast(cat+' selected · start Category Quest above');state.category=cat});$('categoryList').append(b)});
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>start(b.dataset.mode,state.category)));
+document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>useTool(b.dataset.tool)));
+$('quit').addEventListener('click',back);$('home').addEventListener('click',back);$('again').addEventListener('click',()=>start(state.mode,state.category));renderRecords();
+})();
+</script>
+</body></html>
