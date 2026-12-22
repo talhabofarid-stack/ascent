@@ -84,6 +84,17 @@
             #crosshair { transition: transform 0.08s; }
         #crosshair.hit { transform: translate(-50%, -50%) scale(1.35); }
         #crosshair.hit circle, #crosshair.hit line { stroke: #f87171; }
+        @media (max-width: 640px) {
+            #hud > .flex.justify-between.items-start,
+            #hud > .flex.justify-between.items-end { flex-wrap: wrap; align-items: flex-start; }
+            #hud > .flex.justify-between.items-end > .flex.flex-col.items-center { order: 3; width: 100%; align-items: stretch; }
+            #hud > .flex.justify-between.items-end > .flex.flex-col.items-center > .hud-box { justify-content: center; flex-wrap: wrap; }
+            #radar-canvas { width: 76px; height: 76px; }
+            #mobile-pad { flex-wrap: wrap; gap: 6px; }
+            #mobile-pad > div { flex-wrap: wrap; }
+            #mobile-pad button { min-width: 38px; }
+            #combat-feed { max-width: 110px; }
+        }
     </style>
 </head>
 <body>
