@@ -747,21 +747,48 @@
         // ========================================================
         function createTerrainTexture() {
             const c = document.createElement('canvas');
-            c.width = 512;
-            c.height = 512;
+            c.width = 1024;
+            c.height = 1024;
             const ctx = c.getContext('2d');
-            ctx.fillStyle = '#4a6b2c';
-            ctx.fillRect(0, 0, 512, 512);
-            const colors = ['#3f5d24', '#567835', '#657a38', '#435e28', '#736b43'];
-            for (let i = 0; i < 420; i++) {
-                ctx.fillStyle = colors[i % colors.length];
-                ctx.globalAlpha = 0.28;
-                ctx.fillRect(Math.random() * 512, Math.random() * 512, 18 + Math.random() * 64, 18 + Math.random() * 64);
+            ctx.fillStyle = '#536b3a';
+            ctx.fillRect(0, 0, 1024, 1024);
+            // Broad irregular colour patches keep the Normandy fields from reading as a flat green plane.
+            const patches = ['#344f2d', '#496137', '#647747', '#7b8050', '#756b47', '#3d5a35'];
+            for (let i = 0; i < 720; i++) {
+                ctx.globalAlpha = 0.12 + Math.random() * 0.2;
+                ctx.fillStyle = patches[i % patches.length];
+                ctx.beginPath();
+                const x = Math.random() * 1024, y = Math.random() * 1024;
+                ctx.ellipse(x, y, 12 + Math.random() * 70, 8 + Math.random() * 42, Math.random() * Math.PI, 0, Math.PI * 2);
+                ctx.fill();
             }
+            // Fine grain, gravel and dry grass flecks.
+            const flecks = ['#9b9564', '#b0a477', '#283f29', '#c0ad7a', '#7f8753'];
+            for (let i = 0; i < 12000; i++) {
+                ctx.globalAlpha = 0.12 + Math.random() * 0.25;
+                ctx.fillStyle = flecks[i % flecks.length];
+                const size = 0.5 + Math.random() * 2.2;
+                ctx.fillRect(Math.random() * 1024, Math.random() * 1024, size, size);
+            }
+            // Subtle broken field lines and tractor marks, not a repeating grid.
+            ctx.globalAlpha = 0.13;
+            ctx.strokeStyle = '#293d29';
+            ctx.lineWidth = 3;
+            for (let i = 0; i < 26; i++) {
+                const x = Math.random() * 1024;
+                const y = Math.random() * 1024;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.bezierCurveTo(x + 25, y + 90, x - 35, y + 160, x + 12, y + 260);
+                ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
             const tex = new THREE.CanvasTexture(c);
             tex.wrapS = THREE.RepeatWrapping;
             tex.wrapT = THREE.RepeatWrapping;
-            tex.repeat.set(36, 36);
+            tex.repeat.set(28, 28);
+            tex.anisotropy = renderer && renderer.capabilities ? renderer.capabilities.getMaxAnisotropy() : 1;
+            tex.colorSpace = THREE.SRGBColorSpace || tex.colorSpace;
             return tex;
         }
 
