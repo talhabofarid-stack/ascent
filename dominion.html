@@ -1914,6 +1914,31 @@
             document.getElementById('hud-sl').textContent = gameState.sessionSL.toLocaleString('nl-NL');
             document.getElementById('hud-rp').textContent = gameState.sessionRP.toLocaleString('nl-NL');
             document.getElementById('bar-enemy-tickets').style.width = `${gameState.enemyTickets}%`;
+            const allyBar = document.getElementById('bar-ally-tickets');
+            if (allyBar) allyBar.style.width = `${Math.max(0, Math.min(100, 34 + allies.length * 4.7))}%`;
+            const radar = document.getElementById('radar-canvas');
+            if (radar) {
+                const rctx = radar.getContext('2d'), rw = radar.width, rh = radar.height, cx = rw / 2, cy = rh / 2;
+                rctx.clearRect(0, 0, rw, rh);
+                rctx.fillStyle = '#07111b'; rctx.fillRect(0, 0, rw, rh);
+                rctx.strokeStyle = 'rgba(148,163,184,.24)'; rctx.lineWidth = 1;
+                [16, 32, 48].forEach(radius => { rctx.beginPath(); rctx.arc(cx, cy, radius, 0, Math.PI * 2); rctx.stroke(); });
+                rctx.beginPath(); rctx.moveTo(cx, 4); rctx.lineTo(cx, rh - 4); rctx.moveTo(4, cy); rctx.lineTo(rw - 4, cy); rctx.stroke();
+                const scale = 0.052, cos = Math.cos(player.rot.y), sin = Math.sin(player.rot.y);
+                const plot = (obj, color, size, square) => {
+                    const dx = obj.pos.x - player.pos.x, dz = obj.pos.z - player.pos.z;
+                    const x = dx * cos - dz * sin, z = dx * sin + dz * cos;
+                    const px = cx + x * scale, py = cy + z * scale;
+                    if (Math.hypot(px - cx, py - cy) > 49) return;
+                    rctx.fillStyle = color;
+                    if (square) rctx.fillRect(px - size / 2, py - size / 2, size, size);
+                    else { rctx.beginPath(); rctx.arc(px, py, size / 2, 0, Math.PI * 2); rctx.fill(); }
+                };
+                enemies.forEach(e => plot(e, e.category === 'air' ? '#e5c46b' : '#c084fc', e.category === 'tank' ? 5 : 4, e.category === 'tank'));
+                allies.forEach(a => plot(a, '#60b8ed', 4, false));
+                rctx.save(); rctx.translate(cx, cy); rctx.rotate(player.rot.y);
+                rctx.fillStyle = '#f5d38a'; rctx.beginPath(); rctx.moveTo(0, -8); rctx.lineTo(5.5, 6); rctx.lineTo(0, 3); rctx.lineTo(-5.5, 6); rctx.closePath(); rctx.fill(); rctx.restore();
+            }
             const hpPct = Math.round((player.hp / player.maxHp) * 100);
             const hpBar = document.getElementById('hud-hp-bar');
             hpBar.style.width = `${hpPct}%`;
