@@ -2145,6 +2145,21 @@
                     e.pos.x = THREE.MathUtils.clamp(e.pos.x, -2700, 2700);
                     e.pos.z = THREE.MathUtils.clamp(e.pos.z, -2700, 2700);
                 }
+                if (e.category !== 'air') {
+                    const minGap = e.category === 'tank' ? 25 : 11;
+                    const separation = new THREE.Vector3();
+                    for (let n = 0; n < enemies.length; n++) {
+                        const other = enemies[n];
+                        if (other === e || other.category === 'air') continue;
+                        const dx = e.pos.x - other.pos.x, dz = e.pos.z - other.pos.z;
+                        const distance = Math.hypot(dx, dz);
+                        if (distance > 0.01 && distance < minGap) {
+                            separation.x += dx / distance * (minGap - distance) / minGap;
+                            separation.z += dz / distance * (minGap - distance) / minGap;
+                        }
+                    }
+                    e.pos.addScaledVector(separation, dt * 4.5);
+                }
                 if (e.turret) e.turret.rotation.y = angleDelta(e.rot.y, desiredYaw);
                 e.mesh.rotation.copy(e.rot);
                 if (e.category === 'inf') animateCharacter(e.mesh, animationTime + i * 0.37, e.vel.length() > 0.2 ? 1 : 0);
@@ -2183,6 +2198,7 @@
             }
             for (let i = allies.length - 1; i >= 0; i--) {
                 const a = allies[i];
+                const allyStart = a.pos.clone();
                 if (a.prop) a.prop.rotation.z += dt * 42;
 
                 let target = null, best = a.category === 'air' ? 760 : a.category === 'tank' ? 520 : 270;
@@ -2280,7 +2296,6 @@
                 }
 
                 if (!a.category || a.category === 'inf') {
-                    const allyStart = a.pos.clone();
                     const moving = a.pos.distanceToSquared(allyStart) > 0.0001;
                     animateCharacter(a.mesh, animationTime + i * 0.53, moving ? 0.85 : 0);
                 }
