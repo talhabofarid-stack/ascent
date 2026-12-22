@@ -136,9 +136,9 @@
   }
   function startRace(){
     points=sampleTrack(TRACKS[trackIndex].points);
-    cars=[];player=makeCar(0,points.length-7,true);player.speed=0;
-    for(let i=0;i<5;i++)cars.push(makeCar(i+1,points.length-18-i*11,false));
-    player.index=points.length-7;lastPlayerIndex=player.index;playerLap=0;playerProgress=player.index;
+    cars=[];player=makeCar(0,20,true);player.speed=0;
+    for(let i=0;i<5;i++)cars.push(makeCar(i+1,16-i*4,false));
+    player.index=20;lastPlayerIndex=player.index;playerLap=0;playerProgress=player.index;
     elapsed=0;lapStarted=0;countdown=3;state='countdown';$('overlay').classList.add('hidden');$('status').textContent='Get ready…';updateHud();
   }
   function pointDistance(x,y,index){const p=world(points[index]);return Math.hypot(p.x-x,p.y-y);}
@@ -216,7 +216,7 @@
   $('trackChoices').addEventListener('click',e=>{const b=e.target.closest('[data-track]');if(!b)return;trackIndex=Number(b.dataset.track);document.querySelectorAll('[data-track]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
   $('carChoices').addEventListener('click',e=>{const b=e.target.closest('[data-car]');if(!b)return;carIndex=Number(b.dataset.car);document.querySelectorAll('[data-car]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
   $('start').addEventListener('click',()=>{if(state==='paused'){showPause();return;}bestLap=Infinity;try{const saved=JSON.parse(localStorage.getItem(bestKey)||'{}');bestLap=Number(saved[trackIndex])||Infinity;}catch(e){}startRace();});
-  window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='w'||k==='arrowup')keys.gas=true;if(k==='s'||k==='arrowdown')keys.brake=true;if(k==='a'||k==='arrowleft')keys.left=true;if(k==='d'||k==='arrowright')keys.right=true;if(k==='p'||k==='escape')showPause();});
+  window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='w'||k==='arrowup')keys.gas=true;if(k==='s'||k==='arrowdown')keys.brake=true;if(k==='a'||k==='arrowleft')keys.left=true;if(k==='d'||k==='arrowright')keys.right=true;if(!e.repeat&&(k==='p'||k==='escape'))showPause();});
   window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')keys.gas=false;if(k==='s'||k==='arrowdown')keys.brake=false;if(k==='a'||k==='arrowleft')keys.left=false;if(k==='d'||k==='arrowright')keys.right=false;});
   document.querySelectorAll('[data-control]').forEach(b=>{const key=b.dataset.control;const down=e=>{e.preventDefault();keys[key]=true;};const up=e=>{e.preventDefault();keys[key]=false;};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);});
   window.addEventListener('blur',()=>{keys={gas:false,brake:false,left:false,right:false};});
