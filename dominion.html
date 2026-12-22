@@ -1648,10 +1648,10 @@
 
         function spawnCombinedEnemies() {
             if (!webglReady) return;
-            for (let i = 0; i < 16; i++) {
+            for (let i = 0; i < 24; i++) {
                 const { mesh } = buildSoldierMesh({}, true);
-                const ax = (i - 7.5) * 46;
-                const az = 120 + (i % 4) * 45;
+                const ax = (i - 11.5) * 42;
+                const az = 105 + (i % 4) * 48;
                 mesh.position.set(ax, 0, az);
                 worldGroup.add(mesh);
                 enemies.push({
@@ -1675,7 +1675,7 @@
                 { name: 'Xeno Walker / Panther', baseColor: '#57534e', stripeColor: '#292524', armor: 80 },
                 { name: 'Xeno Heavy / IS-2', baseColor: '#44403c', stripeColor: '#1c1917', armor: 95 }
             ];
-            for (let i = 0; i < 7; i++) {
+            for (let i = 0; i < 9; i++) {
                 const tpl = enemyTankTemplates[i % enemyTankTemplates.length];
                 const { mesh, turret } = buildTankMesh(tpl);
                 mesh.position.set((i - 3) * 150, 0, -150 - (i % 2) * 90);
@@ -1697,7 +1697,7 @@
                 });
             }
 
-            for (let i = 0; i < 5; i++) {
+            for (let i = 0; i < 7; i++) {
                 const { mesh, prop } = buildAircraftMesh({ name: 'Xeno Interceptor', engineType: 'prop', baseColor: '#4c1d95', stripeColor: '#84ff2e', accentHex: 0x84ff2e });
                 mesh.position.set((i - 2) * 240, 170 + (i % 2) * 40, -200 - (i % 3) * 60);
                 worldGroup.add(mesh);
@@ -1718,6 +1718,39 @@
                 });
             }
             gameState.targetKills = enemies.length;
+        }
+
+        function spawnAlliedSupport() {
+            if (!webglReady || !worldGroup) return;
+
+            const supportTanks = [
+                { name: 'Allied Sherman Support', baseColor: '#59634a', stripeColor: '#303b2e' },
+                { name: 'Allied Churchill Support', baseColor: '#68704e', stripeColor: '#3c4635' }
+            ];
+            supportTanks.forEach((tpl, index) => {
+                const { mesh, turret } = buildTankMesh(tpl);
+                mesh.position.set(index === 0 ? -185 : 185, 0, 350 + index * 24);
+                worldGroup.add(mesh);
+                allies.push({
+                    category: 'tank', name: tpl.name, mesh, turret, prop: null,
+                    pos: mesh.position, vel: new THREE.Vector3(), rot: new THREE.Euler(0, 0, 0),
+                    hp: 190, maxHp: 190, speed: 17, fireTimer: 1.2 + index * 0.5
+                });
+            });
+
+            for (let i = 0; i < 3; i++) {
+                const { mesh, prop } = buildAircraftMesh({
+                    name: 'Allied Sky Support', engineType: 'prop',
+                    baseColor: '#65724b', stripeColor: '#a5a58a', accentHex: 0x60a5fa
+                });
+                mesh.position.set((i - 1) * 230, 190 + (i % 2) * 24, 275 - i * 55);
+                worldGroup.add(mesh);
+                allies.push({
+                    category: 'air', name: 'Allied Sky Support', mesh, turret: null, prop,
+                    pos: mesh.position, vel: new THREE.Vector3(), rot: new THREE.Euler(0, 0, 0),
+                    hp: 125, maxHp: 125, speed: 72, fireTimer: 1.0 + i * 0.7
+                });
+            }
         }
 
         // ========================================================
@@ -1798,11 +1831,20 @@
         }
 
         const aimRaycaster = new THREE.Raycaster();
+        const aimPlane = new THREE.Plane();
+        const aimViewDirection = new THREE.Vector3();
+        const aimPoint = new THREE.Vector3();
         function cursorAimDirection(origin) {
             if (!camera) return new THREE.Vector3(0, 0, -1).applyEuler(player.rot).normalize();
             aimRaycaster.setFromCamera(new THREE.Vector2(mouse.ndcX, -mouse.ndcY), camera);
-            const aimPoint = aimRaycaster.ray.origin.clone().addScaledVector(aimRaycaster.ray.direction, 1600);
-            return aimPoint.sub(origin).normalize();
+            camera.getWorldDirection(aimViewDirection);
+            aimPlane.setFromNormalAndCoplanarPoint(
+                aimViewDirection,
+                camera.position.clone().addScaledVector(aimViewDirection, 180)
+            );
+            const hit = aimRaycaster.ray.intersectPlane(aimPlane, aimPoint);
+            if (!hit) return aimRaycaster.ray.direction.clone().normalize();
+            return hit.clone().sub(origin).normalize();
         }
 
         // Small in-game assist: it only nudges a shot when a target is already close to the sight line.
@@ -2034,17 +2076,17 @@
                 sfx.setPitch(player.throttle, vData.engineType);
 
                 // Mouse movement is input delta, not screen position; the aircraft keeps its heading when the mouse stops.
-                const mouseDX = THREE.MathUtils.clamp(mouse.flightDX, -90, 90);
-                const mouseDY = THREE.MathUtils.clamp(mouse.flightDY, -90, 90);
+                const mouseDX = THREE.MathUtils.clamp(mouse.flightDX, -75, 75);
+                const mouseDY = THREE.MathUtils.clamp(mouse.flightDY, -75, 75);
                 mouse.flightDX = 0; mouse.flightDY = 0;
                 const pitchKeys = (keys['ArrowUp'] ? 0.82 : 0) - (keys['ArrowDown'] ? 0.82 : 0);
-                player.rot.x = THREE.MathUtils.clamp(player.rot.x - mouseDY * 0.0032 + pitchKeys * dt, -0.78, 0.78);
+                player.rot.x = THREE.MathUtils.clamp(player.rot.x - mouseDY * 0.00235 + pitchKeys * dt, -0.78, 0.78);
 
                 let keyRoll = 0;
                 if (keys['KeyA'] || keys['ArrowLeft']) keyRoll += 0.88;
                 if (keys['KeyD'] || keys['ArrowRight']) keyRoll -= 0.88;
                 player.rot.z += (keyRoll - player.rot.z) * Math.min(1, dt * 2.8);
-                player.rot.z = THREE.MathUtils.clamp(player.rot.z - mouseDX * 0.0035, -0.95, 0.95);
+                player.rot.z = THREE.MathUtils.clamp(player.rot.z - mouseDX * 0.00265, -0.95, 0.95);
                 player.rot.y += Math.sin(player.rot.z) * dt * 0.92 * Math.min(1.2, player.speed / 110);
 
                 const forward = new THREE.Vector3(0, 0, -1).applyEuler(player.rot).normalize();
@@ -2124,43 +2166,124 @@
             if (gameState.phase === 'battle') {
                 allyTimer -= dt;
                 if (allyTimer <= 0) {
-                    allyTimer = 6;
-                    for (let k = 0; k < 2 && allies.length < 14; k++) {
-                        const boatX = (Math.floor(Math.random() * 7) - 3) * 75;
+                    allyTimer = 5.2;
+                    const infantryCount = allies.filter(a => !a.category || a.category === 'inf').length;
+                    for (let k = 0; k < 2 && infantryCount + k < 20; k++) {
+                        const boatX = (Math.floor(Math.random() * 9) - 4) * 66;
                         const mesh = buildSoldierMesh({}, false).mesh;
-                        mesh.position.set(boatX + (Math.random() - 0.5) * 6, 1.6, 410);
+                        mesh.position.set(boatX + (Math.random() - 0.5) * 8, 1.6, 410);
                         worldGroup.add(mesh);
-                        allies.push({ mesh, pos: mesh.position, hp: 60, fireTimer: 0.6 + Math.random() * 0.6 });
+                        allies.push({
+                            category: 'inf', mesh, pos: mesh.position, hp: 70, maxHp: 70,
+                            vel: new THREE.Vector3(), rot: new THREE.Euler(0, 0, 0),
+                            fireTimer: 0.6 + Math.random() * 0.6
+                        });
                     }
                 }
             }
             for (let i = allies.length - 1; i >= 0; i--) {
                 const a = allies[i];
-                const allyStart = a.pos.clone();
-                let target = null, best = 270;
+                if (a.prop) a.prop.rotation.z += dt * 42;
+
+                let target = null, best = a.category === 'air' ? 760 : a.category === 'tank' ? 520 : 270;
                 for (const e of enemies) {
-                    const d = e.pos.distanceTo(a.pos);
+                    if (a.category !== 'air' && e.category === 'air') continue;
+                    const d = a.pos.distanceTo(e.pos);
                     if (d < best) { best = d; target = e; }
                 }
+
+                if (a.category === 'air') {
+                    if (target) {
+                        const aimAt = target.pos.clone().add(new THREE.Vector3(0, target.category === 'air' ? 0 : 1.4, 0));
+                        const desiredYaw = Math.atan2(-(aimAt.x - a.pos.x), -(aimAt.z - a.pos.z));
+                        a.rot.y += angleDelta(a.rot.y, desiredYaw) * Math.min(1, dt * 1.7);
+                        const horizontal = Math.hypot(aimAt.x - a.pos.x, aimAt.z - a.pos.z);
+                        const desiredPitch = THREE.MathUtils.clamp(Math.atan2(aimAt.y - a.pos.y, Math.max(90, horizontal)), -0.2, 0.2);
+                        a.rot.x += (desiredPitch - a.rot.x) * Math.min(1, dt * 1.5);
+                    } else {
+                        a.rot.y += dt * 0.12;
+                        a.rot.x *= Math.max(0, 1 - dt * 0.7);
+                    }
+                    const flightDir = new THREE.Vector3(0, 0, -1).applyEuler(a.rot).normalize();
+                    a.vel.copy(flightDir).multiplyScalar(a.speed || 70);
+                    a.pos.addScaledVector(a.vel, dt);
+                    a.pos.y = THREE.MathUtils.clamp(a.pos.y, 105, 330);
+                    a.pos.x = THREE.MathUtils.clamp(a.pos.x, -2600, 2600);
+                    a.pos.z = THREE.MathUtils.clamp(a.pos.z, -2600, 2600);
+                    a.mesh.rotation.copy(a.rot);
+                    a.fireTimer -= dt;
+                    if (target && a.fireTimer <= 0 && best < 690) {
+                        a.fireTimer = 1.45 + Math.random() * 0.8;
+                        const from = a.pos.clone();
+                        const predicted = target.pos.clone().addScaledVector(target.vel || new THREE.Vector3(), 0.18);
+                        fireProjectile(from, predicted.sub(from).normalize(), 340, 13, 30, true, 'ally-air');
+                    }
+                    continue;
+                }
+
                 if (target) {
                     const dx = target.pos.x - a.pos.x, dz = target.pos.z - a.pos.z;
                     const desiredYaw = Math.atan2(-dx, -dz);
-                    a.mesh.rotation.y += angleDelta(a.mesh.rotation.y, desiredYaw) * Math.min(1, dt * 4.5);
-                    if (best > 58) a.pos.addScaledVector(new THREE.Vector3(dx, 0, dz).normalize(), 6.8 * dt);
-                    else if (best < 19) a.pos.add(new THREE.Vector3(-dx, 0, -dz).normalize().multiplyScalar(2.2 * dt));
-                    a.fireTimer -= dt;
-                    if (a.fireTimer <= 0 && best < 255) {
-                        a.fireTimer = 0.72 + Math.random() * 0.42;
-                        const from = a.pos.clone().add(new THREE.Vector3(0, 1.9, 0));
-                        const predicted = target.pos.clone().add(new THREE.Vector3(0, 1.5, 0));
-                        fireProjectile(from, predicted.sub(from).normalize(), 315, 10, 25, true, 'ally');
+                    if (!a.rot) a.rot = new THREE.Euler(0, a.mesh.rotation.y, 0);
+                    const turnRate = a.category === 'tank' ? 2.2 : 4.5;
+                    a.rot.y += angleDelta(a.rot.y, desiredYaw) * Math.min(1, dt * turnRate);
+                    if (a.category === 'tank') {
+                        const preferred = 105;
+                        const forward = new THREE.Vector3(0, 0, -1).applyEuler(a.rot);
+                        if (best > preferred + 12) a.pos.addScaledVector(forward, (a.speed || 16) * dt);
+                        else if (best < preferred - 28) a.pos.addScaledVector(forward, -(a.speed || 16) * 0.35 * dt);
+                        if (a.turret) a.turret.rotation.y = angleDelta(a.rot.y, desiredYaw);
+                        a.mesh.rotation.copy(a.rot);
+                        a.fireTimer -= dt;
+                        if (a.fireTimer <= 0 && best < 460) {
+                            a.fireTimer = 2.2 + Math.random() * 0.9;
+                            const from = a.pos.clone().add(new THREE.Vector3(0, 2.5, 0));
+                            const predicted = target.pos.clone().add(new THREE.Vector3(0, 1.3, 0));
+                            fireProjectile(from, predicted.sub(from).normalize(), 285, 18, 38, true, 'ally-tank');
+                        }
+                    } else {
+                        a.mesh.rotation.y = a.rot.y;
+                        if (best > 58) a.pos.addScaledVector(new THREE.Vector3(dx, 0, dz).normalize(), 7.4 * dt);
+                        else if (best < 19) a.pos.add(new THREE.Vector3(-dx, 0, -dz).normalize().multiplyScalar(2.2 * dt));
+                        a.fireTimer -= dt;
+                        if (a.fireTimer <= 0 && best < 255) {
+                            a.fireTimer = 0.72 + Math.random() * 0.42;
+                            const from = a.pos.clone().add(new THREE.Vector3(0, 1.9, 0));
+                            const predicted = target.pos.clone().add(new THREE.Vector3(0, 1.5, 0));
+                            fireProjectile(from, predicted.sub(from).normalize(), 315, 10, 25, true, 'ally');
+                        }
                     }
+
+                    const spacing = a.category === 'tank' ? 24 : 10;
+                    const push = new THREE.Vector3();
+                    for (const other of allies) {
+                        if (other === a || other.category === 'air') continue;
+                        const dx2 = a.pos.x - other.pos.x, dz2 = a.pos.z - other.pos.z;
+                        const distance = Math.hypot(dx2, dz2);
+                        if (distance > 0.01 && distance < spacing) {
+                            push.x += dx2 / distance * (spacing - distance) / spacing;
+                            push.z += dz2 / distance * (spacing - distance) / spacing;
+                        }
+                    }
+                    a.pos.addScaledVector(push, dt * 4.2);
+                    a.pos.x = THREE.MathUtils.clamp(a.pos.x, -900, 900);
+                    a.pos.z = THREE.MathUtils.clamp(a.pos.z, -900, 900);
                 } else {
-                    a.mesh.rotation.y += angleDelta(a.mesh.rotation.y, 0) * Math.min(1, dt * 2);
-                    if (a.pos.z > 230) a.pos.z -= 7.5 * dt;
+                    if (a.category === 'tank') {
+                        a.rot.y += angleDelta(a.rot.y, 0) * Math.min(1, dt * 1.5);
+                        a.mesh.rotation.copy(a.rot);
+                        if (a.pos.z > 240) a.pos.z -= 5 * dt;
+                    } else {
+                        a.mesh.rotation.y += angleDelta(a.mesh.rotation.y, 0) * Math.min(1, dt * 2);
+                        if (a.pos.z > 230) a.pos.z -= 7.5 * dt;
+                    }
                 }
-                const allyMoving = a.pos.distanceToSquared(allyStart) > 0.0001;
-                animateCharacter(a.mesh, animationTime + i * 0.53, allyMoving ? 0.85 : 0);
+
+                if (!a.category || a.category === 'inf') {
+                    const allyStart = a.pos.clone();
+                    const moving = a.pos.distanceToSquared(allyStart) > 0.0001;
+                    animateCharacter(a.mesh, animationTime + i * 0.53, moving ? 0.85 : 0);
+                }
             }
 
             // Step Projectiles
@@ -2200,7 +2323,8 @@
                 } else {
                     for (let j = allies.length - 1; j >= 0; j--) {
                         const a = allies[j];
-                        if (distanceToSegment(a.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), previousPosition, p.pos) < 3.0) {
+                        const allyHitRadius = a.category === 'air' ? 13 : a.category === 'tank' ? 7 : 3.0;
+                        if (distanceToSegment(a.pos.clone().add(new THREE.Vector3(0, a.category === 'air' ? 0 : 1.2, 0)), previousPosition, p.pos) < allyHitRadius) {
                             remove = true;
                             a.hp -= p.damage;
                             spawnExplosion(p.pos, 0.5);
@@ -2246,7 +2370,7 @@
             document.getElementById('hud-rp').textContent = gameState.sessionRP.toLocaleString('nl-NL');
             document.getElementById('bar-enemy-tickets').style.width = `${gameState.enemyTickets}%`;
             const allyBar = document.getElementById('bar-ally-tickets');
-            if (allyBar) allyBar.style.width = `${Math.max(0, Math.min(100, allies.length / 14 * 100))}%`;
+            if (allyBar) allyBar.style.width = `${Math.max(0, Math.min(100, allies.length / 25 * 100))}%`;
             const radar = document.getElementById('radar-canvas');
             if (radar) {
                 const rctx = radar.getContext('2d'), rw = radar.width, rh = radar.height, cx = rw / 2, cy = rh / 2;
@@ -2516,6 +2640,8 @@
                 }
                 worldGroup.add(playerMesh);
                 spawnCombinedEnemies();
+                spawnAlliedSupport();
+                allyTimer = 1.4;
                 sfx.startEngine(vData.engineType);
             }
 
@@ -2586,8 +2712,9 @@
             }
             mouse.screenX = e.clientX;
             mouse.screenY = e.clientY;
-            mouse.ndcX = (e.clientX / window.innerWidth) * 2 - 1;
-            mouse.ndcY = (e.clientY / window.innerHeight) * 2 - 1;
+            const aimRect = document.getElementById('game-canvas').getBoundingClientRect();
+            mouse.ndcX = ((e.clientX - aimRect.left) / Math.max(1, aimRect.width)) * 2 - 1;
+            mouse.ndcY = ((e.clientY - aimRect.top) / Math.max(1, aimRect.height)) * 2 - 1;
             if (gameState.phase === 'battle' && gameState.mode !== 'air') {
                 const reticle = document.getElementById('crosshair');
                 reticle.style.left = `${e.clientX}px`; reticle.style.top = `${e.clientY}px`;
