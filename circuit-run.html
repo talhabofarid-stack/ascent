@@ -145,9 +145,9 @@
   function updateCarProgress(car){
     const idx=nearestIndex(car.x,car.y);
     const diff=idx-car.index;
-    if(diff < -points.length*.55 && car.index>points.length*.72) car.lap++;
-    if(diff > points.length*.55 && car.index<points.length*.28) car.lap=Math.max(0,car.lap-1);
-    if(diff> -points.length*.5 && diff<points.length*.5) car.index=idx;
+    if(diff < -points.length*.55 && car.index>points.length*.72){car.lap++;car.index=idx;}
+    else if(diff > points.length*.55 && car.index<points.length*.28){car.lap=Math.max(0,car.lap-1);car.index=idx;}
+    else if(Math.abs(diff)<points.length*.5) car.index=idx;
     car.progress=car.lap*points.length+car.index;
     if(car.lap>=LAPS&&!car.done){car.done=true;car.finish=elapsed;}
   }
