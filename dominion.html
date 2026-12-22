@@ -784,63 +784,225 @@
 
         function buildSoldierMesh(vData, isAlien = false) {
             const group = new THREE.Group();
-            const suitMat = new THREE.MeshStandardMaterial({ color: isAlien ? 0x6b21a8 : 0x4b5338, roughness: 0.65 });
-            const darkMat = new THREE.MeshStandardMaterial({ color: isAlien ? 0x3b0764 : 0x2a3020, roughness: 0.7 });
-            const glowMat = new THREE.MeshStandardMaterial({ color: isAlien ? 0x84ff2e : 0x222629, emissive: isAlien ? 0x84ff2e : 0x000000, emissiveIntensity: isAlien ? 1.1 : 0, roughness: 0.45 });
-            const headMat = new THREE.MeshStandardMaterial({ color: isAlien ? 0x581c87 : 0xe6b89c, roughness: 0.6 });
-            const bootMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.85 });
-            const metalMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.6 });
-            const put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; group.add(m); return m; };
-
-            [-0.3, 0.3].forEach(x => {
-                put(new THREE.BoxGeometry(0.44, 1.0, 0.5), suitMat, x, 0.6, 0);
-                put(new THREE.BoxGeometry(0.5, 0.26, 0.66), bootMat, x, 0.13, -0.06);
-            });
-            put(new THREE.BoxGeometry(1.0, 0.34, 0.6), darkMat, 0, 1.18, 0);
-            put(new THREE.BoxGeometry(1.1, 0.1, 0.66), glowMat, 0, 1.4, 0);
-
-            put(new THREE.BoxGeometry(1.14, 1.0, 0.7), suitMat, 0, 1.9, 0);
-            put(new THREE.BoxGeometry(1.2, 0.72, 0.5), darkMat, 0, 1.98, -0.12);
-            [-0.7, 0.7].forEach(x => put(new THREE.BoxGeometry(0.44, 0.36, 0.5), suitMat, x, 2.3, 0));
-
+            const mat = (color, roughness = 0.82, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+            const suitMat = mat(isAlien ? 0x332448 : 0x4c5840, 0.92);
+            const clothDark = mat(isAlien ? 0x20182b : 0x30372b, 0.94);
+            const armorMat = mat(isAlien ? 0x51405e : 0x69705a, 0.68, 0.12);
+            const skinMat = mat(isAlien ? 0x78628c : 0xb98d72, 0.9);
+            const metalMat = mat(0x303a3d, 0.42, 0.62);
+            const leatherMat = mat(0x4a3828, 0.96);
+            const eyeMat = new THREE.MeshStandardMaterial({ color: isAlien ? 0xb6f36b : 0x242b2a, emissive: isAlien ? 0x638d35 : 0x000000, emissiveIntensity: isAlien ? 0.5 : 0, roughness: 0.3 });
+            const add = (geo, material, x, y, z, parent = group) => {
+                const mesh = new THREE.Mesh(geo, material);
+                mesh.position.set(x, y, z);
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                parent.add(mesh);
+                return mesh;
+            };
+            const capsule = (radius, length, material, x, y, z, parent = group) => {
+                const mesh = add(new THREE.CapsuleGeometry(radius, length, 4, 8), material, x, y, z, parent);
+                return mesh;
+            };
             if (!isAlien) {
-                put(new THREE.BoxGeometry(0.92, 0.98, 0.42), darkMat, 0, 1.9, 0.52);
-                put(new THREE.BoxGeometry(0.2, 0.3, 0.2), glowMat, -0.38, 1.5, -0.42);
-                put(new THREE.BoxGeometry(0.2, 0.3, 0.2), glowMat, 0.38, 1.5, -0.42);
-            } else {
-                put(new THREE.BoxGeometry(0.12, 0.6, 0.12), glowMat, 0, 2.25, 0.36);
-            }
-
-            put(new THREE.BoxGeometry(0.66, isAlien ? 0.86 : 0.66, 0.66), headMat, 0, isAlien ? 2.86 : 2.78, 0);
-            if (!isAlien) {
-                put(new THREE.BoxGeometry(0.9, 0.36, 0.94), suitMat, 0, 3.1, 0.02);
-                put(new THREE.BoxGeometry(0.98, 0.1, 1.02), darkMat, 0, 2.94, 0.02);
-                put(new THREE.BoxGeometry(0.7, 0.16, 0.08), metalMat, 0, 2.8, -0.36);
-            } else {
-                [-0.18, 0.18].forEach(x => {
-                    const eye = put(new THREE.SphereGeometry(0.11, 10, 8), glowMat, x, 2.9, -0.34);
-                    eye.scale.set(1.5, 0.8, 0.6);
+                // Human infantry: rounded limbs, layered field uniform, helmet and readable kit.
+                capsule(0.25, 0.64, suitMat, -0.22, 0.62, 0);
+                capsule(0.25, 0.64, suitMat, 0.22, 0.62, 0);
+                [-0.22, 0.22].forEach(x => {
+                    add(new THREE.BoxGeometry(0.48, 0.18, 0.62), leatherMat, x, 0.18, -0.08);
+                    add(new THREE.BoxGeometry(0.42, 0.16, 0.28), clothDark, x, 0.95, 0.02);
                 });
-                put(new THREE.ConeGeometry(0.1, 0.42, 6), headMat, 0, 3.4, 0);
-            }
-
-            const armL = put(new THREE.BoxGeometry(0.34, 0.98, 0.36), suitMat, -0.72, 1.75, -0.1);
-            armL.rotation.x = -0.5;
-            const armR = put(new THREE.BoxGeometry(0.36, 0.98, 0.38), suitMat, 0.72, 1.7, -0.25);
-            armR.rotation.x = -0.9;
-
-            if (isAlien) {
-                put(new THREE.CylinderGeometry(0.07, 0.1, 1.1, 8), darkMat, 0.55, 1.6, -0.9).rotation.x = Math.PI / 2;
-                put(new THREE.SphereGeometry(0.22, 12, 10), glowMat, 0.55, 1.6, -1.5);
+                add(new THREE.CapsuleGeometry(0.43, 0.48, 5, 10), suitMat, 0, 1.72, 0);
+                add(new THREE.BoxGeometry(0.7, 0.72, 0.3), clothDark, 0, 1.72, 0.3);
+                // Webbing, shoulder straps and ammunition pouches.
+                const strap = add(new THREE.BoxGeometry(0.12, 0.92, 0.12), leatherMat, -0.25, 1.76, -0.18);
+                strap.rotation.z = -0.22;
+                const strap2 = add(new THREE.BoxGeometry(0.12, 0.92, 0.12), leatherMat, 0.25, 1.76, -0.18);
+                strap2.rotation.z = 0.22;
+                [-0.34, -0.12, 0.12, 0.34].forEach(x => add(new THREE.BoxGeometry(0.18, 0.23, 0.13), leatherMat, x, 1.45, -0.28));
+                add(new THREE.BoxGeometry(0.68, 0.78, 0.42), clothDark, 0, 1.78, 0.43);
+                add(new THREE.BoxGeometry(0.42, 0.18, 0.12), armorMat, 0, 2.1, 0.02);
+                // Arms angled forward to hold the weapon.
+                const leftArm = capsule(0.14, 0.58, suitMat, -0.57, 1.62, -0.28);
+                leftArm.rotation.x = -0.72; leftArm.rotation.z = -0.16;
+                const rightArm = capsule(0.14, 0.58, suitMat, 0.57, 1.59, -0.34);
+                rightArm.rotation.x = -0.88; rightArm.rotation.z = 0.16;
+                add(new THREE.SphereGeometry(0.16, 12, 10), skinMat, 0, 2.28, -0.01);
+                // Steel helmet with brim and chin strap.
+                add(new THREE.SphereGeometry(0.39, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), armorMat, 0, 2.42, 0.02).scale.set(1.05, 0.82, 1.0);
+                add(new THREE.CylinderGeometry(0.4, 0.42, 0.07, 18), armorMat, 0, 2.39, 0.02);
+                add(new THREE.BoxGeometry(0.48, 0.1, 0.06), leatherMat, 0, 2.2, -0.32);
+                // Rifle silhouette retained as a game prop, not a realistic weapon model.
+                const rifle = new THREE.Group();
+                add(new THREE.BoxGeometry(0.13, 0.13, 1.35), metalMat, 0, 0, 0, rifle);
+                add(new THREE.BoxGeometry(0.17, 0.18, 0.42), leatherMat, 0, -0.02, 0.48, rifle);
+                add(new THREE.BoxGeometry(0.1, 0.24, 0.22), clothDark, 0, -0.16, -0.12, rifle);
+                rifle.position.set(0.48, 1.57, -0.72);
+                rifle.rotation.x = -0.05;
+                group.add(rifle);
+                // Small shoulder insignia and radio aerial.
+                add(new THREE.BoxGeometry(0.22, 0.16, 0.05), mat(0xb5a16b, 0.8), -0.46, 1.98, -0.02);
+                const aerial = add(new THREE.CylinderGeometry(0.012, 0.018, 0.52, 5), metalMat, 0.3, 2.45, 0.28);
+                aerial.rotation.z = -0.12;
             } else {
-                put(new THREE.BoxGeometry(0.26, 0.3, 1.7), metalMat, 0.55, 1.6, -1.0);
-                put(new THREE.BoxGeometry(0.22, 0.26, 0.5), darkMat, 0.55, 1.56, -0.22);
-                put(new THREE.BoxGeometry(0.12, 0.34, 0.18), metalMat, 0.55, 1.3, -0.9);
-                put(new THREE.BoxGeometry(0.08, 0.1, 0.3), glowMat, 0.55, 1.8, -0.8);
+                // Alien infantry: asymmetrical bio-armour, elongated head and layered organic silhouette.
+                const alienSkin = mat(0x655078, 0.58);
+                const ridgeMat = mat(0x30243e, 0.5, 0.08);
+                const glow = new THREE.MeshStandardMaterial({ color: 0xa5e85b, emissive: 0x527c25, emissiveIntensity: 0.7, roughness: 0.28 });
+                const torso = add(new THREE.SphereGeometry(0.62, 18, 14), alienSkin, 0, 1.7, 0);
+                torso.scale.set(0.78, 1.12, 0.58);
+                [-0.28, 0.28].forEach(x => {
+                    const leg = capsule(0.2, 0.9, ridgeMat, x, 0.62, 0.04);
+                    leg.rotation.z = x * 0.18;
+                    add(new THREE.SphereGeometry(0.24, 12, 8), alienSkin, x, 0.16, -0.12);
+                    const arm = capsule(0.16, 0.82, alienSkin, x * 2.05, 1.72, -0.04);
+                    arm.rotation.x = -0.35;
+                    arm.rotation.z = x * 0.28;
+                    add(new THREE.SphereGeometry(0.22, 12, 10), ridgeMat, x * 2.05, 1.28, -0.34);
+                });
+                add(new THREE.SphereGeometry(0.42, 18, 14), alienSkin, 0, 2.55, -0.02).scale.set(0.8, 1.22, 0.82);
+                // Crown ridges and cheek plates create a recognisable face at game distance.
+                for (let k = 0; k < 5; k++) {
+                    const ridge = add(new THREE.ConeGeometry(0.11, 0.52, 7), ridgeMat, (k - 2) * 0.17, 2.98 + (k % 2) * 0.06, 0.03);
+                    ridge.rotation.z = (k - 2) * -0.16;
+                }
+                [-0.19, 0.19].forEach(x => {
+                    add(new THREE.SphereGeometry(0.095, 12, 8), glow, x, 2.62, -0.35).scale.set(1.35, 0.72, 0.55);
+                    const plate = add(new THREE.SphereGeometry(0.22, 12, 8), ridgeMat, x * 1.65, 2.35, -0.1);
+                    plate.scale.set(0.8, 0.65, 0.5);
+                });
+                add(new THREE.CylinderGeometry(0.08, 0.14, 0.72, 9), ridgeMat, 0.42, 1.62, -0.56).rotation.x = Math.PI / 2;
+                add(new THREE.SphereGeometry(0.2, 12, 8), glow, 0.42, 1.62, -0.98);
+                const backSpines = add(new THREE.ConeGeometry(0.2, 0.8, 7), ridgeMat, 0, 2.0, 0.52);
+                backSpines.rotation.x = -Math.PI / 2;
             }
-
             return { mesh: group, turret: group, gunPivot: null, prop: null };
         }
+
+        function buildBeachDetailPass() {
+            if (!webglReady || !worldGroup) return;
+            const makeMat = (color, roughness = 0.9, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+            const seeded = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+            const add = (geo, material, x, y, z, parent = worldGroup) => {
+                const mesh = new THREE.Mesh(geo, material);
+                mesh.position.set(x, y, z);
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                parent.add(mesh);
+                return mesh;
+            };
+            const earth = makeMat(0x66533c);
+            const darkEarth = makeMat(0x3e382f);
+            const stone = makeMat(0x77766d, 0.96);
+            const wood = makeMat(0x574431);
+            const leafMats = [makeMat(0x354b35), makeMat(0x42583a), makeMat(0x596347)];
+            const grassMats = [makeMat(0x647447), makeMat(0x788052), makeMat(0x4d623b)];
+            const rockGeo = new THREE.DodecahedronGeometry(1, 0);
+            const trunkGeo = new THREE.CylinderGeometry(0.7, 1.05, 9, 7);
+            const foliageGeo = new THREE.ConeGeometry(5.2, 12, 7);
+            // Inland country lanes, verges and worn dirt shoulders.
+            const roadMat = makeMat(0x75664e);
+            const road = new THREE.Mesh(new THREE.PlaneGeometry(1900, 42), roadMat);
+            road.rotation.x = -Math.PI / 2;
+            road.position.set(0, 0.24, -285);
+            road.receiveShadow = true;
+            worldGroup.add(road);
+            const roadEdge = makeMat(0x9a896b);
+            [-1, 1].forEach(side => {
+                const verge = new THREE.Mesh(new THREE.PlaneGeometry(1900, 5), roadEdge);
+                verge.rotation.x = -Math.PI / 2;
+                verge.position.set(0, 0.27, -285 + side * 24);
+                worldGroup.add(verge);
+            });
+            // Shallow, irregular shell craters and scattered stone clusters across the open ground.
+            for (let i = 0; i < 105; i++) {
+                const x = (seeded(i + 11) - 0.5) * 2700;
+                const z = -120 + seeded(i + 81) * 420;
+                const radius = 4 + seeded(i + 151) * 10;
+                const ring = add(new THREE.TorusGeometry(radius, 1.1 + seeded(i + 191) * 1.3, 5, 18), earth, x, 0.35, z);
+                ring.rotation.x = Math.PI / 2;
+                ring.scale.set(1.25, 0.8, 1);
+                const centre = add(new THREE.CircleGeometry(radius * 0.76, 16), darkEarth, x, 0.28, z);
+                centre.rotation.x = -Math.PI / 2;
+                for (let k = 0; k < 3; k++) {
+                    const rock = add(rockGeo, stone, x + (seeded(i * 7 + k) - 0.5) * radius * 2.8, 0.65, z + (seeded(i * 13 + k + 4) - 0.5) * radius * 2.8);
+                    rock.scale.set(0.8 + seeded(i + k) * 1.8, 0.45 + seeded(i + k + 3), 0.7 + seeded(i + k + 6) * 1.2);
+                    rock.rotation.set(seeded(i + k + 9), seeded(i + k + 10) * 3, seeded(i + k + 11));
+                }
+            }
+            // Tree belts around the village edge, with varied crowns and trunks.
+            for (let i = 0; i < 76; i++) {
+                const x = -1480 + seeded(i + 301) * 2960;
+                const z = -500 - seeded(i + 401) * 360;
+                const scale = 0.72 + seeded(i + 501) * 0.8;
+                const tree = new THREE.Group();
+                const trunk = new THREE.Mesh(trunkGeo, wood);
+                trunk.position.y = 4.5;
+                trunk.castShadow = true;
+                tree.add(trunk);
+                for (let layer = 0; layer < 3; layer++) {
+                    const crown = new THREE.Mesh(foliageGeo, leafMats[(i + layer) % leafMats.length]);
+                    crown.position.set((seeded(i * 3 + layer) - 0.5) * 2, 9 + layer * 3.2, (seeded(i * 5 + layer) - 0.5) * 2);
+                    crown.scale.set(1.05 - layer * 0.12, 1.0, 1.05 - layer * 0.12);
+                    crown.rotation.y = seeded(i + layer * 17) * Math.PI;
+                    crown.castShadow = true;
+                    tree.add(crown);
+                }
+                tree.position.set(x, 0, z);
+                tree.scale.setScalar(scale);
+                worldGroup.add(tree);
+            }
+            // Hedges, fence fragments and field grass make the ground less like an empty plane.
+            for (let i = 0; i < 170; i++) {
+                const x = (seeded(i + 701) - 0.5) * 2800;
+                const z = -80 - seeded(i + 801) * 540;
+                const clump = new THREE.Group();
+                for (let k = 0; k < 4; k++) {
+                    const blade = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.8 + seeded(i * 9 + k) * 1.6, 5), grassMats[(i + k) % grassMats.length]);
+                    blade.position.set((seeded(i + k + 901) - 0.5) * 1.8, 0.8, (seeded(i + k + 1001) - 0.5) * 1.8);
+                    blade.rotation.z = (seeded(i + k + 1101) - 0.5) * 0.7;
+                    clump.add(blade);
+                }
+                clump.position.set(x, 0, z);
+                worldGroup.add(clump);
+            }
+            // Broken fence lines and timber debris near the inland road.
+            for (let i = 0; i < 34; i++) {
+                const x = -1250 + i * 76;
+                const z = -255 + Math.sin(i * 0.7) * 22;
+                const post = add(new THREE.BoxGeometry(0.65, 2.4, 0.65), wood, x, 1.1, z);
+                post.rotation.z = (seeded(i + 1301) - 0.5) * 0.45;
+                const rail = add(new THREE.BoxGeometry(7 + seeded(i + 1401) * 5, 0.28, 0.28), wood, x + 3, 1.6, z);
+                rail.rotation.y = (seeded(i + 1501) - 0.5) * 0.2;
+            }
+            // Wrecked farm equipment and collapsed masonry provide larger visual landmarks.
+            for (let i = 0; i < 18; i++) {
+                const x = (seeded(i + 1601) - 0.5) * 2400;
+                const z = -340 - seeded(i + 1701) * 280;
+                const wreck = new THREE.Group();
+                const body = new THREE.Mesh(new THREE.BoxGeometry(7 + seeded(i + 1801) * 5, 2.2, 4.5), darkEarth);
+                body.position.y = 1.2;
+                body.rotation.z = (seeded(i + 1901) - 0.5) * 0.3;
+                body.castShadow = true;
+                wreck.add(body);
+                for (let w = -1; w <= 1; w += 2) {
+                    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.55, 10), metalMat);
+                    wheel.rotation.z = Math.PI / 2;
+                    wheel.position.set(w * 3.2, 0.8, 1.9);
+                    wreck.add(wheel);
+                }
+                wreck.position.set(x, 0, z);
+                worldGroup.add(wreck);
+            }
+            // Weathered shoreline stakes and driftwood along the sand.
+            for (let i = 0; i < 95; i++) {
+                const x = (seeded(i + 2101) - 0.5) * 2500;
+                const z = 300 + seeded(i + 2201) * 95;
+                const stake = add(new THREE.CylinderGeometry(0.22, 0.32, 2.8 + seeded(i + 2301) * 2.5, 6), wood, x, 1.5, z);
+                stake.rotation.z = (seeded(i + 2401) - 0.5) * 0.55;
+            }
+        }
+
 
         function buildAircraftMesh(vData) {
             const group = new THREE.Group();
@@ -1329,6 +1491,7 @@
             ufo.add(beam);
             put(ufo, 420, 280, -560);
 
+            buildBeachDetailPass();
             buildWorldLandmarks();
         }
 
