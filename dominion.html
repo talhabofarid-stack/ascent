@@ -84,6 +84,17 @@
             #crosshair { transition: transform 0.08s; }
         #crosshair.hit { transform: translate(-50%, -50%) scale(1.35); }
         #crosshair.hit circle, #crosshair.hit line { stroke: #f87171; }
+        @media (max-width: 640px) {
+            #hud > .flex.justify-between.items-start,
+            #hud > .flex.justify-between.items-end { flex-wrap: wrap; align-items: flex-start; }
+            #hud > .flex.justify-between.items-end > .flex.flex-col.items-center { order: 3; width: 100%; align-items: stretch; }
+            #hud > .flex.justify-between.items-end > .flex.flex-col.items-center > .hud-box { justify-content: center; flex-wrap: wrap; }
+            #radar-canvas { width: 76px; height: 76px; }
+            #mobile-pad { flex-wrap: wrap; gap: 6px; }
+            #mobile-pad > div { flex-wrap: wrap; }
+            #mobile-pad button { min-width: 38px; }
+            #combat-feed { max-width: 110px; }
+        }
     </style>
 </head>
 <body>
@@ -230,6 +241,8 @@
                 <button id="tm-right" class="hud-box active:bg-amber-600 rounded-lg w-11 h-11 font-bold">▶</button>
                 <button id="tm-up" class="hud-box active:bg-amber-600 rounded-lg w-11 h-11 font-bold">▲</button>
                 <button id="tm-down" class="hud-box active:bg-amber-600 rounded-lg w-11 h-11 font-bold">▼</button>
+                <button id="tm-throttle-down" class="hud-box rounded-lg w-10 h-11 text-[10px] font-bold">T−</button>
+                <button id="tm-throttle-up" class="hud-box rounded-lg w-10 h-11 text-[10px] font-bold">T+</button>
             </div>
             <div class="flex gap-1.5">
                 <button id="tm-zoom" class="hud-box bg-sky-950/80 border-sky-400 rounded-lg px-2.5 h-11 text-[10px] font-bold">ZOOM / RKT</button>
@@ -652,7 +665,8 @@
             if (window.THREE) {
                 renderer = new THREE.WebGLRenderer({ canvas: canvas3D, antialias: true, powerPreference: 'high-performance' });
                 renderer.setSize(window.innerWidth, window.innerHeight);
-                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+                renderer.outputEncoding = THREE.sRGBEncoding;
                 renderer.shadowMap.enabled = true;
                 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
                 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -669,7 +683,10 @@
                 dirLight.castShadow = true;
                 dirLight.shadow.mapSize.width = 2048;
                 dirLight.shadow.mapSize.height = 2048;
-                const d = 450;
+                dirLight.shadow.camera.near = 10;
+                dirLight.shadow.camera.far = 2600;
+                dirLight.shadow.bias = -0.00018;
+                const d = 720;
                 dirLight.shadow.camera.left = -d;
                 dirLight.shadow.camera.right = d;
                 dirLight.shadow.camera.top = d;
@@ -718,7 +735,11 @@
             screenX: window.innerWidth / 2,
             screenY: window.innerHeight / 2,
             leftDown: false,
-            rightDown: false
+            rightDown: false,
+            flightDX: 0,
+            flightDY: 0,
+            lastX: null,
+            lastY: null
         };
 
         // ========================================================
@@ -1462,22 +1483,40 @@
             c._hitTimer = setTimeout(() => c.classList.remove('hit'), 140);
         }
 
-        // Light aim assist: pulls a shot toward the closest target inside a small cone, with lead.
+        const aimRaycaster = new THREE.Raycaster();
+        function cursorAimDirection(origin) {
+            if (!camera) return new THREE.Vector3(0, 0, -1).applyEuler(player.rot).normalize();
+            aimRaycaster.setFromCamera(new THREE.Vector2(mouse.ndcX, -mouse.ndcY), camera);
+            const aimPoint = aimRaycaster.ray.origin.clone().addScaledVector(aimRaycaster.ray.direction, 1600);
+            return aimPoint.sub(origin).normalize();
+        }
+
+        // Small in-game assist: it only nudges a shot when a target is already close to the sight line.
         function aimAssist(origin, dir, speed) {
-            let best = null;
-            let bestAngle = 0.22;
+            let bestAngle = 0.105, bestPredicted = null;
             enemies.forEach(e => {
-                const v = e.pos.clone().sub(origin);
-                const d = v.length();
-                if (d < 1 || d > 480) return;
-                const ang = dir.angleTo(v.clone().normalize());
-                if (ang < bestAngle) { bestAngle = ang; best = e; }
+                const distance = e.pos.distanceTo(origin);
+                if (distance < 1 || distance > 620) return;
+                const flightTime = distance / Math.max(1, speed);
+                const predicted = e.pos.clone().addScaledVector(e.vel || new THREE.Vector3(), flightTime * 0.8);
+                const angle = dir.angleTo(predicted.clone().sub(origin).normalize());
+                if (angle < bestAngle) { bestAngle = angle; bestPredicted = predicted; }
             });
-            if (!best) return dir;
-            const t = best.pos.distanceTo(origin) / speed;
-            const predicted = best.pos.clone().addScaledVector(best.vel || new THREE.Vector3(), t);
-            const desired = predicted.sub(origin).normalize();
-            return dir.clone().lerp(desired, 0.6).normalize();
+            if (!bestPredicted) return dir.clone().normalize();
+            const strength = THREE.MathUtils.clamp((0.105 - bestAngle) / 0.105, 0, 1) * 0.18;
+            return dir.clone().lerp(bestPredicted.sub(origin).normalize(), strength).normalize();
+        }
+
+        function angleDelta(from, to) {
+            return Math.atan2(Math.sin(to - from), Math.cos(to - from));
+        }
+
+        function distanceToSegment(point, start, end) {
+            const segment = end.clone().sub(start);
+            const lengthSq = segment.lengthSq();
+            if (lengthSq < 1e-8) return point.distanceTo(start);
+            const t = THREE.MathUtils.clamp(point.clone().sub(start).dot(segment) / lengthSq, 0, 1);
+            return point.distanceTo(start.clone().addScaledVector(segment, t));
         }
 
         function shootPrimary() {
@@ -1595,8 +1634,9 @@
                     if (keys['KeyA'] || keys['ArrowLeft']) player.rot.y += dt * 2.4;
                     if (keys['KeyD'] || keys['ArrowRight']) player.rot.y -= dt * 2.4;
                 }
-                player.turretYaw = player.rot.y - mouse.ndcX * Math.PI * 0.7;
-                player.turretPitch = THREE.MathUtils.clamp(mouse.ndcY * 0.45, -0.35, 0.45);
+                const infantryAim = cursorAimDirection(player.pos.clone().add(new THREE.Vector3(0, 1.9, 0)));
+                player.turretYaw = Math.atan2(-infantryAim.x, -infantryAim.z);
+                player.turretPitch = THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(infantryAim.y, -0.85, 0.85)), -0.48, 0.58);
 
                 const fwd = new THREE.Vector3(-Math.sin(player.rot.y), 0, -Math.cos(player.rot.y));
                 const moveVec = new THREE.Vector3().addScaledVector(fwd, drive);
@@ -1642,8 +1682,9 @@
                 if (Math.abs(nextPos.x) < 920 && Math.abs(nextPos.z) < 920) {
                     player.pos.copy(nextPos);
                 }
-                player.turretYaw = player.rot.y - mouse.ndcX * Math.PI * 1.1;
-                player.turretPitch = THREE.MathUtils.clamp(-mouse.ndcY * 0.24, -0.08, 0.24);
+                const tankAim = cursorAimDirection(player.pos.clone().add(new THREE.Vector3(0, 2.2, 0)));
+                player.turretYaw = Math.atan2(-tankAim.x, -tankAim.z);
+                player.turretPitch = THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(tankAim.y, -0.85, 0.85)), -0.16, 0.42);
                 if (player.barrelRecoil > 0) player.barrelRecoil = Math.max(0, player.barrelRecoil - dt * 2.5);
 
                 playerMesh.position.copy(player.pos);
@@ -1670,59 +1711,95 @@
                 }
                 camera.updateProjectionMatrix();
             } else {
-                if (keys['KeyW'] || keys['ShiftLeft']) player.throttle = Math.min(1.12, player.throttle + dt * 0.55);
-                if (keys['KeyS'] || keys['ControlLeft']) player.throttle = Math.max(0.35, player.throttle - dt * 0.55);
-                player.speed += ((vData.cruise || vData.maxSpeed / 3.6) * player.throttle - player.speed) * dt * 2.4;
+                if (keys['KeyW'] || keys['ShiftLeft']) player.throttle = Math.min(1.15, player.throttle + dt * 0.42);
+                if (keys['KeyS'] || keys['ControlLeft']) player.throttle = Math.max(0.32, player.throttle - dt * 0.48);
+                const cruiseSpeed = vData.cruise || vData.maxSpeed / 3.6;
+                player.speed += (cruiseSpeed * player.throttle - player.speed) * Math.min(1, dt * 1.35);
                 sfx.setPitch(player.throttle, vData.engineType);
 
-                player.rot.x = THREE.MathUtils.clamp(player.rot.x - mouse.ndcY * vData.turnSpeed * 1.15 * dt, -1.2, 1.2);
-                player.rot.y -= mouse.ndcX * vData.turnSpeed * 1.1 * dt;
-                let targetRoll = THREE.MathUtils.clamp(-mouse.ndcX * 1.2, -1.2, 1.2);
-                if (keys['KeyA'] || keys['ArrowLeft']) targetRoll = 1.2;
-                if (keys['KeyD'] || keys['ArrowRight']) targetRoll = -1.2;
-                player.rot.z += (targetRoll - player.rot.z) * Math.min(1, dt * 5.5);
+                // Mouse movement is input delta, not screen position; the aircraft keeps its heading when the mouse stops.
+                const mouseDX = THREE.MathUtils.clamp(mouse.flightDX, -90, 90);
+                const mouseDY = THREE.MathUtils.clamp(mouse.flightDY, -90, 90);
+                mouse.flightDX = 0; mouse.flightDY = 0;
+                const pitchKeys = (keys['ArrowUp'] ? 0.82 : 0) - (keys['ArrowDown'] ? 0.82 : 0);
+                player.rot.x = THREE.MathUtils.clamp(player.rot.x - mouseDY * 0.0032 + pitchKeys * dt, -0.78, 0.78);
 
-                const forward = new THREE.Vector3(0, 0, -1).applyEuler(player.rot);
+                let keyRoll = 0;
+                if (keys['KeyA'] || keys['ArrowLeft']) keyRoll += 0.88;
+                if (keys['KeyD'] || keys['ArrowRight']) keyRoll -= 0.88;
+                player.rot.z += (keyRoll - player.rot.z) * Math.min(1, dt * 2.8);
+                player.rot.z = THREE.MathUtils.clamp(player.rot.z - mouseDX * 0.0035, -0.95, 0.95);
+                player.rot.y += Math.sin(player.rot.z) * dt * 0.92 * Math.min(1.2, player.speed / 110);
+
+                const forward = new THREE.Vector3(0, 0, -1).applyEuler(player.rot).normalize();
                 player.pos.addScaledVector(forward, player.speed * dt);
-                if (player.pos.y < 12) {
-                    player.pos.y = 12;
-                    player.rot.x = Math.max(0.15, player.rot.x);
-                }
+                player.pos.y = THREE.MathUtils.clamp(player.pos.y, 18, 1050);
+                player.pos.x = THREE.MathUtils.clamp(player.pos.x, -2750, 2750);
+                player.pos.z = THREE.MathUtils.clamp(player.pos.z, -2750, 2750);
                 playerMesh.position.copy(player.pos);
                 playerMesh.rotation.copy(player.rot);
-                if (playerProp) playerProp.rotation.z += dt * 48;
+                if (playerProp) playerProp.rotation.z += dt * (vData.engineType === 'jet' ? 0 : 48);
 
-                const camOffset = new THREE.Vector3(0, 4.8, 18.5).applyEuler(new THREE.Euler(player.rot.x * 0.45, player.rot.y, 0, 'YXZ'));
-                camera.position.lerp(player.pos.clone().add(camOffset), 1 - Math.exp(-dt * 12));
-                camera.lookAt(player.pos.clone().addScaledVector(forward, 60));
+                const camOffset = new THREE.Vector3(0, 5.2, 20.5).applyEuler(new THREE.Euler(player.rot.x * 0.35, player.rot.y, 0, 'YXZ'));
+                camera.position.lerp(player.pos.clone().add(camOffset), 1 - Math.exp(-dt * 5.5));
+                camera.lookAt(player.pos.clone().addScaledVector(forward, 82));
+                camera.fov += ((58 + Math.min(12, player.speed * 0.035)) - camera.fov) * Math.min(1, dt * 2.2);
+                camera.updateProjectionMatrix();
             }
 
-            // Step Enemies
+            // Enemies choose the closest active opponent instead of all blindly chasing the player.
             for (let i = enemies.length - 1; i >= 0; i--) {
                 const e = enemies[i];
-                const toPlayer = player.pos.clone().sub(e.pos);
-                const dist = toPlayer.length();
                 if (e.prop) e.prop.rotation.z += dt * 42;
-                const desiredYaw = Math.atan2(-toPlayer.x, -toPlayer.z);
-                e.rot.y += Math.sin(desiredYaw - e.rot.y) * dt * 3.2;
-                if (dist > 45) {
-                    const fwd = new THREE.Vector3(0, 0, -1).applyEuler(e.rot);
-                    e.vel.copy(fwd).multiplyScalar(e.speed);
-                    e.pos.addScaledVector(e.vel, dt);
+                let target = { pos: player.pos, isPlayer: true };
+                let targetDistance = e.pos.distanceTo(player.pos);
+                for (const ally of allies) {
+                    const d = e.pos.distanceTo(ally.pos);
+                    if (ally.hp > 0 && d < targetDistance) {
+                        target = { pos: ally.pos, isPlayer: false };
+                        targetDistance = d;
+                    }
                 }
+                const targetPos = target.pos.clone().add(new THREE.Vector3(0, target.isPlayer ? 2 : 1.5, 0));
+                const toTarget = targetPos.clone().sub(e.pos);
+                const horizontalDistance = Math.hypot(toTarget.x, toTarget.z);
+                const desiredYaw = Math.atan2(-toTarget.x, -toTarget.z);
+                e.rot.y += angleDelta(e.rot.y, desiredYaw) * Math.min(1, dt * (e.category === 'air' ? 1.9 : 3.4));
+
+                if (e.category === 'air') {
+                    const desiredAltitude = target.isPlayer && gameState.mode === 'air' ? THREE.MathUtils.clamp(player.pos.y, 100, 280) : 175;
+                    const pitchToAltitude = Math.atan2(desiredAltitude - e.pos.y, Math.max(100, horizontalDistance));
+                    e.rot.x += (THREE.MathUtils.clamp(pitchToAltitude, -0.22, 0.22) - e.rot.x) * Math.min(1, dt * 1.8);
+                    const flightDir = new THREE.Vector3(0, 0, -1).applyEuler(e.rot).normalize();
+                    e.vel.copy(flightDir).multiplyScalar(e.speed);
+                    e.pos.addScaledVector(e.vel, dt);
+                    e.pos.y = THREE.MathUtils.clamp(e.pos.y, 85, 320);
+                } else {
+                    const preferredRange = e.category === 'tank' ? 105 : 25;
+                    const fwd = new THREE.Vector3(0, 0, -1).applyEuler(e.rot);
+                    if (horizontalDistance > preferredRange + 7) {
+                        e.vel.copy(fwd).multiplyScalar(e.speed);
+                        e.pos.addScaledVector(e.vel, dt);
+                    } else if (horizontalDistance < preferredRange * 0.62) {
+                        e.vel.copy(fwd).multiplyScalar(-e.speed * 0.45);
+                        e.pos.addScaledVector(e.vel, dt);
+                    } else e.vel.set(0, 0, 0);
+                    e.pos.x = THREE.MathUtils.clamp(e.pos.x, -2700, 2700);
+                    e.pos.z = THREE.MathUtils.clamp(e.pos.z, -2700, 2700);
+                }
+                if (e.turret) e.turret.rotation.y = angleDelta(e.rot.y, desiredYaw);
                 e.mesh.rotation.copy(e.rot);
                 e.fireTimer -= dt;
-                if (e.fireTimer <= 0 && dist < 480) {
-                    e.fireTimer = 2.4 + Math.random() * 1.5;
-                    let aim = toPlayer;
-                    let nearAlly = null;
-                    let nearD = Math.min(dist, 90);
-                    for (const a of allies) {
-                        const d = a.pos.distanceTo(e.pos);
-                        if (d < nearD) { nearD = d; nearAlly = a; }
+                const range = e.category === 'air' ? 620 : e.category === 'tank' ? 540 : 260;
+                if (e.fireTimer <= 0 && targetDistance < range) {
+                    e.fireTimer = e.category === 'air' ? 2.0 + Math.random() * 1.0 : 1.8 + Math.random() * 1.1;
+                    const predictedTarget = targetPos.clone();
+                    if (target.isPlayer && player.speed > 0) {
+                        const playerVelocity = new THREE.Vector3(0, 0, -1).applyEuler(player.rot).multiplyScalar(player.speed);
+                        predictedTarget.addScaledVector(playerVelocity, 0.18);
                     }
-                    if (nearAlly) aim = nearAlly.pos.clone().add(new THREE.Vector3(0, 1.5, 0)).sub(e.pos);
-                    fireProjectile(e.pos.clone().add(new THREE.Vector3(0, 2, 0)), aim.normalize(), 240, 12, 30, false, 'enemy');
+                    const muzzle = e.pos.clone().add(new THREE.Vector3(0, e.category === 'air' ? 0 : 2, 0));
+                    fireProjectile(muzzle, predictedTarget.sub(muzzle).normalize(), e.category === 'air' ? 270 : 235, 10, 26, false, 'enemy');
                 }
             }
 
@@ -1742,27 +1819,27 @@
             }
             for (let i = allies.length - 1; i >= 0; i--) {
                 const a = allies[i];
-                let target = null;
-                let best = 260;
+                let target = null, best = 270;
                 for (const e of enemies) {
                     const d = e.pos.distanceTo(a.pos);
                     if (d < best) { best = d; target = e; }
                 }
                 if (target) {
-                    const dx = target.pos.x - a.pos.x;
-                    const dz = target.pos.z - a.pos.z;
-                    a.mesh.rotation.y = Math.atan2(-dx, -dz);
-                    if (best > 90) a.pos.addScaledVector(new THREE.Vector3(dx, 0, dz).normalize(), 6 * dt);
+                    const dx = target.pos.x - a.pos.x, dz = target.pos.z - a.pos.z;
+                    const desiredYaw = Math.atan2(-dx, -dz);
+                    a.mesh.rotation.y += angleDelta(a.mesh.rotation.y, desiredYaw) * Math.min(1, dt * 4.5);
+                    if (best > 58) a.pos.addScaledVector(new THREE.Vector3(dx, 0, dz).normalize(), 6.8 * dt);
+                    else if (best < 19) a.pos.add(new THREE.Vector3(-dx, 0, -dz).normalize().multiplyScalar(2.2 * dt));
                     a.fireTimer -= dt;
-                    if (a.fireTimer <= 0) {
-                        a.fireTimer = 0.9 + Math.random() * 0.5;
+                    if (a.fireTimer <= 0 && best < 255) {
+                        a.fireTimer = 0.72 + Math.random() * 0.42;
                         const from = a.pos.clone().add(new THREE.Vector3(0, 1.9, 0));
-                        const dir = target.pos.clone().add(new THREE.Vector3(0, 1.5, 0)).sub(from).normalize();
-                        fireProjectile(from, dir, 300, 9, 24, true, 'ally');
+                        const predicted = target.pos.clone().add(new THREE.Vector3(0, 1.5, 0));
+                        fireProjectile(from, predicted.sub(from).normalize(), 315, 10, 25, true, 'ally');
                     }
                 } else {
-                    a.mesh.rotation.y = 0;
-                    if (a.pos.z > 230) a.pos.z -= 7 * dt;
+                    a.mesh.rotation.y += angleDelta(a.mesh.rotation.y, 0) * Math.min(1, dt * 2);
+                    if (a.pos.z > 230) a.pos.z -= 7.5 * dt;
                 }
             }
 
@@ -1770,12 +1847,13 @@
             for (let i = projectiles.length - 1; i >= 0; i--) {
                 const p = projectiles[i];
                 p.life -= dt;
+                const previousPosition = p.pos.clone();
                 p.pos.addScaledVector(p.vel, dt);
                 let remove = false;
                 if (p.isPlayer) {
                     for (let j = enemies.length - 1; j >= 0; j--) {
                         const e = enemies[j];
-                        if (p.pos.distanceTo(e.pos) < (e.category === 'air' ? 14 : 8.5)) {
+                        if (distanceToSegment(e.pos, previousPosition, p.pos) < (e.category === 'air' ? 16 : e.category === 'tank' ? 11 : 8.5)) {
                             remove = true;
                             gameState.hits++;
                             flashHitMarker();
@@ -1802,7 +1880,7 @@
                 } else {
                     for (let j = allies.length - 1; j >= 0; j--) {
                         const a = allies[j];
-                        if (p.pos.distanceTo(a.pos.clone().add(new THREE.Vector3(0, 1.2, 0))) < 2.2) {
+                        if (distanceToSegment(a.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), previousPosition, p.pos) < 3.0) {
                             remove = true;
                             a.hp -= p.damage;
                             spawnExplosion(p.pos, 0.5);
@@ -1813,7 +1891,7 @@
                             break;
                         }
                     }
-                    if (!remove && p.pos.distanceTo(player.pos) < 4.5) {
+                    if (!remove && distanceToSegment(player.pos.clone().add(new THREE.Vector3(0, 1.4, 0)), previousPosition, p.pos) < 5.2) {
                         remove = true;
                         damagePlayer(p.damage);
                     }
@@ -1847,6 +1925,31 @@
             document.getElementById('hud-sl').textContent = gameState.sessionSL.toLocaleString('nl-NL');
             document.getElementById('hud-rp').textContent = gameState.sessionRP.toLocaleString('nl-NL');
             document.getElementById('bar-enemy-tickets').style.width = `${gameState.enemyTickets}%`;
+            const allyBar = document.getElementById('bar-ally-tickets');
+            if (allyBar) allyBar.style.width = `${Math.max(0, Math.min(100, allies.length / 14 * 100))}%`;
+            const radar = document.getElementById('radar-canvas');
+            if (radar) {
+                const rctx = radar.getContext('2d'), rw = radar.width, rh = radar.height, cx = rw / 2, cy = rh / 2;
+                rctx.clearRect(0, 0, rw, rh);
+                rctx.fillStyle = '#07111b'; rctx.fillRect(0, 0, rw, rh);
+                rctx.strokeStyle = 'rgba(148,163,184,.24)'; rctx.lineWidth = 1;
+                [16, 32, 48].forEach(radius => { rctx.beginPath(); rctx.arc(cx, cy, radius, 0, Math.PI * 2); rctx.stroke(); });
+                rctx.beginPath(); rctx.moveTo(cx, 4); rctx.lineTo(cx, rh - 4); rctx.moveTo(4, cy); rctx.lineTo(rw - 4, cy); rctx.stroke();
+                const scale = 0.052, cos = Math.cos(player.rot.y), sin = Math.sin(player.rot.y);
+                const plot = (obj, color, size, square) => {
+                    const dx = obj.pos.x - player.pos.x, dz = obj.pos.z - player.pos.z;
+                    const x = dx * cos - dz * sin, z = dx * sin + dz * cos;
+                    const px = cx + x * scale, py = cy + z * scale;
+                    if (Math.hypot(px - cx, py - cy) > 49) return;
+                    rctx.fillStyle = color;
+                    if (square) rctx.fillRect(px - size / 2, py - size / 2, size, size);
+                    else { rctx.beginPath(); rctx.arc(px, py, size / 2, 0, Math.PI * 2); rctx.fill(); }
+                };
+                enemies.forEach(e => plot(e, e.category === 'air' ? '#e5c46b' : '#c084fc', e.category === 'tank' ? 5 : 4, e.category === 'tank'));
+                allies.forEach(a => plot(a, '#60b8ed', 4, false));
+                rctx.save(); rctx.translate(cx, cy);
+                rctx.fillStyle = '#f5d38a'; rctx.beginPath(); rctx.moveTo(0, -8); rctx.lineTo(5.5, 6); rctx.lineTo(0, 3); rctx.lineTo(-5.5, 6); rctx.closePath(); rctx.fill(); rctx.restore();
+            }
             const hpPct = Math.round((player.hp / player.maxHp) * 100);
             const hpBar = document.getElementById('hud-hp-bar');
             hpBar.style.width = `${hpPct}%`;
@@ -1854,6 +1957,16 @@
             document.getElementById('hud-spd').textContent = `${Math.round(Math.abs(player.speed) * 2.5)} km/u`;
             document.getElementById('hud-alt').textContent = `${Math.round(player.pos.y)} m`;
             document.getElementById('hud-thr').textContent = `${Math.round(player.throttle * 100)}%`;
+            const controlsTip = document.getElementById('hud-controls-tip');
+            if (controlsTip) controlsTip.textContent = gameState.mode === 'air'
+                ? 'W / Shift: Throttle up • S / Ctrl: Throttle down • Mouse: Pitch + bank • A/D: Bank • ↑/↓: Pitch • Click: Fire • E: Rockets • B: Bombs'
+                : 'WASD: Move • Mouse: Aim • Click/Space: Fire • E: Secondary • R: Repair • T: Briefing';
+            const throttleUpButton = document.getElementById('tm-throttle-up');
+            const throttleDownButton = document.getElementById('tm-throttle-down');
+            if (throttleUpButton) throttleUpButton.style.display = gameState.mode === 'air' ? '' : 'none';
+            if (throttleDownButton) throttleDownButton.style.display = gameState.mode === 'air' ? '' : 'none';
+            const mobileAction = document.getElementById('tm-zoom');
+            if (mobileAction) mobileAction.textContent = gameState.mode === 'air' ? 'ROCKET' : gameState.mode === 'tank' ? 'ZOOM' : 'ACTION';
         }
 
         // ========================================================
@@ -1866,30 +1979,62 @@
 
             oCtx.clearRect(0, 0, w, h);
 
+            if (webglReady && gameState.phase !== 'battle') return;
             if (gameState.phase === 'battle' && webglReady && camera) {
                 enemies.forEach(e => {
-                    const v = e.pos.clone().add(new THREE.Vector3(0, 4, 0)).project(camera);
-                    if (v.z < 1) {
+                    const lift = e.category === 'air' ? 5 : e.category === 'tank' ? 3.2 : 2.8;
+                    const v = e.pos.clone().add(new THREE.Vector3(0, lift, 0)).project(camera);
+                    if (v.z > -1 && v.z < 1 && Math.abs(v.x) < 1.08 && Math.abs(v.y) < 1.08) {
                         const sx = (v.x * 0.5 + 0.5) * w;
                         const sy = (-v.y * 0.5 + 0.5) * h;
-                        oCtx.strokeStyle = '#a855f7';
+                        const box = THREE.MathUtils.clamp(1050 / Math.max(30, camera.position.distanceTo(e.pos)) * 20, 13, 38);
+                        const left = sx - box, top = sy - box * 0.62;
+                        oCtx.strokeStyle = '#e8b65b';
                         oCtx.lineWidth = 2;
-                        oCtx.strokeRect(sx - 9, sy - 9, 18, 18);
-                        oCtx.fillStyle = '#e9d5ff';
-                        oCtx.font = 'bold 11px "Chakra Petch", sans-serif';
+                        oCtx.strokeRect(left, top, box * 2, box * 1.24);
+                        oCtx.fillStyle = '#f4e8cc';
+                        oCtx.font = '600 11px "Chakra Petch", sans-serif';
                         oCtx.textAlign = 'center';
-                        oCtx.fillText(e.name, sx, sy - 14);
+                        oCtx.fillText(e.name.replace('Xeno ', ''), sx, top - 7);
+                        oCtx.fillStyle = 'rgba(10,15,20,.82)';
+                        oCtx.fillRect(sx - box, top + box * 1.24 + 3, box * 2, 4);
+                        oCtx.fillStyle = '#91c58b';
+                        oCtx.fillRect(sx - box, top + box * 1.24 + 3, box * 2 * THREE.MathUtils.clamp(e.hp / e.maxHp, 0, 1), 4);
                     }
                 });
-                oCtx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
-                oCtx.lineWidth = 1.8;
-                oCtx.beginPath();
-                oCtx.arc(mouse.screenX, mouse.screenY, 20, 0, Math.PI * 2);
-                oCtx.stroke();
+                if (gameState.mode === 'air') {
+                    const cx = w / 2, cy = h / 2;
+                    oCtx.save();
+                    oCtx.translate(cx, cy);
+                    oCtx.rotate(-player.rot.z);
+                    const pitchOffset = THREE.MathUtils.clamp(player.rot.x * 105, -105, 105);
+                    oCtx.strokeStyle = 'rgba(232,239,226,.58)';
+                    oCtx.fillStyle = 'rgba(245,239,220,.82)';
+                    oCtx.lineWidth = 1.4;
+                    oCtx.font = '10px "JetBrains Mono", monospace';
+                    oCtx.textAlign = 'center';
+                    for (let mark = -2; mark <= 2; mark++) {
+                        if (mark === 0) continue;
+                        const y = pitchOffset + mark * 34;
+                        oCtx.beginPath();
+                        oCtx.moveTo(-30, y); oCtx.lineTo(-10, y);
+                        oCtx.moveTo(10, y); oCtx.lineTo(30, y);
+                        oCtx.stroke();
+                        oCtx.fillText(String(Math.abs(mark) * 10) + '°', 0, y - 4);
+                    }
+                    oCtx.restore();
+                    const heading = ((Math.round(player.rot.y * 180 / Math.PI) % 360) + 360) % 360;
+                    oCtx.fillStyle = 'rgba(7,15,22,.72)';
+                    oCtx.fillRect(cx - 42, 42, 84, 20);
+                    oCtx.fillStyle = '#f4e8cc';
+                    oCtx.font = 'bold 11px "JetBrains Mono", monospace';
+                    oCtx.textAlign = 'center';
+                    oCtx.fillText('HDG ' + String(heading).padStart(3, '0') + '°', cx, 56);
+                }
                 return;
             }
 
-            // Full Live 2D D-Day Mensen vs. Aliens Scene (when WebGL is unavailable or in background)
+            // 2D fallback scene is used only when WebGL is unavailable.
             const skyGrad = oCtx.createLinearGradient(0, 0, 0, h * 0.55);
             skyGrad.addColorStop(0, '#38bdf8');
             skyGrad.addColorStop(1, '#bae6fd');
@@ -2009,6 +2154,8 @@
             gameState.reloadTimer = 0;
             gameState.gunnerZoom = false;
             gameState.repairing = false;
+            mouse.flightDX = 0; mouse.flightDY = 0;
+            mouse.lastX = null; mouse.lastY = null;
             player.hp = vData.hp;
             player.maxHp = vData.hp;
 
@@ -2054,7 +2201,10 @@
 
             selectAmmo(1);
             document.getElementById('hangar-overlay').classList.add('hidden');
-            document.getElementById('crosshair').style.display = gameState.mode === 'tank' ? 'none' : '';
+            const reticle = document.getElementById('crosshair');
+            reticle.style.display = '';
+            reticle.style.left = gameState.mode === 'air' ? '50%' : `${mouse.screenX}px`;
+            reticle.style.top = gameState.mode === 'air' ? '50%' : `${mouse.screenY}px`;
             document.getElementById('result-modal').classList.add('hidden');
             document.getElementById('hud').classList.remove('hidden');
             showFeedBanner('⚔️ D-DAY: HUMANS VS. ALIENS BEGINS! Supreme Commander Talha Bofarid leads the assault.', 'text-amber-300');
@@ -2108,10 +2258,20 @@
 
         window.addEventListener('resize', handleResize);
         window.addEventListener('mousemove', e => {
+            const dx = mouse.lastX === null ? 0 : e.clientX - mouse.lastX;
+            const dy = mouse.lastY === null ? 0 : e.clientY - mouse.lastY;
+            mouse.lastX = e.clientX; mouse.lastY = e.clientY;
+            if (gameState.phase === 'battle' && gameState.mode === 'air') {
+                mouse.flightDX += dx; mouse.flightDY += dy;
+            }
             mouse.screenX = e.clientX;
             mouse.screenY = e.clientY;
             mouse.ndcX = (e.clientX / window.innerWidth) * 2 - 1;
             mouse.ndcY = (e.clientY / window.innerHeight) * 2 - 1;
+            if (gameState.phase === 'battle' && gameState.mode !== 'air') {
+                const reticle = document.getElementById('crosshair');
+                reticle.style.left = `${e.clientX}px`; reticle.style.top = `${e.clientY}px`;
+            }
         });
         window.addEventListener('mousedown', e => {
             if (e.target.closest('button')) return;
@@ -2142,6 +2302,7 @@
             }
         });
         window.addEventListener('keyup', e => { keys[e.code] = false; });
+        window.addEventListener('blur', () => { Object.keys(keys).forEach(k => keys[k] = false); mouse.leftDown = false; mouse.rightDown = false; mouse.flightDX = 0; mouse.flightDY = 0; });
 
         document.getElementById('mode-inf-btn').addEventListener('click', () => setHangarMode('inf'));
         document.getElementById('mode-tank-btn').addEventListener('click', () => setHangarMode('tank'));
@@ -2166,15 +2327,21 @@
         const bindTouch = (id, code) => {
             const el = document.getElementById(id);
             if (!el) return;
-            el.addEventListener('touchstart', e => { e.preventDefault(); keys[code] = true; });
-            el.addEventListener('touchend', e => { e.preventDefault(); keys[code] = false; });
+            const activeCode = () => gameState.mode === 'air' && id === 'tm-up' ? 'ArrowUp' : gameState.mode === 'air' && id === 'tm-down' ? 'ArrowDown' : code;
+            el.addEventListener('pointerdown', e => { e.preventDefault(); el._activeCode = activeCode(); keys[el._activeCode] = true; if (el.setPointerCapture) el.setPointerCapture(e.pointerId); });
+            const release = e => { e.preventDefault(); if (el._activeCode) keys[el._activeCode] = false; el._activeCode = null; };
+            el.addEventListener('pointerup', release);
+            el.addEventListener('pointercancel', release);
+            el.addEventListener('lostpointercapture', release);
         };
         bindTouch('tm-left', 'KeyA');
         bindTouch('tm-right', 'KeyD');
         bindTouch('tm-up', 'KeyW');
         bindTouch('tm-down', 'KeyS');
+        bindTouch('tm-throttle-up', 'ShiftLeft');
+        bindTouch('tm-throttle-down', 'ControlLeft');
         bindTouch('tm-fire', 'Space');
-        document.getElementById('tm-zoom').addEventListener('touchstart', e => {
+        document.getElementById('tm-zoom').addEventListener('pointerdown', e => {
             e.preventDefault();
             if (gameState.mode === 'air') shootRocket();
             else gameState.gunnerZoom = !gameState.gunnerZoom;
@@ -2198,7 +2365,7 @@
             if (webglReady && renderer && scene && camera) {
                 renderer.render(scene, camera);
             }
-            if (!webglReady) drawFallbackLiveCanvas(nowMs / 1000);
+            drawFallbackLiveCanvas(nowMs / 1000);
         }
 
         handleResize();
