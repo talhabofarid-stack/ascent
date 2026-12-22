@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#070b18">
+<meta name="description" content="Break the orbital grid. Catch upgrades. Keep your station alive in Orbit Breaker on ASCENT.">
+<title>Orbit Breaker · ASCENT</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="shared.css">
+<style>
+:root{color-scheme:dark;--cyan:#76f0e2;--pink:#ff6e91;--gold:#ffd27b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#20365e 0,#0a1429 48%,#050813 100%);color:#eff7ff;font-family:var(--font,system-ui,sans-serif)}
+.shell{width:min(1080px,calc(100% - 28px));margin:auto;padding:20px 0 38px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff20;padding-bottom:15px}.brand{font-size:13px;font-weight:1000;letter-spacing:.2em}.brand em{font-style:normal;color:var(--pink)}.back{font-size:10px;font-weight:900;letter-spacing:.14em;color:#a8bed8;text-decoration:none}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;padding:26px 0 17px}.eyebrow{font-size:9px;font-weight:950;letter-spacing:.22em;color:var(--cyan)}h1{font-size:clamp(38px,6vw,65px);letter-spacing:-.075em;line-height:.9;margin:10px 0 8px}h1 em{font-style:normal;color:var(--pink)}.hero p{margin:0;color:#aebfd7;font-size:12px;line-height:1.5}.best{border:1px solid #75eee44a;background:#10213b;padding:12px 17px;min-width:125px}.best small{display:block;color:#9eb2cc;font-size:8px;letter-spacing:.16em;font-weight:900}.best strong{font-size:28px;letter-spacing:-.06em}
+.frame{border:1px solid #365273;background:#071326;box-shadow:0 25px 80px #0008;overflow:hidden;position:relative}.hud{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#0c1a30;border-bottom:1px solid #ffffff16}.stat small{display:block;font-size:8px;letter-spacing:.16em;color:#8da7c3;font-weight:900}.stat strong{font-size:17px;font-variant-numeric:tabular-nums}.status{font-size:9px;letter-spacing:.13em;color:var(--cyan);font-weight:900}.canvas-wrap{position:relative;background:#050b19}.canvas-wrap canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:none}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#030817b8;backdrop-filter:blur(5px);padding:18px;text-align:center}.overlay.hidden{display:none}.dialog{width:min(440px,100%);padding:25px;border:1px solid #8ceee64a;background:linear-gradient(145deg,#132642f5,#0a1429f5);box-shadow:0 20px 70px #0008}.dialog h2{font-size:30px;letter-spacing:-.06em;margin:0 0 9px}.dialog p{color:#b4c6dc;font-size:12px;line-height:1.55}.primary,.secondary{border:0;padding:13px 17px;font-size:9px;font-weight:950;letter-spacing:.14em;cursor:pointer}.primary{background:var(--pink);color:white}.secondary{background:#1b304a;border:1px solid #52708e;color:#edf6ff}.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:18px}.help{padding:12px 15px;color:#91a9c5;font-size:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.touch{display:none;gap:8px;padding:10px;background:#0a172b;border-top:1px solid #ffffff18}.touch button{flex:1;min-height:43px;background:#172b46;border:1px solid #4b6a8a;color:white;font-weight:900;font-size:11px;touch-action:none}
+@media(max-width:620px){.hero{align-items:center}.hero p{max-width:260px}.best{min-width:100px;padding:10px}.hud{padding:9px}.stat strong{font-size:14px}.status{display:none}.touch{display:flex}.help{font-size:9px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top"><div class="brand">ASCENT <em>✦</em> ARCADE</div><a class="back" href="index.html">← BACK TO ASCENT</a></header>
+<section class="hero"><div><div class="eyebrow">ARCADE / SKILL RUN</div><h1>ORBIT <em>BREAKER.</em></h1><p>Clear the orbital grid. Catch upgrades. Don't let the core fall.</p></div><div class="best"><small>PERSONAL BEST</small><strong id="best">00000</strong></div></section>
+<section class="frame" aria-label="Orbit Breaker game">
+<div class="hud"><div class="stat"><small>SCORE</small><strong id="score">00000</strong></div><div class="stat"><small>SECTOR</small><strong id="level">01</strong></div><div class="stat"><small>SHIELDS</small><strong id="lives">◆ ◆ ◆</strong></div><div class="status" id="status">READY</div></div>
+<div class="canvas-wrap"><canvas id="game" width="960" height="540" aria-label="Breakout game area"></canvas>
+<div class="overlay" id="overlay"><div class="dialog"><div class="eyebrow">ORBITAL DEFENCE SYSTEM</div><h2 id="title">READY TO BREAK?</h2><p id="message">Move with A / D or the arrow keys. On mobile, use the controls below. Clear every block and collect the falling upgrades.</p><div class="actions"><button class="primary" id="start">START RUN</button><button class="secondary" id="how">CONTROLS</button></div></div></div></div>
+<div class="touch"><button id="left">◀ LEFT</button><button id="launch">LAUNCH / PAUSE</button><button id="right">RIGHT ▶</button></div>
+<div class="help"><span>KEYBOARD: A / D OR ← / → · SPACE TO LAUNCH / PAUSE</span><span>POWER CELLS: WIDE · SLOW · EXTRA LIFE</span></div>
+</section>
+</main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');
+const W=960,H=540,keys={left:false,right:false};let paddle,ball,bricks,drops,score,level,lives,running,launched,raf,last=0,wideUntil=0,slowUntil=0;
+let best=0;try{best=Math.max(0,Number(localStorage.getItem('ascent-orbit-breaker-best'))||0)}catch(e){}$('best').textContent=String(best).padStart(5,'0');
+function resetBall(){ball={x:paddle.x+paddle.w/2,y:paddle.y-13,vx:(Math.random()<.5?-1:1)*185,vy:-265,r:8}}
+function build(){bricks=[];const rows=Math.min(5+Math.floor((level-1)/2),7),cols=11,bw=69,bh=22,gap=11,start=(W-(cols*bw+(cols-1)*gap))/2;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){if((r+c+level)%9===0)continue;bricks.push({x:start+c*(bw+gap),y:66+r*(bh+10),w:bw,h:bh,hp:1+((r===0&&level>2)?1:0),tone:(r+c)%4})}}
+function newRun(){score=0;level=1;lives=3;wideUntil=0;slowUntil=0;paddle={x:W/2-65,y:H-42,w:130,h:13,speed:510};drops=[];build();resetBall();running=true;launched=false;update();$('overlay').classList.add('hidden');$('status').textContent='READY';draw()}
+function update(){ $('score').textContent=String(score).padStart(5,'0');$('level').textContent=String(level).padStart(2,'0');$('lives').textContent=Array.from({length:3},(_,i)=>i<lives?'◆':'◇').join(' '); }
+function end(title,msg){running=false;launched=false;$('title').textContent=title;$('message').textContent=msg;$('start').textContent='PLAY AGAIN';$('overlay').classList.remove('hidden');$('status').textContent='RUN ENDED';}
+function nextLevel(){level++;build();resetBall();launched=false;$('status').textContent='SECTOR CLEAR';update()}
+function launch(){if(!running){newRun();return}if(!launched){launched=true;$('status').textContent='IN FLIGHT'}else{running=false;$('status').textContent='PAUSED';$('title').textContent='PAUSED';$('message').textContent='Your run is paused. Resume when ready.';$('start').textContent='RESUME';$('overlay').classList.remove('hidden')}}
+function resume(){if(running&& !launched){launched=true;$('overlay').classList.add('hidden');$('status').textContent='IN FLIGHT'}else if(running){$('overlay').classList.add('hidden');running=true;$('status').textContent='IN FLIGHT'}}
+function hitBrick(b){b.hp--;score+=b.hp?10:50;if(b.hp<=0){bricks.splice(bricks.indexOf(b),1);if(Math.random()<.17)drops.push({x:b.x+b.w/2,y:b.y+b.h,vy:130,type:['wide','slow','life'][Math.floor(Math.random()*3)]})}else score+=20;update();if(!bricks.length)nextLevel()}
+function step(dt){if(keys.left)paddle.x-=paddle.speed*dt;if(keys.right)paddle.x+=paddle.speed*dt;paddle.x=Math.max(0,Math.min(W-paddle.w,paddle.x));if(!launched){ball.x=paddle.x+paddle.w/2;ball.y=paddle.y-13;return}
+const speedFactor=performance.now()<slowUntil?.72:1;ball.x+=ball.vx*dt*speedFactor;ball.y+=ball.vy*dt*speedFactor;
+if(ball.x<ball.r||ball.x>W-ball.r){ball.x=Math.max(ball.r,Math.min(W-ball.r,ball.x));ball.vx*=-1}if(ball.y<ball.r+12){ball.y=ball.r+12;ball.vy=Math.abs(ball.vy)}
+if(ball.vy>0&&ball.y+ball.r>=paddle.y&&ball.y-ball.r<=paddle.y+paddle.h&&ball.x>=paddle.x&&ball.x<=paddle.x+paddle.w){const offset=(ball.x-(paddle.x+paddle.w/2))/(paddle.w/2);ball.vx=offset*360;ball.vy=-Math.sqrt(Math.max(180*180,ball.vx*ball.vx+ball.vy*ball.vy))*1.02;ball.y=paddle.y-ball.r-1}
+for(const b of [...bricks])if(ball.x+ball.r>b.x&&ball.x-ball.r<b.x+b.w&&ball.y+ball.r>b.y&&ball.y-ball.r<b.y+b.h){hitBrick(b);ball.vy*=-1;break}
+for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.y+=d.vy*dt;if(d.y>paddle.y-10&&d.y<paddle.y+20&&d.x>paddle.x-8&&d.x<paddle.x+paddle.w+8){if(d.type==='wide'){paddle.w=Math.min(210,paddle.w+45);wideUntil=performance.now()+9000}else if(d.type==='slow')slowUntil=performance.now()+8000;else lives=Math.min(3,lives+1);drops.splice(i,1);update()}else if(d.y>H)drops.splice(i,1)}
+if(ball.y>H+20){lives--;update();if(lives<=0){if(score>best){best=score;try{localStorage.setItem('ascent-orbit-breaker-best',String(best))}catch(e){}$('best').textContent=String(best).padStart(5,'0')}end('CORE LOST',`You reached sector ${level} with ${score} points. Try a different angle and beat your best.`)}else{resetBall();launched=false;$('status').textContent='SHIELD LOST'}}}
+function draw(){ctx.clearRect(0,0,W,H);const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#08162c');g.addColorStop(1,'#030916');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);for(let i=0;i<75;i++){const x=(i*137)%W,y=(i*71)%H;ctx.fillStyle=i%5?'#9ccde955':'#d9fbff99';ctx.fillRect(x,y,2,2)}ctx.strokeStyle='#7cece522';ctx.lineWidth=1;for(let y=42;y<H;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+bricks.forEach(b=>{const colors=['#68e4dd','#6da8ff','#b68aff','#ff819d'];ctx.fillStyle=colors[b.tone];ctx.globalAlpha=b.hp>1?.95:.76;ctx.fillRect(b.x,b.y,b.w,b.h);ctx.globalAlpha=1;ctx.fillStyle='#ffffff55';ctx.fillRect(b.x+3,b.y+3,b.w-6,2);if(b.hp>1){ctx.fillStyle='#071326';ctx.font='bold 11px sans-serif';ctx.fillText('2',b.x+b.w-14,b.y+15)}});drops.forEach(d=>{ctx.fillStyle=d.type==='wide'?'#75f0e2':d.type==='slow'?'#ffd27b':'#ff829c';ctx.beginPath();ctx.arc(d.x,d.y,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#061326';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText(d.type==='wide'?'W':d.type==='slow'?'S':'+',d.x,d.y+3)});ctx.textAlign='left';ctx.fillStyle='#74eee5';ctx.shadowColor='#74eee5';ctx.shadowBlur=18;ctx.fillRect(paddle.x,paddle.y,paddle.w,paddle.h);ctx.shadowBlur=0;ctx.beginPath();ctx.fillStyle='#f8fbff';ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fill();ctx.shadowColor='#ff7896';ctx.shadowBlur=20;ctx.beginPath();ctx.fillStyle='#ff7896';ctx.arc(ball.x,ball.y,3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}
+function loop(t){const dt=Math.min(.032,(t-last)/1000||0);last=t;if(running)step(dt);draw();raf=requestAnimationFrame(loop)}
+function moveStart(e){e.preventDefault();keys[e.currentTarget.id==='left'?'left':'right']=true}function moveEnd(e){e.preventDefault();keys.left=false;keys.right=false}
+$('start').addEventListener('click',()=>{if(running){resume()}else newRun()});$('how').addEventListener('click',()=>{$('message').textContent='Move the paddle with A / D or the arrow keys. Press SPACE to launch and pause. On mobile, hold LEFT or RIGHT. Collect W (wide paddle), S (slow ball) and + (extra shield).';});
+$('launch').addEventListener('click',()=>{if(!running)newRun();else if(!launched){launched=true;$('overlay').classList.add('hidden');$('status').textContent='IN FLIGHT'}else{running=false;$('title').textContent='PAUSED';$('message').textContent='Your run is paused.';$('start').textContent='RESUME';$('overlay').classList.remove('hidden')}});
+['left','right'].forEach(id=>{const b=$(id);b.addEventListener('pointerdown',moveStart);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,moveEnd))});
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=true;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=true;if(e.code==='Space'){if(!running)newRun();else if(!launched){launched=true;$('overlay').classList.add('hidden');$('status').textContent='IN FLIGHT'}else{running=false;$('title').textContent='PAUSED';$('message').textContent='Your run is paused.';$('start').textContent='RESUME';$('overlay').classList.remove('hidden')}}});
+window.addEventListener('keyup',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=false;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=false});
+let pointerDown=false;canvas.addEventListener('pointerdown',e=>{pointerDown=true;const r=canvas.getBoundingClientRect();paddle.x=(e.clientX-r.left)/r.width*W-paddle.w/2;if(!launched&&running){launched=true;$('overlay').classList.add('hidden')}});canvas.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||pointerDown){const r=canvas.getBoundingClientRect();paddle.x=(e.clientX-r.left)/r.width*W-paddle.w/2;paddle.x=Math.max(0,Math.min(W-paddle.w,paddle.x))}});window.addEventListener('pointerup',()=>pointerDown=false);
+paddle={x:W/2-65,y:H-42,w:130,h:13,speed:510};resetBall();build();running=false;launched=false;update();draw();raf=requestAnimationFrame(loop);
+})();
+</script>
+</body></html>
