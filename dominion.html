@@ -2002,19 +2002,35 @@
                         oCtx.fillRect(sx - box, top + box * 1.24 + 3, box * 2 * THREE.MathUtils.clamp(e.hp / e.maxHp, 0, 1), 4);
                     }
                 });
-                const aimX = gameState.mode === 'air' ? w / 2 : mouse.screenX;
-                const aimY = gameState.mode === 'air' ? h / 2 : mouse.screenY;
-                oCtx.strokeStyle = 'rgba(255,235,190,.96)';
-                oCtx.lineWidth = 1.7;
-                oCtx.beginPath();
-                oCtx.arc(aimX, aimY, gameState.mode === 'air' ? 13 : 17, 0, Math.PI * 2);
-                oCtx.moveTo(aimX - 25, aimY); oCtx.lineTo(aimX - 9, aimY);
-                oCtx.moveTo(aimX + 9, aimY); oCtx.lineTo(aimX + 25, aimY);
-                oCtx.moveTo(aimX, aimY - 25); oCtx.lineTo(aimX, aimY - 9);
-                oCtx.moveTo(aimX, aimY + 9); oCtx.lineTo(aimX, aimY + 25);
-                oCtx.stroke();
-                oCtx.fillStyle = '#f5dca6';
-                oCtx.beginPath(); oCtx.arc(aimX, aimY, 2, 0, Math.PI * 2); oCtx.fill();
+                if (gameState.mode === 'air') {
+                    const cx = w / 2, cy = h / 2;
+                    oCtx.save();
+                    oCtx.translate(cx, cy);
+                    oCtx.rotate(-player.rot.z);
+                    const pitchOffset = THREE.MathUtils.clamp(player.rot.x * 105, -105, 105);
+                    oCtx.strokeStyle = 'rgba(232,239,226,.58)';
+                    oCtx.fillStyle = 'rgba(245,239,220,.82)';
+                    oCtx.lineWidth = 1.4;
+                    oCtx.font = '10px "JetBrains Mono", monospace';
+                    oCtx.textAlign = 'center';
+                    for (let mark = -2; mark <= 2; mark++) {
+                        if (mark === 0) continue;
+                        const y = pitchOffset + mark * 34;
+                        oCtx.beginPath();
+                        oCtx.moveTo(-30, y); oCtx.lineTo(-10, y);
+                        oCtx.moveTo(10, y); oCtx.lineTo(30, y);
+                        oCtx.stroke();
+                        oCtx.fillText(String(Math.abs(mark) * 10) + '°', 0, y - 4);
+                    }
+                    oCtx.restore();
+                    const heading = ((Math.round(player.rot.y * 180 / Math.PI) % 360) + 360) % 360;
+                    oCtx.fillStyle = 'rgba(7,15,22,.72)';
+                    oCtx.fillRect(cx - 42, 42, 84, 20);
+                    oCtx.fillStyle = '#f4e8cc';
+                    oCtx.font = 'bold 11px "JetBrains Mono", monospace';
+                    oCtx.textAlign = 'center';
+                    oCtx.fillText('HDG ' + String(heading).padStart(3, '0') + '°', cx, 56);
+                }
                 return;
             }
 
