@@ -1920,6 +1920,10 @@
             document.getElementById('hud-spd').textContent = `${Math.round(Math.abs(player.speed) * 2.5)} km/u`;
             document.getElementById('hud-alt').textContent = `${Math.round(player.pos.y)} m`;
             document.getElementById('hud-thr').textContent = `${Math.round(player.throttle * 100)}%`;
+            const controlsTip = document.getElementById('hud-controls-tip');
+            if (controlsTip) controlsTip.textContent = gameState.mode === 'air'
+                ? 'W / Shift: Throttle up • S / Ctrl: Throttle down • Mouse: Fly • A/D: Bank • Click/Space: Fire • E: Rockets • B: Bombs'
+                : 'WASD: Move • Mouse: Aim • Click/Space: Fire • E: Secondary • R: Repair • T: Briefing';
         }
 
         // ========================================================
@@ -1932,30 +1936,46 @@
 
             oCtx.clearRect(0, 0, w, h);
 
+            if (webglReady && gameState.phase !== 'battle') return;
             if (gameState.phase === 'battle' && webglReady && camera) {
                 enemies.forEach(e => {
-                    const v = e.pos.clone().add(new THREE.Vector3(0, 4, 0)).project(camera);
-                    if (v.z < 1) {
+                    const lift = e.category === 'air' ? 5 : e.category === 'tank' ? 3.2 : 2.8;
+                    const v = e.pos.clone().add(new THREE.Vector3(0, lift, 0)).project(camera);
+                    if (v.z > -1 && v.z < 1 && Math.abs(v.x) < 1.08 && Math.abs(v.y) < 1.08) {
                         const sx = (v.x * 0.5 + 0.5) * w;
                         const sy = (-v.y * 0.5 + 0.5) * h;
-                        oCtx.strokeStyle = '#a855f7';
+                        const box = THREE.MathUtils.clamp(1050 / Math.max(30, camera.position.distanceTo(e.pos)) * 20, 13, 38);
+                        const left = sx - box, top = sy - box * 0.62;
+                        oCtx.strokeStyle = '#e8b65b';
                         oCtx.lineWidth = 2;
-                        oCtx.strokeRect(sx - 9, sy - 9, 18, 18);
-                        oCtx.fillStyle = '#e9d5ff';
-                        oCtx.font = 'bold 11px "Chakra Petch", sans-serif';
+                        oCtx.strokeRect(left, top, box * 2, box * 1.24);
+                        oCtx.fillStyle = '#f4e8cc';
+                        oCtx.font = '600 11px "Chakra Petch", sans-serif';
                         oCtx.textAlign = 'center';
-                        oCtx.fillText(e.name, sx, sy - 14);
+                        oCtx.fillText(e.name.replace('Xeno ', ''), sx, top - 7);
+                        oCtx.fillStyle = 'rgba(10,15,20,.82)';
+                        oCtx.fillRect(sx - box, top + box * 1.24 + 3, box * 2, 4);
+                        oCtx.fillStyle = '#91c58b';
+                        oCtx.fillRect(sx - box, top + box * 1.24 + 3, box * 2 * THREE.MathUtils.clamp(e.hp / e.maxHp, 0, 1), 4);
                     }
                 });
-                oCtx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
-                oCtx.lineWidth = 1.8;
+                const aimX = gameState.mode === 'air' ? w / 2 : mouse.screenX;
+                const aimY = gameState.mode === 'air' ? h / 2 : mouse.screenY;
+                oCtx.strokeStyle = 'rgba(255,235,190,.96)';
+                oCtx.lineWidth = 1.7;
                 oCtx.beginPath();
-                oCtx.arc(mouse.screenX, mouse.screenY, 20, 0, Math.PI * 2);
+                oCtx.arc(aimX, aimY, gameState.mode === 'air' ? 13 : 17, 0, Math.PI * 2);
+                oCtx.moveTo(aimX - 25, aimY); oCtx.lineTo(aimX - 9, aimY);
+                oCtx.moveTo(aimX + 9, aimY); oCtx.lineTo(aimX + 25, aimY);
+                oCtx.moveTo(aimX, aimY - 25); oCtx.lineTo(aimX, aimY - 9);
+                oCtx.moveTo(aimX, aimY + 9); oCtx.lineTo(aimX, aimY + 25);
                 oCtx.stroke();
+                oCtx.fillStyle = '#f5dca6';
+                oCtx.beginPath(); oCtx.arc(aimX, aimY, 2, 0, Math.PI * 2); oCtx.fill();
                 return;
             }
 
-            // Full Live 2D D-Day Mensen vs. Aliens Scene (when WebGL is unavailable or in background)
+            // 2D fallback scene is used only when WebGL is unavailable.
             const skyGrad = oCtx.createLinearGradient(0, 0, 0, h * 0.55);
             skyGrad.addColorStop(0, '#38bdf8');
             skyGrad.addColorStop(1, '#bae6fd');
@@ -2120,7 +2140,10 @@
 
             selectAmmo(1);
             document.getElementById('hangar-overlay').classList.add('hidden');
-            document.getElementById('crosshair').style.display = gameState.mode === 'tank' ? 'none' : '';
+            const reticle = document.getElementById('crosshair');
+            reticle.style.display = '';
+            reticle.style.left = gameState.mode === 'air' ? '50%' : `${mouse.screenX}px`;
+            reticle.style.top = gameState.mode === 'air' ? '50%' : `${mouse.screenY}px`;
             document.getElementById('result-modal').classList.add('hidden');
             document.getElementById('hud').classList.remove('hidden');
             showFeedBanner('⚔️ D-DAY: HUMANS VS. ALIENS BEGINS! Supreme Commander Talha Bofarid leads the assault.', 'text-amber-300');
@@ -2174,10 +2197,20 @@
 
         window.addEventListener('resize', handleResize);
         window.addEventListener('mousemove', e => {
+            const dx = mouse.lastX === null ? 0 : e.clientX - mouse.lastX;
+            const dy = mouse.lastY === null ? 0 : e.clientY - mouse.lastY;
+            mouse.lastX = e.clientX; mouse.lastY = e.clientY;
+            if (gameState.phase === 'battle' && gameState.mode === 'air') {
+                mouse.flightDX += dx; mouse.flightDY += dy;
+            }
             mouse.screenX = e.clientX;
             mouse.screenY = e.clientY;
             mouse.ndcX = (e.clientX / window.innerWidth) * 2 - 1;
             mouse.ndcY = (e.clientY / window.innerHeight) * 2 - 1;
+            if (gameState.phase === 'battle' && gameState.mode !== 'air') {
+                const reticle = document.getElementById('crosshair');
+                reticle.style.left = `${e.clientX}px`; reticle.style.top = `${e.clientY}px`;
+            }
         });
         window.addEventListener('mousedown', e => {
             if (e.target.closest('button')) return;
@@ -2208,6 +2241,7 @@
             }
         });
         window.addEventListener('keyup', e => { keys[e.code] = false; });
+        window.addEventListener('blur', () => { Object.keys(keys).forEach(k => keys[k] = false); mouse.leftDown = false; mouse.rightDown = false; mouse.flightDX = 0; mouse.flightDY = 0; });
 
         document.getElementById('mode-inf-btn').addEventListener('click', () => setHangarMode('inf'));
         document.getElementById('mode-tank-btn').addEventListener('click', () => setHangarMode('tank'));
@@ -2232,15 +2266,18 @@
         const bindTouch = (id, code) => {
             const el = document.getElementById(id);
             if (!el) return;
-            el.addEventListener('touchstart', e => { e.preventDefault(); keys[code] = true; });
-            el.addEventListener('touchend', e => { e.preventDefault(); keys[code] = false; });
+            el.addEventListener('pointerdown', e => { e.preventDefault(); keys[code] = true; if (el.setPointerCapture) el.setPointerCapture(e.pointerId); });
+            const release = e => { e.preventDefault(); keys[code] = false; };
+            el.addEventListener('pointerup', release);
+            el.addEventListener('pointercancel', release);
+            el.addEventListener('lostpointercapture', release);
         };
         bindTouch('tm-left', 'KeyA');
         bindTouch('tm-right', 'KeyD');
         bindTouch('tm-up', 'KeyW');
         bindTouch('tm-down', 'KeyS');
         bindTouch('tm-fire', 'Space');
-        document.getElementById('tm-zoom').addEventListener('touchstart', e => {
+        document.getElementById('tm-zoom').addEventListener('pointerdown', e => {
             e.preventDefault();
             if (gameState.mode === 'air') shootRocket();
             else gameState.gunnerZoom = !gameState.gunnerZoom;
@@ -2264,7 +2301,7 @@
             if (webglReady && renderer && scene && camera) {
                 renderer.render(scene, camera);
             }
-            if (!webglReady) drawFallbackLiveCanvas(nowMs / 1000);
+            drawFallbackLiveCanvas(nowMs / 1000);
         }
 
         handleResize();
