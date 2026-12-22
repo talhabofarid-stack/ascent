@@ -31,6 +31,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 function loadJSON(key, fallback){ try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch(e){ return fallback; } }
 function saveJSON(key, value){ try { localStorage.setItem(key, JSON.stringify(value)); } catch(e){} }
+function loadSessionJSON(key, fallback){ try { const v = JSON.parse(sessionStorage.getItem(key)); return v == null ? fallback : v; } catch(e){ return fallback; } }
+function saveSessionJSON(key, value){ try { sessionStorage.setItem(key, JSON.stringify(value)); } catch(e){} }
 
 let best = loadJSON(BEST_KEY, {});
 let pickId = CREW_BY_ID[loadJSON(PICK_KEY, null)] ? loadJSON(PICK_KEY, null) : CREW[0].id;
@@ -1682,7 +1684,9 @@ window.addEventListener('blur', () => { if (sim){ sim.key('ArrowLeft', false); s
    Each player keeps a random secret; the server stores only its hash. Both fly the same seeded route.
    An opponent's score stays hidden until you have sent your own. */
 const ONLINE_KEY = 'ascent-crew-online-v1', ONLINE_NAME_KEY = 'ascent-crew-name-v1';
-let onlineRoom = loadJSON(ONLINE_KEY, null);
+// Remove any legacy persistent room secret before restoring this tab's session.
+try { localStorage.removeItem(ONLINE_KEY); } catch(e){}
+let onlineRoom = loadSessionJSON(ONLINE_KEY, null);
 let onlinePollTimer = 0;
 const ROOM_CODE_RE = /^[A-Z2-9]{6}$/;
 
@@ -1707,8 +1711,8 @@ function randomSecret(){
 }
 function setOnlineStatus(text){ $('onlineStatus').textContent = text; }
 function saveOnline(){
-  if (onlineRoom) saveJSON(ONLINE_KEY, onlineRoom);
-  else { try { localStorage.removeItem(ONLINE_KEY); } catch (e){} }
+  if (onlineRoom) saveSessionJSON(ONLINE_KEY, onlineRoom);
+  else { try { sessionStorage.removeItem(ONLINE_KEY); } catch (e){} }
 }
 function renderOnlineCode(){
   const el = $('onlineCodeShow');
