@@ -230,6 +230,8 @@
                 <button id="tm-right" class="hud-box active:bg-amber-600 rounded-lg w-11 h-11 font-bold">▶</button>
                 <button id="tm-up" class="hud-box active:bg-amber-600 rounded-lg w-11 h-11 font-bold">▲</button>
                 <button id="tm-down" class="hud-box active:bg-amber-600 rounded-lg w-11 h-11 font-bold">▼</button>
+                <button id="tm-throttle-down" class="hud-box rounded-lg w-10 h-11 text-[10px] font-bold">T−</button>
+                <button id="tm-throttle-up" class="hud-box rounded-lg w-10 h-11 text-[10px] font-bold">T+</button>
             </div>
             <div class="flex gap-1.5">
                 <button id="tm-zoom" class="hud-box bg-sky-950/80 border-sky-400 rounded-lg px-2.5 h-11 text-[10px] font-bold">ZOOM / RKT</button>
@@ -654,7 +656,6 @@
                 renderer.setSize(window.innerWidth, window.innerHeight);
                 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
                 renderer.outputEncoding = THREE.sRGBEncoding;
-                renderer.physicallyCorrectLights = true;
                 renderer.shadowMap.enabled = true;
                 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
                 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1699,8 +1700,8 @@
                 }
                 camera.updateProjectionMatrix();
             } else {
-                if (keys['KeyW'] || keys['ShiftLeft'] || keys['ArrowUp']) player.throttle = Math.min(1.15, player.throttle + dt * 0.42);
-                if (keys['KeyS'] || keys['ControlLeft'] || keys['ArrowDown']) player.throttle = Math.max(0.32, player.throttle - dt * 0.48);
+                if (keys['KeyW'] || keys['ShiftLeft']) player.throttle = Math.min(1.15, player.throttle + dt * 0.42);
+                if (keys['KeyS'] || keys['ControlLeft']) player.throttle = Math.max(0.32, player.throttle - dt * 0.48);
                 const cruiseSpeed = vData.cruise || vData.maxSpeed / 3.6;
                 player.speed += (cruiseSpeed * player.throttle - player.speed) * Math.min(1, dt * 1.35);
                 sfx.setPitch(player.throttle, vData.engineType);
@@ -1709,14 +1710,14 @@
                 const mouseDX = THREE.MathUtils.clamp(mouse.flightDX, -90, 90);
                 const mouseDY = THREE.MathUtils.clamp(mouse.flightDY, -90, 90);
                 mouse.flightDX = 0; mouse.flightDY = 0;
-                const pitchInput = (keys['ArrowUp'] ? 0.72 : 0) - (keys['ArrowDown'] ? 0.72 : 0) - mouseDY * 0.0032;
-                player.rot.x = THREE.MathUtils.clamp(player.rot.x + pitchInput * dt * 1.35, -0.78, 0.78);
+                const pitchKeys = (keys['ArrowUp'] ? 0.82 : 0) - (keys['ArrowDown'] ? 0.82 : 0);
+                player.rot.x = THREE.MathUtils.clamp(player.rot.x - mouseDY * 0.0032 + pitchKeys * dt, -0.78, 0.78);
 
-                let rollInput = -mouseDX * 0.012;
-                if (keys['KeyA'] || keys['ArrowLeft']) rollInput += 0.95;
-                if (keys['KeyD'] || keys['ArrowRight']) rollInput -= 0.95;
-                const targetRoll = THREE.MathUtils.clamp(rollInput, -0.95, 0.95);
-                player.rot.z += (targetRoll - player.rot.z) * Math.min(1, dt * 3.8);
+                let keyRoll = 0;
+                if (keys['KeyA'] || keys['ArrowLeft']) keyRoll += 0.88;
+                if (keys['KeyD'] || keys['ArrowRight']) keyRoll -= 0.88;
+                player.rot.z += (keyRoll - player.rot.z) * Math.min(1, dt * 2.8);
+                player.rot.z = THREE.MathUtils.clamp(player.rot.z - mouseDX * 0.0035, -0.95, 0.95);
                 player.rot.y += Math.sin(player.rot.z) * dt * 0.92 * Math.min(1.2, player.speed / 110);
 
                 const forward = new THREE.Vector3(0, 0, -1).applyEuler(player.rot).normalize();
@@ -1922,6 +1923,10 @@
             document.getElementById('hud-thr').textContent = `${Math.round(player.throttle * 100)}%`;
             const controlsTip = document.getElementById('hud-controls-tip');
             if (controlsTip) controlsTip.textContent = gameState.mode === 'air'
+                ? 'W / Shift: Throttle up • S / Ctrl: Throttle down • Mouse: Pitch + bank • A/D: Bank • ↑/↓: Pitch • Click: Fire • E: Rockets • B: Bombs'
+                : 'WASD: Move • Mouse: Aim • Click/Space: Fire • E: Secondary • R: Repair • T: Briefing';
+            const controlsTip = document.getElementById('hud-controls-tip');
+            if (controlsTip) controlsTip.textContent = gameState.mode === 'air'
                 ? 'W / Shift: Throttle up • S / Ctrl: Throttle down • Mouse: Fly • A/D: Bank • Click/Space: Fire • E: Rockets • B: Bombs'
                 : 'WASD: Move • Mouse: Aim • Click/Space: Fire • E: Secondary • R: Repair • T: Briefing';
         }
@@ -2095,6 +2100,8 @@
             gameState.reloadTimer = 0;
             gameState.gunnerZoom = false;
             gameState.repairing = false;
+            mouse.flightDX = 0; mouse.flightDY = 0;
+            mouse.lastX = null; mouse.lastY = null;
             player.hp = vData.hp;
             player.maxHp = vData.hp;
 
@@ -2266,8 +2273,9 @@
         const bindTouch = (id, code) => {
             const el = document.getElementById(id);
             if (!el) return;
-            el.addEventListener('pointerdown', e => { e.preventDefault(); keys[code] = true; if (el.setPointerCapture) el.setPointerCapture(e.pointerId); });
-            const release = e => { e.preventDefault(); keys[code] = false; };
+            const activeCode = () => gameState.mode === 'air' && id === 'tm-up' ? 'ArrowUp' : gameState.mode === 'air' && id === 'tm-down' ? 'ArrowDown' : code;
+            el.addEventListener('pointerdown', e => { e.preventDefault(); el._activeCode = activeCode(); keys[el._activeCode] = true; if (el.setPointerCapture) el.setPointerCapture(e.pointerId); });
+            const release = e => { e.preventDefault(); if (el._activeCode) keys[el._activeCode] = false; el._activeCode = null; };
             el.addEventListener('pointerup', release);
             el.addEventListener('pointercancel', release);
             el.addEventListener('lostpointercapture', release);
@@ -2276,6 +2284,8 @@
         bindTouch('tm-right', 'KeyD');
         bindTouch('tm-up', 'KeyW');
         bindTouch('tm-down', 'KeyS');
+        bindTouch('tm-throttle-up', 'ShiftLeft');
+        bindTouch('tm-throttle-down', 'ControlLeft');
         bindTouch('tm-fire', 'Space');
         document.getElementById('tm-zoom').addEventListener('pointerdown', e => {
             e.preventDefault();
