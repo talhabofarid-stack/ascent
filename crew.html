@@ -70,6 +70,7 @@ h2 span{color:var(--dim)}
 .tab small{display:block;font-size:9px;letter-spacing:.16em;font-weight:900;color:var(--cyan)}
 .tab strong{display:block;margin-top:5px;font-size:14px;letter-spacing:-.01em}
 .tab span{display:block;margin-top:5px;font-size:12px;color:#9fb9cc;line-height:1.4}
+.tab.external-game{display:block;text-decoration:none}
 .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .hud div{border:1px solid #b7ddf03d;background:#07162a8f;padding:9px 11px}
 .hud small{display:block;font-size:9px;letter-spacing:.16em;color:#91b5cb;font-weight:900}
@@ -201,6 +202,7 @@ h2 span{color:var(--dim)}
       <p class="lb-note">Best score per pilot across all players. Scores are self-reported.</p>
     </section>
     <div class="games" id="gameGrid" role="group" aria-label="Minigames"></div>
+    <div class="games" aria-label="More games"><a class="tab external-game" href="circuit-run.html"><small>RACING · NEW</small><strong>Circuit Run</strong><span>Three laps against five rivals. Pick a car and chase your best time.</span></a></div>
     <div class="hud" aria-live="polite">
       <div><small>SCORE</small><strong id="hudScore">000</strong></div>
       <div><small id="hudBestLabel">BEST</small><strong id="hudBest">000</strong></div>
