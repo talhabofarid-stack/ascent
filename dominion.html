@@ -652,7 +652,9 @@
             if (window.THREE) {
                 renderer = new THREE.WebGLRenderer({ canvas: canvas3D, antialias: true, powerPreference: 'high-performance' });
                 renderer.setSize(window.innerWidth, window.innerHeight);
-                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+                renderer.outputEncoding = THREE.sRGBEncoding;
+                renderer.physicallyCorrectLights = true;
                 renderer.shadowMap.enabled = true;
                 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
                 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -669,7 +671,10 @@
                 dirLight.castShadow = true;
                 dirLight.shadow.mapSize.width = 2048;
                 dirLight.shadow.mapSize.height = 2048;
-                const d = 450;
+                dirLight.shadow.camera.near = 10;
+                dirLight.shadow.camera.far = 2600;
+                dirLight.shadow.bias = -0.00018;
+                const d = 720;
                 dirLight.shadow.camera.left = -d;
                 dirLight.shadow.camera.right = d;
                 dirLight.shadow.camera.top = d;
@@ -718,7 +723,11 @@
             screenX: window.innerWidth / 2,
             screenY: window.innerHeight / 2,
             leftDown: false,
-            rightDown: false
+            rightDown: false,
+            flightDX: 0,
+            flightDY: 0,
+            lastX: null,
+            lastY: null
         };
 
         // ========================================================
@@ -1462,22 +1471,40 @@
             c._hitTimer = setTimeout(() => c.classList.remove('hit'), 140);
         }
 
-        // Light aim assist: pulls a shot toward the closest target inside a small cone, with lead.
+        const aimRaycaster = new THREE.Raycaster();
+        function cursorAimDirection(origin) {
+            if (!camera) return new THREE.Vector3(0, 0, -1).applyEuler(player.rot).normalize();
+            aimRaycaster.setFromCamera(new THREE.Vector2(mouse.ndcX, -mouse.ndcY), camera);
+            const aimPoint = aimRaycaster.ray.origin.clone().addScaledVector(aimRaycaster.ray.direction, 1600);
+            return aimPoint.sub(origin).normalize();
+        }
+
+        // Small in-game assist: it only nudges a shot when a target is already close to the sight line.
         function aimAssist(origin, dir, speed) {
-            let best = null;
-            let bestAngle = 0.22;
+            let bestAngle = 0.105, bestPredicted = null;
             enemies.forEach(e => {
-                const v = e.pos.clone().sub(origin);
-                const d = v.length();
-                if (d < 1 || d > 480) return;
-                const ang = dir.angleTo(v.clone().normalize());
-                if (ang < bestAngle) { bestAngle = ang; best = e; }
+                const distance = e.pos.distanceTo(origin);
+                if (distance < 1 || distance > 620) return;
+                const flightTime = distance / Math.max(1, speed);
+                const predicted = e.pos.clone().addScaledVector(e.vel || new THREE.Vector3(), flightTime * 0.8);
+                const angle = dir.angleTo(predicted.clone().sub(origin).normalize());
+                if (angle < bestAngle) { bestAngle = angle; bestPredicted = predicted; }
             });
-            if (!best) return dir;
-            const t = best.pos.distanceTo(origin) / speed;
-            const predicted = best.pos.clone().addScaledVector(best.vel || new THREE.Vector3(), t);
-            const desired = predicted.sub(origin).normalize();
-            return dir.clone().lerp(desired, 0.6).normalize();
+            if (!bestPredicted) return dir.clone().normalize();
+            const strength = THREE.MathUtils.clamp((0.105 - bestAngle) / 0.105, 0, 1) * 0.18;
+            return dir.clone().lerp(bestPredicted.sub(origin).normalize(), strength).normalize();
+        }
+
+        function angleDelta(from, to) {
+            return Math.atan2(Math.sin(to - from), Math.cos(to - from));
+        }
+
+        function distanceToSegment(point, start, end) {
+            const segment = end.clone().sub(start);
+            const lengthSq = segment.lengthSq();
+            if (lengthSq < 1e-8) return point.distanceTo(start);
+            const t = THREE.MathUtils.clamp(point.clone().sub(start).dot(segment) / lengthSq, 0, 1);
+            return point.distanceTo(start.clone().addScaledVector(segment, t));
         }
 
         function shootPrimary() {
@@ -1595,8 +1622,9 @@
                     if (keys['KeyA'] || keys['ArrowLeft']) player.rot.y += dt * 2.4;
                     if (keys['KeyD'] || keys['ArrowRight']) player.rot.y -= dt * 2.4;
                 }
-                player.turretYaw = player.rot.y - mouse.ndcX * Math.PI * 0.7;
-                player.turretPitch = THREE.MathUtils.clamp(mouse.ndcY * 0.45, -0.35, 0.45);
+                const infantryAim = cursorAimDirection(player.pos.clone().add(new THREE.Vector3(0, 1.9, 0)));
+                player.turretYaw = Math.atan2(-infantryAim.x, -infantryAim.z);
+                player.turretPitch = THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(infantryAim.y, -0.85, 0.85)), -0.48, 0.58);
 
                 const fwd = new THREE.Vector3(-Math.sin(player.rot.y), 0, -Math.cos(player.rot.y));
                 const moveVec = new THREE.Vector3().addScaledVector(fwd, drive);
@@ -1642,8 +1670,9 @@
                 if (Math.abs(nextPos.x) < 920 && Math.abs(nextPos.z) < 920) {
                     player.pos.copy(nextPos);
                 }
-                player.turretYaw = player.rot.y - mouse.ndcX * Math.PI * 1.1;
-                player.turretPitch = THREE.MathUtils.clamp(-mouse.ndcY * 0.24, -0.08, 0.24);
+                const tankAim = cursorAimDirection(player.pos.clone().add(new THREE.Vector3(0, 2.2, 0)));
+                player.turretYaw = Math.atan2(-tankAim.x, -tankAim.z);
+                player.turretPitch = THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(tankAim.y, -0.85, 0.85)), -0.16, 0.42);
                 if (player.barrelRecoil > 0) player.barrelRecoil = Math.max(0, player.barrelRecoil - dt * 2.5);
 
                 playerMesh.position.copy(player.pos);
@@ -1670,31 +1699,40 @@
                 }
                 camera.updateProjectionMatrix();
             } else {
-                if (keys['KeyW'] || keys['ShiftLeft']) player.throttle = Math.min(1.12, player.throttle + dt * 0.55);
-                if (keys['KeyS'] || keys['ControlLeft']) player.throttle = Math.max(0.35, player.throttle - dt * 0.55);
-                player.speed += ((vData.cruise || vData.maxSpeed / 3.6) * player.throttle - player.speed) * dt * 2.4;
+                if (keys['KeyW'] || keys['ShiftLeft'] || keys['ArrowUp']) player.throttle = Math.min(1.15, player.throttle + dt * 0.42);
+                if (keys['KeyS'] || keys['ControlLeft'] || keys['ArrowDown']) player.throttle = Math.max(0.32, player.throttle - dt * 0.48);
+                const cruiseSpeed = vData.cruise || vData.maxSpeed / 3.6;
+                player.speed += (cruiseSpeed * player.throttle - player.speed) * Math.min(1, dt * 1.35);
                 sfx.setPitch(player.throttle, vData.engineType);
 
-                player.rot.x = THREE.MathUtils.clamp(player.rot.x - mouse.ndcY * vData.turnSpeed * 1.15 * dt, -1.2, 1.2);
-                player.rot.y -= mouse.ndcX * vData.turnSpeed * 1.1 * dt;
-                let targetRoll = THREE.MathUtils.clamp(-mouse.ndcX * 1.2, -1.2, 1.2);
-                if (keys['KeyA'] || keys['ArrowLeft']) targetRoll = 1.2;
-                if (keys['KeyD'] || keys['ArrowRight']) targetRoll = -1.2;
-                player.rot.z += (targetRoll - player.rot.z) * Math.min(1, dt * 5.5);
+                // Mouse movement is input delta, not screen position; the aircraft keeps its heading when the mouse stops.
+                const mouseDX = THREE.MathUtils.clamp(mouse.flightDX, -90, 90);
+                const mouseDY = THREE.MathUtils.clamp(mouse.flightDY, -90, 90);
+                mouse.flightDX = 0; mouse.flightDY = 0;
+                const pitchInput = (keys['ArrowUp'] ? 0.72 : 0) - (keys['ArrowDown'] ? 0.72 : 0) - mouseDY * 0.0032;
+                player.rot.x = THREE.MathUtils.clamp(player.rot.x + pitchInput * dt * 1.35, -0.78, 0.78);
 
-                const forward = new THREE.Vector3(0, 0, -1).applyEuler(player.rot);
+                let rollInput = -mouseDX * 0.012;
+                if (keys['KeyA'] || keys['ArrowLeft']) rollInput += 0.95;
+                if (keys['KeyD'] || keys['ArrowRight']) rollInput -= 0.95;
+                const targetRoll = THREE.MathUtils.clamp(rollInput, -0.95, 0.95);
+                player.rot.z += (targetRoll - player.rot.z) * Math.min(1, dt * 3.8);
+                player.rot.y += Math.sin(player.rot.z) * dt * 0.92 * Math.min(1.2, player.speed / 110);
+
+                const forward = new THREE.Vector3(0, 0, -1).applyEuler(player.rot).normalize();
                 player.pos.addScaledVector(forward, player.speed * dt);
-                if (player.pos.y < 12) {
-                    player.pos.y = 12;
-                    player.rot.x = Math.max(0.15, player.rot.x);
-                }
+                player.pos.y = THREE.MathUtils.clamp(player.pos.y, 18, 1050);
+                player.pos.x = THREE.MathUtils.clamp(player.pos.x, -2750, 2750);
+                player.pos.z = THREE.MathUtils.clamp(player.pos.z, -2750, 2750);
                 playerMesh.position.copy(player.pos);
                 playerMesh.rotation.copy(player.rot);
-                if (playerProp) playerProp.rotation.z += dt * 48;
+                if (playerProp) playerProp.rotation.z += dt * (vData.engineType === 'jet' ? 0 : 48);
 
-                const camOffset = new THREE.Vector3(0, 4.8, 18.5).applyEuler(new THREE.Euler(player.rot.x * 0.45, player.rot.y, 0, 'YXZ'));
-                camera.position.lerp(player.pos.clone().add(camOffset), 1 - Math.exp(-dt * 12));
-                camera.lookAt(player.pos.clone().addScaledVector(forward, 60));
+                const camOffset = new THREE.Vector3(0, 5.2, 20.5).applyEuler(new THREE.Euler(player.rot.x * 0.35, player.rot.y, 0, 'YXZ'));
+                camera.position.lerp(player.pos.clone().add(camOffset), 1 - Math.exp(-dt * 5.5));
+                camera.lookAt(player.pos.clone().addScaledVector(forward, 82));
+                camera.fov += ((58 + Math.min(12, player.speed * 0.035)) - camera.fov) * Math.min(1, dt * 2.2);
+                camera.updateProjectionMatrix();
             }
 
             // Step Enemies
