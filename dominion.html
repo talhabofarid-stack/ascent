@@ -827,7 +827,8 @@
                 return mesh;
             };
             const capsule = (radius, length, material, x, y, z, parent = group) => {
-                const mesh = add(new THREE.CapsuleGeometry(radius, length, 4, 8), material, x, y, z, parent);
+                const mesh = add(new THREE.SphereGeometry(radius, 14, 10), material, x, y, z, parent);
+                mesh.scale.y = 1 + length / (radius * 2);
                 return mesh;
             };
             if (!isAlien) {
@@ -838,7 +839,8 @@
                     add(new THREE.BoxGeometry(0.48, 0.18, 0.62), leatherMat, x, 0.18, -0.08);
                     add(new THREE.BoxGeometry(0.42, 0.16, 0.28), clothDark, x, 0.95, 0.02);
                 });
-                add(new THREE.CapsuleGeometry(0.43, 0.48, 5, 10), suitMat, 0, 1.72, 0);
+                const torso = add(new THREE.SphereGeometry(0.58, 18, 14), suitMat, 0, 1.72, 0);
+                torso.scale.set(0.78, 1.15, 0.58);
                 add(new THREE.BoxGeometry(0.7, 0.72, 0.3), clothDark, 0, 1.72, 0.3);
                 // Webbing, shoulder straps and ammunition pouches.
                 const strap = add(new THREE.BoxGeometry(0.12, 0.92, 0.12), leatherMat, -0.25, 1.76, -0.18);
