@@ -710,6 +710,7 @@
         const enemies = [];
         const allies = [];
         let allyTimer = 1.5;
+        let animationTime = 0;
         const projectiles = [];
         const particles = [];
         const wingTrails = [];
@@ -831,10 +832,13 @@
                 mesh.scale.y = 1 + length / (radius * 2);
                 return mesh;
             };
+            const animParts = [];
             if (!isAlien) {
                 // Human infantry: rounded limbs, layered field uniform, helmet and readable kit.
-                capsule(0.25, 0.64, suitMat, -0.22, 0.62, 0);
-                capsule(0.25, 0.64, suitMat, 0.22, 0.62, 0);
+                const leftLeg = capsule(0.25, 0.64, suitMat, -0.22, 0.62, 0);
+                const rightLeg = capsule(0.25, 0.64, suitMat, 0.22, 0.62, 0);
+                animParts.push({ mesh: leftLeg, axis: 'x', base: 0, phase: 0, amplitude: 0.48 });
+                animParts.push({ mesh: rightLeg, axis: 'x', base: 0, phase: Math.PI, amplitude: 0.48 });
                 [-0.22, 0.22].forEach(x => {
                     add(new THREE.BoxGeometry(0.48, 0.18, 0.62), leatherMat, x, 0.18, -0.08);
                     add(new THREE.BoxGeometry(0.42, 0.16, 0.28), clothDark, x, 0.95, 0.02);
@@ -855,6 +859,8 @@
                 leftArm.rotation.x = -0.72; leftArm.rotation.z = -0.16;
                 const rightArm = capsule(0.14, 0.58, suitMat, 0.57, 1.59, -0.34);
                 rightArm.rotation.x = -0.88; rightArm.rotation.z = 0.16;
+                animParts.push({ mesh: leftArm, axis: 'x', base: -0.72, phase: Math.PI, amplitude: 0.12 });
+                animParts.push({ mesh: rightArm, axis: 'x', base: -0.88, phase: 0, amplitude: 0.12 });
                 add(new THREE.SphereGeometry(0.16, 12, 10), skinMat, 0, 2.28, -0.01);
                 // Steel helmet with brim and chin strap.
                 add(new THREE.SphereGeometry(0.39, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), armorMat, 0, 2.42, 0.02).scale.set(1.05, 0.82, 1.0);
@@ -879,13 +885,15 @@
                 const glow = new THREE.MeshStandardMaterial({ color: 0xa5e85b, emissive: 0x527c25, emissiveIntensity: 0.7, roughness: 0.28 });
                 const torso = add(new THREE.SphereGeometry(0.62, 18, 14), alienSkin, 0, 1.7, 0);
                 torso.scale.set(0.78, 1.12, 0.58);
-                [-0.28, 0.28].forEach(x => {
+                [-0.28, 0.28].forEach((x, index) => {
                     const leg = capsule(0.2, 0.9, ridgeMat, x, 0.62, 0.04);
                     leg.rotation.z = x * 0.18;
+                    animParts.push({ mesh: leg, axis: 'x', base: 0, phase: index * Math.PI, amplitude: 0.42 });
                     add(new THREE.SphereGeometry(0.24, 12, 8), alienSkin, x, 0.16, -0.12);
                     const arm = capsule(0.16, 0.82, alienSkin, x * 2.05, 1.72, -0.04);
                     arm.rotation.x = -0.35;
                     arm.rotation.z = x * 0.28;
+                    animParts.push({ mesh: arm, axis: 'x', base: -0.35, phase: index * Math.PI + Math.PI, amplitude: 0.16 });
                     add(new THREE.SphereGeometry(0.22, 12, 10), ridgeMat, x * 2.05, 1.28, -0.34);
                 });
                 add(new THREE.SphereGeometry(0.42, 18, 14), alienSkin, 0, 2.55, -0.02).scale.set(0.8, 1.22, 0.82);
@@ -904,7 +912,24 @@
                 const backSpines = add(new THREE.ConeGeometry(0.2, 0.8, 7), ridgeMat, 0, 2.0, 0.52);
                 backSpines.rotation.x = -Math.PI / 2;
             }
+            group.userData.animParts = animParts;
+            group.userData.breathPart = !isAlien ? group.children.find(child => child.geometry && child.geometry.type === 'SphereGeometry' && child.position.y === 1.72) : null;
             return { mesh: group, turret: group, gunPivot: null, prop: null };
+        }
+
+        function animateCharacter(mesh, time, movement = 0) {
+            const parts = mesh && mesh.userData && mesh.userData.animParts;
+            if (!parts) return;
+            const stride = THREE.MathUtils.clamp(movement, 0, 1);
+            for (const part of parts) {
+                const idle = part.amplitude * 0.08;
+                part.mesh.rotation[part.axis] = part.base + Math.sin(time * 8.5 + part.phase) * (idle + stride * part.amplitude);
+            }
+            const breath = mesh.userData.breathPart;
+            if (breath) {
+                const pulse = 1 + Math.sin(time * 2.6) * 0.012;
+                breath.scale.y = 1.15 * pulse;
+            }
         }
 
         function buildBeachDetailPass() {
@@ -1363,6 +1388,8 @@
         function buildCombinedBattlefield() {
             if (!webglReady) return;
             clearWorld();
+            worldGroup.userData.ocean = null;
+            worldGroup.userData.smokePuffs = [];
             scene.background = makeSkyTexture('#4a6fa5', '#9fb8cc', '#d7e3ee');
             scene.environment = getEnvMap();
             scene.fog = new THREE.FogExp2(0xb4c6d6, 0.00032);
@@ -1415,7 +1442,10 @@
             put(flat(shadowed(new THREE.Mesh(new THREE.PlaneGeometry(6000, 200), new THREE.MeshStandardMaterial({ map: sandTex, roughness: 0.95 })))), 0, 0.15, 340);
             put(flat(new THREE.Mesh(new THREE.PlaneGeometry(6000, 26), std(0x8f7452, 0.35, 0.05))), 0, 0.18, 438);
             put(flat(new THREE.Mesh(new THREE.PlaneGeometry(6000, 9), new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.75, depthWrite: false }))), 0, 0.22, 452);
-            put(flat(new THREE.Mesh(new THREE.PlaneGeometry(6000, 1200), new THREE.MeshStandardMaterial({ map: seaTex, roughness: 0.25, metalness: 0.35 }))), 0, 0.05, 1020);
+            const seaMesh = flat(new THREE.Mesh(new THREE.PlaneGeometry(6000, 1200, 48, 20), new THREE.MeshStandardMaterial({ map: seaTex, roughness: 0.25, metalness: 0.35 })));
+            seaMesh.userData.waveBase = Float32Array.from(seaMesh.geometry.attributes.position.array);
+            put(seaMesh, 0, 0.05, 1020);
+            worldGroup.userData.ocean = seaMesh;
 
             // Klif links, duinen en een wal
             for (let i = 0; i < 7; i++) {
@@ -1593,6 +1623,9 @@
                     const puff = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), smokeMat);
                     puff.scale.set(13 + p * 3, 17 + p * 4, 13 + p * 3);
                     puff.position.set(Math.sin(p * 1.7) * 7, p * 23, Math.cos(p * 1.3) * 5);
+                    puff.userData.baseY = puff.position.y;
+                    puff.userData.phase = i * 0.8 + p * 0.55;
+                    worldGroup.userData.smokePuffs.push(puff);
                     plume.add(puff);
                 }
                 put(plume, -1250 + rnd() * 2500, 28, -720 + rnd() * 520);
@@ -1886,6 +1919,7 @@
         }
 
         function stepSimulation(dt) {
+            animationTime += dt;
             const vData = VEHICLE_DB[gameState.mode].find(v => v.id === gameState.selectedId) || VEHICLE_DB[gameState.mode][0];
             if (gameState.mgTimer > 0) gameState.mgTimer -= dt;
             if (gameState.reloadTimer > 0) gameState.reloadTimer = Math.max(0, gameState.reloadTimer - dt);
@@ -1938,6 +1972,7 @@
                 }
                 playerMesh.position.copy(player.pos);
                 playerMesh.rotation.copy(player.rot);
+                animateCharacter(playerMesh, animationTime, Math.abs(drive));
 
                 const aimDir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(player.turretPitch, player.turretYaw, 0, 'YXZ'));
                 const camOffset = new THREE.Vector3(0, 4.6, 10.5).applyEuler(new THREE.Euler(0, player.turretYaw, 0, 'YXZ'));
@@ -2070,6 +2105,7 @@
                 }
                 if (e.turret) e.turret.rotation.y = angleDelta(e.rot.y, desiredYaw);
                 e.mesh.rotation.copy(e.rot);
+                if (e.category === 'inf') animateCharacter(e.mesh, animationTime + i * 0.37, e.vel.length() > 0.2 ? 1 : 0);
                 e.fireTimer -= dt;
                 const range = e.category === 'air' ? 620 : e.category === 'tank' ? 540 : 260;
                 if (e.fireTimer <= 0 && targetDistance < range) {
@@ -2100,6 +2136,7 @@
             }
             for (let i = allies.length - 1; i >= 0; i--) {
                 const a = allies[i];
+                const allyStart = a.pos.clone();
                 let target = null, best = 270;
                 for (const e of enemies) {
                     const d = e.pos.distanceTo(a.pos);
@@ -2122,6 +2159,8 @@
                     a.mesh.rotation.y += angleDelta(a.mesh.rotation.y, 0) * Math.min(1, dt * 2);
                     if (a.pos.z > 230) a.pos.z -= 7.5 * dt;
                 }
+                const allyMoving = a.pos.distanceToSquared(allyStart) > 0.0001;
+                animateCharacter(a.mesh, animationTime + i * 0.53, allyMoving ? 0.85 : 0);
             }
 
             // Step Projectiles
@@ -2641,6 +2680,27 @@
                 hangarTurntable.rotation.y += dt * 0.45;
                 camera.position.set(11, 5.2, 13.5);
                 camera.lookAt(0, 2.2, 0);
+            }
+
+            if (webglReady && worldGroup) {
+                const ocean = worldGroup.userData.ocean;
+                if (ocean) {
+                    const positions = ocean.geometry.attributes.position;
+                    const base = ocean.userData.waveBase;
+                    const waveTime = nowMs * 0.001;
+                    for (let i = 0; i < positions.count; i++) {
+                        const x = base[i * 3];
+                        const z = base[i * 3 + 1];
+                        const wave = Math.sin(x * 0.0024 + waveTime * 0.9) * 0.85 + Math.sin(z * 0.008 + waveTime * 1.35) * 0.28;
+                        positions.setZ(i, base[i * 3 + 2] + wave);
+                    }
+                    positions.needsUpdate = true;
+                    ocean.geometry.computeVertexNormals();
+                }
+                const puffs = worldGroup.userData.smokePuffs || [];
+                for (const puff of puffs) {
+                    puff.position.y = puff.userData.baseY + Math.sin(nowMs * 0.00055 + puff.userData.phase) * 1.8;
+                }
             }
 
             if (webglReady && renderer && scene && camera) {
