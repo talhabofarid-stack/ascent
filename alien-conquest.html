@@ -71,6 +71,15 @@ button.primary:hover:not(:disabled){filter:brightness(1.12)}
     <span>Reinforcements</span><b id="pool">0</b>
     <span>Alien hives left</span><b id="hives">6 / 6</b>
     <span>Colonies active</span><b id="cols">0</b>
+    <span>Allied nations</span><b id="allies">0</b>
+    <span>Budget</span><b id="budget">0</b>
+  </div>
+  <div id="gov">
+    <div class="gov-title">Government investment</div>
+    <div class="gov-row"><span>Army <i id="lArmy">0</i></span><button id="bArmy">+</button></div>
+    <div class="gov-row"><span>Healthcare <i id="lHealth">0</i></span><button id="bHealth">+</button></div>
+    <div class="gov-row"><span>Education <i id="lEdu">0</i></span><button id="bEdu">+</button></div>
+    <div class="gov-row"><span>Diplomacy</span><button id="bRecruit">Recruit (4)</button></div>
   </div>
 </div>
 
@@ -114,6 +123,8 @@ button.primary:hover:not(:disabled){filter:brightness(1.12)}
       <li><b>Attack:</b> select your country (2+ troops), then click a <span style="color:#f43f5e">red-dashed</span> neighbour. Dice decide each battle.</li>
       <li><b>Fortify:</b> once per turn, move your troops into a <span style="color:#38bdf8">blue-dashed</span> neighbour of yours.</li>
       <li><b>Colonize:</b> capture neutral land to found colonies. Each colony adds +1 reinforcement for 6 turns.</li>
+      <li><b>Budget:</b> you earn budget every turn. Spend it on <b>Army</b> (more reinforcements), <b>Healthcare</b> (fewer troops lost in battle) and <b>Education</b> (more budget).</li>
+      <li><b>Allies:</b> free nations are bots that fight the aliens beside you. Each ally adds reinforcements. Fight next to an ally for +1 attack die. Recruit more for 4 budget (key R).</li>
       <li><b>Win:</b> destroy all six alien hives. <b>Lose:</b> the aliens take every country.</li>
     </ul>
     <div class="cta"><button id="startBtn" class="primary">Start invasion</button></div>
@@ -139,7 +150,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 let W=0, H=0, DPR=1, PS=1, OX=0, OY=0, PATHS=[];
 let C = [];
-const S = { phase:'start', turn:1, pool:0, sel:-1, hov:-1, fortUsed:false, flash:[], ring:[], now:0, hives:[], stats:{captured:0,colonies:0,hivesDestroyed:0} };
+const S = { phase:'start', turn:1, pool:0, sel:-1, hov:-1, fortUsed:false, flash:[], ring:[], now:0, hives:[], stats:{captured:0,colonies:0,hivesDestroyed:0}, budget:0, army:0, health:0, edu:0, recruit:false };
 
 // ---------- geometry prep ----------
 DATA.forEach(d => {
@@ -224,20 +235,25 @@ function setupWorld(){
 }
 
 function income(){
-  let humans=0,hv=0,col=0;
-  C.forEach(c=>{ if(c.owner==='human'){ humans++; if(c.hive) hv++; if(c.colony>0) col++; } });
-  return Math.max(3,Math.floor(humans/3)) + hv*3 + col;
+  let humans=0,hv=0,col=0,al=0;
+  C.forEach(c=>{ if(c.owner==='human'){ humans++; if(c.hive) hv++; if(c.colony>0) col++; } else if(c.owner==='ally') al++; });
+  return Math.max(3,Math.floor(humans/3)) + hv*3 + col + al + S.army;
 }
 
 function roll(n){ const r=[]; for(let k=0;k<n;k++) r.push(1+Math.floor(Math.random()*6)); return r.sort((a,b)=>b-a); }
 
 // returns resolution of an attack from a onto d
-function battle(a,d){
+function battle(a,d,bonus=0){
   const A=C[a], D=C[d];
-  const ad=Math.min(3,A.troops-1), dd=Math.min(D.hive?3:2,D.troops);
+  const ad=Math.min(3+bonus,A.troops-1), dd=Math.min(D.hive?3:2,D.troops);
   const ar=roll(ad), dr=roll(dd);
   let aL=0,dL=0;
   for(let k=0;k<Math.min(ad,dd);k++){ if(ar[k]>dr[k]) dL++; else aL++; }
+  // healthcare: each lost human troop may survive (12% per level)
+  const saveA = A.owner==='human' ? S.health*0.12 : 0;
+  const saveD = D.owner==='human' ? S.health*0.12 : 0;
+  aL -= Array.from({length:aL},()=>Math.random()<saveA).filter(Boolean).length;
+  dL -= Array.from({length:dL},()=>Math.random()<saveD).filter(Boolean).length;
   A.troops-=aL; D.troops-=dL;
   const res={ar,dr,aL,dL,won:false,moved:0};
   if(D.troops<=0){
@@ -250,6 +266,52 @@ function battle(a,d){
     }
   }
   return res;
+}
+
+// ---------- government & diplomacy ----------
+const MAXL=4;
+function allySupport(i){ return DATA[i].a.some(j=>C[j].owner==='ally') ? 1 : 0; }
+function investCost(k){ return k==='edu' ? 3+S.edu : 2+S[k]; }
+function invest(k){
+  if(S.phase!=='play') return;
+  const names={army:'Army',health:'Healthcare',edu:'Education'};
+  if(S[k]>=MAXL){ banner(names[k]+' is at maximum.'); return; }
+  const cost=investCost(k);
+  if(S.budget<cost){ banner('Need '+cost+' budget for '+names[k]+'.'); return; }
+  S.budget-=cost; S[k]++;
+  logMsg(names[k]+' raised to level '+S[k]+' (-'+cost+' budget).','good');
+  updateUI();
+}
+function toggleRecruit(){
+  if(S.phase!=='play') return;
+  S.recruit=!S.recruit; S.sel=-1;
+  banner(S.recruit ? 'Click a neutral country next to yours to recruit it' : 'Recruit cancelled');
+  updateUI();
+}
+function recruit(i){
+  const c=C[i];
+  const adjHuman=DATA[i].a.some(j=>C[j].owner==='human');
+  if(c.owner!=='neutral'||c.hive||!adjHuman){ banner('Pick a neutral country next to one of yours.'); return; }
+  if(C.filter(x=>x.owner==='ally').length>=6){ banner('Alliance limit reached (6).'); return; }
+  if(S.budget<4){ banner('Recruiting costs 4 budget.'); return; }
+  S.budget-=4; c.owner='ally'; c.troops=4; c.colony=0;
+  S.flash.push({i,t0:S.now,c:'#34d399'});
+  logMsg(DATA[i].n+' joins as an allied nation.','good');
+  S.recruit=false; updateUI();
+}
+function seedAllies(base){
+  const cand=[];
+  for(let i=0;i<N;i++){
+    const c=C[i];
+    if(c.owner!=='neutral'||c.hive) continue;
+    if(dist(i,base)<20) continue;
+    if(!S.hives.every(h=>dist(h,i)>=20)) continue;
+    cand.push(i);
+  }
+  cand.sort(()=>Math.random()-0.5);
+  const picked=cand.slice(0,3);
+  picked.forEach(i=>{ C[i].owner='ally'; C[i].troops=4; });
+  if(picked.length) logMsg('Free nations join your cause: '+picked.map(i=>DATA[i].n).join(', ')+'.','good');
 }
 
 // ---------- UI helpers ----------
@@ -267,16 +329,17 @@ function banner(text){
   clearTimeout(bannerT); bannerT=setTimeout(()=>b.classList.remove('show'),2400);
 }
 function ownerLabel(c){
-  return c.owner==='human' ? 'Earth forces' : c.owner==='alien' ? (c.hive?'Alien hive':'Alien-held') : 'Neutral';
+  return c.owner==='human' ? 'Earth forces' : c.owner==='ally' ? 'Allied nation' : c.owner==='alien' ? (c.hive?'Alien hive':'Alien-held') : 'Neutral';
 }
 function ownerColor(c){
-  return c.owner==='human' ? '#22d3ee' : c.owner==='alien' ? '#c084fc' : '#94a3b8';
+  return c.owner==='human' ? '#22d3ee' : c.owner==='ally' ? '#34d399' : c.owner==='alien' ? '#c084fc' : '#94a3b8';
 }
 function hintText(){
   if(S.phase==='start') return '';
   if(S.phase==='setup') return 'Click a neutral country to establish your base. Keep clear of alien hives.';
   if(S.phase==='ai') return 'Alien forces are moving…';
   if(S.phase==='over') return '';
+  if(S.recruit) return 'Recruit mode: click a neutral country next to yours (R or Cancel to stop).';
   if(S.sel<0) return 'Click one of your countries to select it. Enter ends your turn, Esc deselects.';
   const a=C[S.sel];
   return 'Deploy troops, then attack a red-dashed neighbour (needs 2+ troops)'+(S.fortUsed?'.':', or fortify a blue-dashed neighbour once per turn.');
@@ -294,6 +357,17 @@ function updateUI(){
   $('pool').textContent=S.pool;
   $('hives').textContent=hivesLeft+' / 6';
   $('cols').textContent=cols;
+  $('allies').textContent=C.filter(c=>c.owner==='ally').length;
+  $('budget').textContent=S.budget;
+  $('lArmy').textContent=S.army; $('lHealth').textContent=S.health; $('lEdu').textContent=S.edu;
+  [['bArmy','army'],['bHealth','health'],['bEdu','edu']].forEach(([id,k])=>{
+    const b=$(id), cost=investCost(k);
+    b.textContent='+ ('+cost+')';
+    b.disabled = S.phase!=='play' || S[k]>=MAXL || S.budget<cost;
+  });
+  const rb=$('bRecruit');
+  rb.textContent = S.recruit ? 'Cancel' : 'Recruit (4)';
+  rb.disabled = S.phase!=='play' || (!S.recruit && S.budget<4);
 
   const idx=S.hov>=0?S.hov:S.sel;
   if(idx>=0){
@@ -303,7 +377,8 @@ function updateUI(){
     $('iOwner').style.color=ownerColor(c);
     let meta='Troops: '+c.troops+' · Borders: '+DATA[idx].a.length;
     if(c.colony>0) meta+=' · Colony ('+c.colony+' turns left)';
-    if(c.hive) meta+=' · Alien hive (+2 troops per turn)';
+    if(c.hive) meta+=' · Alien hive (+1 troop per turn)';
+    if(c.owner==='ally') meta+=' · Ally: +1 troop per turn';
     $('iMeta').textContent=meta;
   } else {
     $('iName').textContent='—';
@@ -322,8 +397,9 @@ function humanAttack(a,d){
   const wasNeutral=C[d].owner==='neutral';
   const wasHive=C[d].hive;
   const dn=DATA[d].n;
-  const r=battle(a,d);
-  logMsg(`You [${r.ar.join(' ')}] vs ${dn} [${r.dr.join(' ')}]: lost ${r.aL}, killed ${r.dL}.`,'info');
+  const bonus=allySupport(a);
+  const r=battle(a,d,bonus);
+  logMsg(`You [${r.ar.join(' ')}] vs ${dn} [${r.dr.join(' ')}]: lost ${r.aL}, killed ${r.dL}.${bonus?' (ally support +1 die)':''}`,'info');
   if(r.won){
     S.flash.push({i:d,t0:S.now,c:'#22d3ee'});
     S.stats.captured++;
@@ -377,10 +453,12 @@ function handleClick(i){
     if(dmin<20){ banner('Too close to an alien hive. Try elsewhere.'); return; }
     c.owner='human'; c.troops=6;
     logMsg(`Earth forces establish a base in ${DATA[i].n}.`,'good');
+    seedAllies(i);
     startHumanTurn();
     return;
   }
   if(S.phase!=='play') return;
+  if(S.recruit){ if(i>=0) recruit(i); return; }
   if(i<0){ S.sel=-1; updateUI(); return; }
   const c=C[i];
   if(S.sel<0 || C[S.sel].owner!=='human'){
@@ -398,6 +476,7 @@ function handleClick(i){
     S.sel=i; updateUI(); return;
   }
   if(!DATA[S.sel].a.includes(i)){ S.sel=-1; updateUI(); return; }
+  if(c.owner==='ally'){ banner('Allied nation: cooperate with them, do not attack.'); return; }
   if(a.troops<2){ banner('Need at least 2 troops to attack.'); return; }
   humanAttack(S.sel,i);
   if(C[S.sel].owner!=='human') S.sel=-1;
@@ -408,17 +487,35 @@ async function aiTurn(){
   S.phase='ai'; S.sel=-1; S.hov=-1; updateUI();
   banner('Alien turn');
   await sleep(300);
-  C.forEach(c=>{ if(c.owner==='alien'&&c.hive) c.troops=Math.min(16,c.troops+2); });
+  // allied bots act first: reinforce and fight nearby aliens (they do not annex neutral land)
+  for(let i=0;i<N;i++){
+    const A=C[i]; if(A.owner!=='ally') continue;
+    A.troops=Math.min(12,A.troops+1);
+    const foes=DATA[i].a.filter(j=>C[j].owner==='alien');
+    if(foes.length && A.troops>=3){
+      const j=foes[Math.floor(Math.random()*foes.length)];
+      const wasHive=C[j].hive, dn=DATA[j].n;
+      const r=battle(i,j);
+      if(r.won){
+        if(wasHive){ C[j].hive=false; S.ring.push({i:j,t0:S.now,c:'#34d399'}); logMsg(`Allies destroy an alien hive in ${dn}!`,'good'); }
+        else logMsg(`${DATA[i].n} forces liberate ${dn}.`,'good');
+        S.flash.push({i:j,t0:S.now,c:'#34d399'});
+      } else logMsg(`${DATA[i].n} forces hold against aliens in ${dn} (${r.aL} lost, ${r.dL} killed).`,'info');
+      updateUI(); await sleep(200);
+    }
+  }
+  C.forEach(c=>{ if(c.owner==='alien'&&c.hive) c.troops=Math.min(8,c.troops+1); });
   const alienIdx=[];
   C.forEach((c,i)=>{ if(c.owner==='alien') alienIdx.push(i); });
-  const reinf=2+Math.floor(alienIdx.length/4);
+  // invasion pace is tied to the hives still alive: destroy hives to slow the aliens
+  const reinf=1+C.filter(c=>c.owner==='alien'&&c.hive).length;
   for(let k=0;k<reinf;k++){
     const front=alienIdx.filter(i=>C[i].owner==='alien' && DATA[i].a.some(j=>C[j].owner==='human'));
     const pool=front.length?front:alienIdx;
     const pick=pool[Math.floor(Math.random()*pool.length)];
     if(C[pick].owner==='alien') C[pick].troops++;
   }
-  logMsg('Alien reinforcements arrive. Hives regenerate +2 troops.','bad');
+  logMsg('Alien reinforcements arrive. Hives regenerate +1 troop.','bad');
   updateUI();
 
   for(let step=0;step<10;step++){
@@ -429,7 +526,7 @@ async function aiTurn(){
       for(const j of DATA[i].a){
         const B=C[j];
         if(B.owner==='alien') continue;
-        const sc=A.troops-(B.troops+(B.hive?2:0))+(B.owner==='human'?1.5:0)+Math.random()*2;
+        const sc=A.troops-(B.troops+(B.hive?2:0))+(B.owner==='human'?1.5:B.owner==='ally'?1:0)+Math.random()*2;
         if(sc>bs){bs=sc;best=[i,j];}
       }
     }
@@ -441,6 +538,7 @@ async function aiTurn(){
       S.flash.push({i:j,t0:S.now,c:'#f43f5e'});
       if(was==='human') logMsg(`Aliens overrun ${dn}!`,'bad');
       else if(was==='neutral') logMsg(`Aliens seize ${dn}.`,'bad');
+      else if(was==='ally') logMsg(`Aliens overrun allied nation ${dn}!`,'bad');
       else logMsg(`Aliens retake ${dn}.`,'bad');
       if(wasHive) S.ring.push({i:j,t0:S.now,c:'#c084fc'});
     } else {
@@ -468,10 +566,13 @@ async function aiTurn(){
 }
 
 function startHumanTurn(){
-  S.phase='play'; S.fortUsed=false;
+  S.phase='play'; S.fortUsed=false; S.recruit=false;
   C.forEach(c=>{ if(c.colony>0) c.colony--; });
   S.pool=income();
-  logMsg(`Turn ${S.turn}: ${S.pool} reinforcements.`,'good');
+  const hm=C.filter(c=>c.owner==='human').length;
+  const gain=2+Math.floor(hm/2)+S.edu;
+  S.budget+=gain;
+  logMsg(`Turn ${S.turn}: ${S.pool} reinforcements, +${gain} budget.`,'good');
   banner('Your turn '+S.turn);
   updateUI();
 }
@@ -489,6 +590,7 @@ function startGame(){
   $('end').style.display='none';
   $('logBox').innerHTML='';
   S.turn=1; S.pool=0; S.sel=-1; S.hov=-1; S.fortUsed=false; S.flash=[]; S.ring=[];
+  S.budget=0; S.army=0; S.health=0; S.edu=0; S.recruit=false;
   S.stats={captured:0,colonies:0,hivesDestroyed:0};
   setupWorld();
   S.phase='setup';
@@ -515,7 +617,7 @@ function draw(t){
   const targetAtk=new Set(), targetFort=new Set();
   if(S.phase==='play' && S.sel>=0 && C[S.sel].owner==='human'){
     for(const j of DATA[S.sel].a){
-      if(C[j].owner!=='human' && C[S.sel].troops>=2) targetAtk.add(j);
+      if(C[j].owner!=='human' && C[j].owner!=='ally' && C[S.sel].troops>=2) targetAtk.add(j);
       else if(C[j].owner==='human' && !S.fortUsed) targetFort.add(j);
     }
   }
@@ -525,6 +627,7 @@ function draw(t){
     let fill;
     if(c.owner==='human') fill='rgba(14,116,144,0.85)';
     else if(c.owner==='alien') fill = c.hive ? 'rgba(88,28,135,0.95)' : 'rgba(109,40,217,0.8)';
+    else if(c.owner==='ally') fill='rgba(5,150,105,0.85)';
     else fill='rgba(30,41,59,0.9)';
     ctx.fillStyle=fill; ctx.fill(p);
     if(i===S.hov){ ctx.fillStyle='rgba(255,255,255,0.14)'; ctx.fill(p); }
@@ -546,7 +649,7 @@ function draw(t){
     const [x,y]=proj(DATA[i].c[0],DATA[i].c[1]);
     if(x<-20||x>W+20||y<-20||y>H+20) continue;
     ctx.beginPath(); ctx.arc(x,y,8.5,0,Math.PI*2);
-    ctx.fillStyle = c.owner==='human' ? '#0891b2' : c.owner==='alien' ? '#7e22ce' : '#334155';
+    ctx.fillStyle = c.owner==='human' ? '#0891b2' : c.owner==='ally' ? '#059669' : c.owner==='alien' ? '#7e22ce' : '#334155';
     ctx.fill();
     ctx.strokeStyle='rgba(255,255,255,0.7)'; ctx.lineWidth=1; ctx.stroke();
     ctx.fillStyle='#f8fafc'; ctx.font='bold 10px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -601,10 +704,15 @@ $('b1').addEventListener('click', ()=>deploy(1));
 $('b5').addEventListener('click', ()=>deploy(5));
 $('bmax').addEventListener('click', ()=>deploy('max'));
 $('bend').addEventListener('click', endTurn);
+$('bArmy').addEventListener('click', ()=>invest('army'));
+$('bHealth').addEventListener('click', ()=>invest('health'));
+$('bEdu').addEventListener('click', ()=>invest('edu'));
+$('bRecruit').addEventListener('click', toggleRecruit);
 window.addEventListener('keydown', e=>{
   if(S.phase==='start') return;
   if(e.key==='Enter' && S.phase==='play'){ endTurn(); }
-  else if(e.key==='Escape'){ S.sel=-1; updateUI(); }
+  else if(e.key==='Escape'){ S.sel=-1; S.recruit=false; updateUI(); }
+  else if(e.key==='r'||e.key==='R'){ toggleRecruit(); }
   else if(e.key==='1') deploy(1);
   else if(e.key==='5') deploy(5);
   else if(e.key==='m'||e.key==='M') deploy('max');
