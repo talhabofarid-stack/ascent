@@ -1,0 +1,26 @@
+# ASCENT — playascent.online
+
+> ASCENT is a free browser game about space, aviation and general knowledge. No account or download is needed. Modes: Big Quiz and Daily Quiz (seven prompts, 25 seconds each, rare answers score higher), Versus Arcade (two players, two devices, room codes), Trivia Arena (8 categories, 96 questions), Crew Lab (18 minigames with leaderboards), Rocket Dodge, Orbit Breaker, Circuit Run and the 3D D-Day Invasion game. Made by Talha Bofarid. Hosted on GitHub Pages; leaderboards and multiplayer use Supabase.
+
+## Main pages
+- [Home — Big Quiz and Daily Quiz](https://playascent.online/): the core quiz game
+- [How to play](https://playascent.online/how-to-play.html): rules for every mode
+- [About ASCENT](https://playascent.online/about.html): who makes the site and how it is funded
+- [Editorial policy](https://playascent.online/editorial-policy.html): how content is written, checked and corrected
+- [Changelog](https://playascent.online/changelog.html): recent updates
+
+## Games and modes
+- [Crew Lab](https://playascent.online/crew.html): 18 minigames, solo or duel
+- [Versus Arcade](https://playascent.online/versus.html): two-player games with room codes
+- [Trivia Arena](https://playascent.online/trivia-arena.html): multiple-choice trivia
+- [Rocket Dodge](https://playascent.online/rocket-dodge.html): arcade dodging game
+- [Orbit Breaker](https://playascent.online/orbit-breaker.html): arcade survival game
+- [Circuit Run](https://playascent.online/circuit-run.html): three-lap racing game
+- [D-Day Invasion](https://playascent.online/dominion.html): 3D humans-vs-aliens battle game
+
+## Background pages
+- [Space firsts: Sputnik to the Moon](https://playascent.online/space-firsts.html)
+- [D-Day, 6 June 1944](https://playascent.online/d-day-history.html)
+
+## Contact
+- Email: talhabofarid@gmail.com
