@@ -174,7 +174,7 @@
                 <div class="mono text-[11px] space-y-0.5 min-w-[105px]">
                     <div class="flex justify-between">
                         <span class="text-slate-400">SPD</span>
-                        <span id="hud-spd" class="font-bold text-green-400">0 km/u</span>
+                        <span id="hud-spd" class="font-bold text-green-400">0 km/h</span>
                     </div>
                     <div class="flex justify-between">
                         <span id="hud-alt-lbl" class="text-slate-400">ALT</span>
@@ -2413,7 +2413,7 @@
             const hpBar = document.getElementById('hud-hp-bar');
             hpBar.style.width = `${hpPct}%`;
             hpBar.className = `h-full transition-all ${hpPct > 60 ? 'bg-green-500' : hpPct > 30 ? 'bg-amber-500' : 'bg-red-500'}`;
-            document.getElementById('hud-spd').textContent = `${Math.round(Math.abs(player.speed) * 2.5)} km/u`;
+            document.getElementById('hud-spd').textContent = `${Math.round(Math.abs(player.speed) * 2.5)} km/h`;
             document.getElementById('hud-alt').textContent = `${Math.round(player.pos.y)} m`;
             document.getElementById('hud-thr').textContent = `${Math.round(player.throttle * 100)}%`;
             const controlsTip = document.getElementById('hud-controls-tip');
