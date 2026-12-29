@@ -427,7 +427,7 @@ function freshState(p){
     research:{econ:0,mil:0,intel:0,state:0}, rs:null,
     projects:[], progs:{edu:0,infra:0,trade:0},
     ministers:ROLES.map((r,k)=>({role:r,name:MNAMES[k],loyal:55+(k*7)%20})),
-    decisions:[], nextAdvice:20, nextSession:90, nextEvent:25, nextProtect:60,
+    hive:{}, nextAlien:60, nextTalha:35, decisions:[], nextAdvice:20, nextSession:90, nextEvent:25, nextProtect:60,
     lastIncome:0, lastExpense:0, over:false, hold:0, stats:{wars:0,battles:0,won:0,lost:0,occupied:0,annexed:0}
   };
   for(let i=0;i<N;i++){ if(NATS[i].void){ g.army[i]=0; g.maxArmy[i]=0; g.gdp[i]=0; g.pop[i]=0; } g.cnt[g.owner[i]]++; }
@@ -476,6 +476,9 @@ function dayTick(){
   aiDiplomacy();
   aiWars();
   retaliation();
+  alienDay();
+  if(G.day>=G.nextAlien){ G.nextAlien+=90; spawnHives(); }
+  if(G.day>=G.nextTalha){ G.nextTalha+=30; if(Math.random()<0.6) talhaAdvice(); }
   // parliament, events, world pressure
   if(G.day>=G.nextAdvice){ G.nextAdvice+=20; adviceRound(); }
   if(G.day>=G.nextSession){ G.nextSession+=90; sessionDecision(); }
@@ -483,6 +486,60 @@ function dayTick(){
   if(G.day>=G.nextEvent){ G.nextEvent+=25; randomEvent(); }
   if(G.day%30===0 && G.infamy>48 && !hasProj('nuke')) coalition();
   checkEnd();
+}
+
+// ---------- aliens and Talha Bofarid ----------
+const TALHA_QUOTES=[
+  'Beat the aliens. Hold every border.',
+  'The aliens will not wait for us to agree. Neither should we.',
+  'Earth is one nation today. Act like it.',
+  'Every hive we kill is a region we keep.',
+  'Keep your armies at home. Something is coming from above.'
+];
+function spawnHives(){
+  const cands=[];
+  for(let j=0;j<N;j++){ if(NATS[j].void||j===G.home||G.hive[j]) continue; if(G.cnt[G.owner[j]]<=0) continue; cands.push(j); }
+  if(!cands.length) return;
+  const picked=[];
+  for(let n=0;n<3 && cands.length;n++){ const k=Math.floor(Math.random()*cands.length); picked.push(cands.splice(k,1)[0]); }
+  for(const j of picked) G.hive[j]={hp:40,age:0};
+  const names=picked.map(j=>CD[j].n).join(', ');
+  news(`Alien hives detected in ${names}. Beat the aliens!`,'bad');
+  banner('Alien invasion: Beat the aliens!');
+}
+function alienDay(){
+  for(const key of Object.keys(G.hive)){
+    const j=+key; const h=G.hive[j]; if(!h) continue;
+    const k=G.owner[j];
+    const dmg=Math.min(6,0.3+G.army[j]*0.0004);
+    h.hp-=dmg; h.age++;
+    G.army[j]*=0.995;
+    G.gdp[j]*=0.999;
+    if(h.hp<=0){
+      delete G.hive[j];
+      news(`${CD[k].n} destroyed an alien hive in ${CD[j].n}.`,'good');
+      continue;
+    }
+    if(h.age%10===0 && Math.random()<0.5 && Object.keys(G.hive).length<12){
+      const nb=CD[j].a.filter(x=>!NATS[x].void && !G.hive[x] && G.cnt[G.owner[x]]>0);
+      if(nb.length){ const x=randOf(nb); G.hive[x]={hp:25,age:0}; news(`An alien hive spreads into ${CD[x].n}.`,'bad'); }
+    }
+  }
+}
+function fightAliens(t){
+  const h=G.hive[t]; if(!h) return;
+  if(G.budget<2) return banner('Fighting the aliens costs 2B.');
+  G.budget-=2; G.army[t]+=15; h.hp-=12;
+  if(h.hp<=0){ delete G.hive[t]; news(`You destroyed an alien hive in ${CD[t].n}.`,'good'); }
+  else news(`Your troops fight the hive in ${CD[t].n} (hp ${Math.round(h.hp)}).`,'info');
+}
+function talhaAdvice(){
+  const q=randOf(TALHA_QUOTES);
+  const hives=Object.keys(G.hive).length;
+  queueDecision({title:'Advice from Talha Bofarid', text:`"${q}"${hives?` ${hives} alien hive(s) are active.`:''}`, opts:[
+    {label:'Mobilise (+10k army)', run(){ addArmy(G.home,10); news('Talha Bofarid: reserves mobilised. Army +10k.','good'); }},
+    {label:'Ignore', run(){ news('Talha Bofarid: "Then the aliens will come to you."','bad'); }}
+  ]});
 }
 
 // ---------- bots ----------
@@ -868,6 +925,14 @@ function drawMap(){
     if(i===SEL){ ctx.lineWidth=2.6; ctx.strokeStyle='#facc15'; ctx.stroke(PATHS[i]); }
   }
   if(G){
+    for(const key of Object.keys(G.hive)){
+      const j=+key; const [x,y]=proj(CD[j].c[0],CD[j].c[1]);
+      const pulse=0.5+0.5*Math.sin(performance.now()/300);
+      ctx.beginPath(); ctx.arc(x,y,6+pulse*4,0,Math.PI*2); ctx.fillStyle='rgba(244,114,182,'+(0.25+0.3*pulse).toFixed(2)+')'; ctx.fill();
+      ctx.beginPath(); ctx.arc(x,y,3.2,0,Math.PI*2); ctx.fillStyle='#f472b6'; ctx.fill();
+    }
+  }
+  if(G){
     ctx.textAlign='center'; ctx.textBaseline='middle';
     const placed=[];
     const order=LABEL_ORDER.slice().sort((a,b)=>((G.owner[a]===G.p)?-1:0)-((G.owner[b]===G.p)?-1:0));
@@ -924,12 +989,11 @@ function renderPanel(){
       <div class="muted">${(s.share*100).toFixed(2)}% of world GDP of ${(goal[1]*100).toFixed(0)}% needed${G.goal===5?` · territories ${s.terr.toFixed(1)} / 60 (puppets count half)`:''} · or conquer every other nation</div>
       <div class="bar2"><i style="width:${(prog*100).toFixed(1)}%"></i></div>`;
     body+=`<div class="tile"><div><small>${ic('chart')}GDP share</small><b>${(s.share*100).toFixed(1)}%</b></div><div><small>${ic('flag')}Regions</small><b>${s.owned} <span class="muted" style="font-size:11px">(${s.puppets} puppet)</span></b></div><div><small>${ic('shield')}Army</small><b>${fmtK(s.army)}</b></div><div><small>${ic('coin')}Net / day</small><b class="${G.lastIncome-G.lastExpense>=0?'good':'bad'}">${fmtBn(G.lastIncome-G.lastExpense)}</b></div></div>`;
-    body+=`<h4>Ladder</h4>`;
     body+=`<h4>Ladder</h4><div class="ladder">${RUNGS.map((r,i)=>`<div class="${i===G.goal?'on':''} ${i<=rungIndex(s.share)?'done':''}"><span>${i<=rungIndex(s.share)?'✔ ':''}${r[0]}</span><span>${(r[1]*100).toFixed(1)}%</span></div>`).join('')}</div>`;
     body+=`<h4>Decisions (${G.decisions.length})</h4>`;
     if(!G.decisions.length) body+='<div class="muted">Nothing needs your attention right now.</div>';
     G.decisions.forEach(d=>{ body+=`<div class="row" style="display:block"><div class="bigline">${esc(d.title)}</div><div class="muted" style="margin:4px 0 6px">${esc(d.text)}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${d.opts.map((o,k)=>btn(esc(o.label),'decide',d.id+':'+k,false,k===0?'primary':'')).join('')}</div></div>`; });
-    body+=`<h4>Your nation</h4>${row('Regions',`${s.owned} (${s.puppets} puppet)`)}${row('Income / day',fmtBn(G.lastIncome))}${row('Upkeep / day',fmtBn(G.lastExpense))}`;
+    body+=`<h4>Your nation</h4>${row('Regions',`${s.owned} (${s.puppets} puppet)`)}${row('Income / day',fmtBn(G.lastIncome))}${row('Upkeep / day',fmtBn(G.lastExpense))}${row('Alien hives',Object.keys(G.hive).length,'Fight them from the map: select a region you own')}`;
     const wars=Object.values(G.aw).slice(-6).reverse();
     body+=`<h4>World at war</h4>`;
     const pw=[]; for(let k=0;k<N;k++) if(k!==G.p && G.war[k] && alive(k)) pw.push(`<div class="row"><div>${flagOf(k)}${CD[k].n}</div><div class="bad">at war with you</div></div>`);
@@ -1038,6 +1102,7 @@ function renderCard(){
     if(adjP(t) && L===t){ acts.push(btn('Union','union',t)); acts.push(btn('Buy land','buy',t)); }
   }
   if(!NATS[t].void && L===G.p && G.resist[t]>0) acts.push(btn('Garrison','garrison',t));
+  if(G.hive[t] && L===G.p) acts.push(btn('Fight aliens (2B)','alien',t,G.budget<2,'danger'));
   if(G.owner[t]===t && t!==G.p && adjP(t) && G.research.intel>=2) { acts.push(btn('Coup','coup',t)); acts.push(btn('Insurrection','insurr',t)); }
   const bot = (L!==G.p && L===t) ? `<br>Bot: ${persona(t)}` : '';
   el.innerHTML=`<div class="h"><h2>${flagOf(t)}${esc(CD[t].n)}</h2><div class="own" style="color:${L===G.p?'#22d3ee':'#c084fc'}">${countryStatus(t)}</div></div>
@@ -1056,7 +1121,8 @@ function renderHUD(){
     <div class="gbar"><i style="width:${(shown*100).toFixed(1)}%"></i></div>
     <div class="gs"><span>${ic('globe','sm')}${(s.share*100).toFixed(1)}% of ${(goal[1]*100).toFixed(0)}% GDP</span><span>${ic('flag','sm')}${s.terr.toFixed(1)} / 60 regions</span><span>${ic('calendar','sm')}Hold ${G.hold||0} / 30 days</span></div>`;
   const pro=G.ministers.filter(m=>m.loyal>=50).length;
-  const mins=G.ministers.map(m=>{ const p=Math.round(m.loyal); const col=p>=50?'#34d399':p>=25?'#facc15':'#f87171';
+  const talha=`<div class="mn" title="Supreme Advisor: Talha Bofarid"><div class="av" style="background:conic-gradient(#facc15 100%,#1e293b 0)"><span style="--c:#7c3aed">TB</span></div><small>Talha</small></div>`;
+  const mins=talha+G.ministers.map(m=>{ const p=Math.round(m.loyal); const col=p>=50?'#34d399':p>=25?'#facc15':'#f87171';
     return `<div class="mn" title="${esc(m.role)}: ${esc(m.name)} · loyalty ${p}"><div class="av" style="background:conic-gradient(${col} ${p}%,#1e293b 0)"><span style="--c:${avColor(m.name)}">${initials(m.name)}</span></div><small>${esc(m.role.split(' ')[0])}</small></div>`; }).join('');
   $('parl').innerHTML=`<div class="ministers">${mins}</div><div class="pinfo"><div class="pt">${ic('hall','sm')}Parliament <span>in ${Math.max(0,G.nextSession-G.day)}d</span></div><div class="pm">${pro>=3?'Your power is secure':'Ministers are restless'}</div><div class="pbar"><i style="width:${Math.min(100,pro*20)}%"></i></div></div>`;
 }
@@ -1107,6 +1173,7 @@ function act(name,arg){
     case 'coup': coup(n); break;
     case 'insurr': insurrect(n); break;
     case 'garrison': garrison(n); break;
+    case 'alien': fightAliens(n); break;
     case 'hire': hire(+arg); break;
     case 'project': startProject(arg); break;
     case 'program': startProgram(arg); break;
