@@ -4,83 +4,153 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>World Conquest | playascent.online</title>
-<meta name="description" content="World Conquest is a real-time grand strategy game. Pick any real nation, grow its economy, build an army, form alliances and conquer the world.">
+<meta name="description" content="World Conquest is a real-time grand strategy game. Lead any real nation, grow its economy, build an army and conquer the world while bots play every other nation.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#030711;color:#e2e8f0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;user-select:none;font-size:13px}
 #map{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointer}
-.bar{position:fixed;top:0;left:0;right:0;height:46px;background:rgba(6,11,24,.94);border-bottom:1px solid rgba(56,189,248,.25);display:flex;align-items:center;gap:14px;padding:0 14px;z-index:20;font-variant-numeric:tabular-nums}
-.bar .nation{font-weight:800;color:#f8fafc;letter-spacing:.5px;min-width:150px}
-.bar .stat{color:#94a3b8;font-size:12px;white-space:nowrap}
-.bar .stat b{color:#f8fafc;font-weight:700}
-.bar .good{color:#86efac}.bar .bad{color:#fca5a5}
-.bar .sp{margin-left:auto;display:flex;gap:4px;align-items:center}
-.bar button{padding:4px 9px;font-size:12px}
-.bar button.on{border-color:#facc15;color:#fde68a}
-.side{position:fixed;left:8px;top:58px;display:flex;flex-direction:column;gap:6px;z-index:21}
-.side button{width:46px;height:42px;padding:0;font-size:12px;font-weight:800;position:relative}
-.side button small{display:block;font-size:9px;font-weight:600;color:#94a3b8;margin-top:-2px}
-.badge{position:absolute;top:-5px;right:-5px;background:#ef4444;color:#fff;border-radius:999px;font-size:10px;min-width:17px;height:17px;line-height:17px;text-align:center;padding:0 4px;display:none}
-button{font:inherit;cursor:pointer;border:1px solid rgba(148,163,184,.35);background:rgba(30,41,59,.9);color:#e2e8f0;border-radius:7px;padding:6px 10px;font-size:12px;font-weight:600;transition:.12s}
-button:hover:not(:disabled){border-color:#7dd3fc;color:#fff}
+svg{width:100%;height:100%;display:block}
+.ic{display:inline-block;width:18px;height:18px;flex:0 0 18px;color:#7dd3fc}
+.ic.sm{width:14px;height:14px;flex-basis:14px}
+.ic.gold{color:#fde68a}.ic.green{color:#86efac}.ic.red{color:#fca5a5}.ic.purple{color:#c4b5fd}
+button{font:inherit;cursor:pointer;border:1px solid rgba(148,163,184,.35);background:rgba(30,41,59,.9);color:#e2e8f0;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;transition:.12s;display:inline-flex;align-items:center;gap:6px}
+button:hover:not(:disabled){border-color:#7dd3fc;color:#fff;background:rgba(30,41,59,1)}
 button:disabled{opacity:.42;cursor:not-allowed}
 button.primary{background:linear-gradient(135deg,#0284c7,#7c3aed);border:none;color:#fff}
 button.danger{border-color:rgba(248,113,113,.6);color:#fecaca}
-.panel{position:fixed;left:64px;top:56px;width:400px;max-height:calc(100vh - 220px);overflow:auto;background:rgba(8,14,30,.96);border:1px solid rgba(56,189,248,.3);border-radius:12px;z-index:22;box-shadow:0 14px 40px rgba(0,0,0,.55)}
-.panel .ph{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid rgba(148,163,184,.18);position:sticky;top:0;background:rgba(8,14,30,.98)}
-.panel h3{font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:#7dd3fc}
+button.on{border-color:#facc15;color:#fde68a}
+
+/* top bar */
+.bar{position:fixed;top:0;left:0;right:0;height:52px;background:linear-gradient(180deg,rgba(10,18,36,.98),rgba(6,11,24,.94));border-bottom:1px solid rgba(56,189,248,.3);display:flex;align-items:center;gap:12px;padding:0 14px;z-index:20;font-variant-numeric:tabular-nums;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.bar .nation{display:flex;align-items:center;font-weight:800;color:#f8fafc;letter-spacing:.4px;min-width:170px;font-size:14px;gap:8px}
+.stat{display:flex;align-items:center;gap:6px;color:#94a3b8;font-size:12px;white-space:nowrap;padding:4px 8px;border-radius:8px;background:rgba(15,23,42,.6);border:1px solid rgba(148,163,184,.12)}
+.stat label{color:#94a3b8}
+.stat b{color:#f8fafc;font-weight:700;font-size:13px}
+.good{color:#86efac}.bad{color:#fca5a5}
+.bar .sp{margin-left:auto;display:flex;gap:4px;align-items:center}
+.bar .sp button{padding:5px 9px}
+.cc{display:inline-block;min-width:24px;padding:2px 5px;margin-right:4px;border-radius:5px;background:linear-gradient(135deg,#334155,#1e293b);border:1px solid #64748b;font-size:10px;font-weight:800;letter-spacing:.6px;color:#f1f5f9;text-align:center;vertical-align:middle}
+
+/* side bar */
+.side{position:fixed;left:8px;top:64px;display:flex;flex-direction:column;gap:6px;z-index:21}
+.side button{width:58px;height:54px;padding:4px 2px;flex-direction:column;gap:2px;font-size:10px;font-weight:700;position:relative;background:linear-gradient(180deg,rgba(15,23,42,.96),rgba(8,14,30,.96));border-color:rgba(56,189,248,.25)}
+.side button .ic{width:22px;height:22px;flex-basis:22px;color:#7dd3fc}
+.side button.on{border-color:#facc15;box-shadow:0 0 14px rgba(250,204,21,.25)}
+.side button.on .ic{color:#fde68a}
+.badge{position:absolute;top:-5px;right:-5px;background:#ef4444;color:#fff;border-radius:999px;font-size:10px;min-width:17px;height:17px;line-height:17px;text-align:center;padding:0 4px;display:none;box-shadow:0 0 8px rgba(239,68,68,.6)}
+
+/* goal card */
+#goalCard{position:fixed;top:60px;left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 150px));background:linear-gradient(180deg,rgba(10,18,36,.96),rgba(8,14,30,.9));border:1px solid rgba(250,204,21,.35);border-radius:12px;padding:9px 12px;z-index:18;display:none;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#goalCard .gl{display:flex;align-items:center;gap:8px;font-size:12px;color:#e2e8f0}
+#goalCard .gl .ic{width:20px;height:20px;flex-basis:20px}
+#goalCard .gtag{font-size:10px;letter-spacing:1.2px;border:1px solid rgba(250,204,21,.5);color:#fde68a;border-radius:5px;padding:1px 6px}
+#goalCard .gl b{color:#fde68a;font-size:13px}
+#goalCard .gp{margin-left:auto;color:#fde68a;font-weight:800;font-size:15px}
+.gbar{height:8px;background:rgba(148,163,184,.2);border-radius:999px;overflow:hidden;margin:7px 0 5px}
+.gbar i{display:block;height:100%;background:linear-gradient(90deg,#facc15,#f97316,#ec4899);border-radius:999px;box-shadow:0 0 10px rgba(250,204,21,.5)}
+#goalCard .gs{display:flex;gap:12px;color:#94a3b8;font-size:11px;align-items:center;flex-wrap:wrap}
+#goalCard .gs span{display:inline-flex;align-items:center;gap:4px}
+#goalCard .gs .ic{width:13px;height:13px;flex-basis:13px}
+
+/* parliament */
+#parl{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:12px;background:linear-gradient(180deg,rgba(10,18,36,.96),rgba(8,14,30,.92));border:1px solid rgba(56,189,248,.3);border-radius:14px;padding:8px 14px;z-index:17;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.ministers{display:flex;gap:8px}
+.mn{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:default}
+.mn small{font-size:9px;color:#94a3b8;letter-spacing:.3px}
+.av{width:42px;height:42px;border-radius:50%;padding:3px;display:flex;align-items:center;justify-content:center}
+.av span{width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);background:var(--c)}
+.pinfo{min-width:170px;border-left:1px solid rgba(148,163,184,.2);padding-left:12px}
+.pt{display:flex;align-items:center;gap:6px;font-weight:800;color:#f8fafc;font-size:12px;letter-spacing:.3px}
+.pt span{color:#7dd3fc;font-weight:600;font-size:11px}
+.pm{color:#86efac;font-size:11px;margin-top:2px}
+.pbar{height:6px;background:rgba(148,163,184,.2);border-radius:999px;overflow:hidden;margin-top:6px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#22d3ee)}
+
+/* panel */
+.panel{position:fixed;left:72px;top:64px;width:410px;max-height:calc(100vh - 230px);overflow:auto;background:rgba(8,14,30,.97);border:1px solid rgba(56,189,248,.35);border-radius:14px;z-index:22;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.panel .ph{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid rgba(148,163,184,.18);position:sticky;top:0;background:rgba(8,14,30,.98);z-index:2}
+.panel h3{display:flex;align-items:center;gap:8px;font-size:14px;letter-spacing:1.4px;text-transform:uppercase;color:#7dd3fc}
+.panel h3 .ic{width:20px;height:20px;flex-basis:20px}
 .panel .pb{padding:12px 14px;line-height:1.5;color:#cbd5e1}
-.panel h4{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#7dd3fc;margin:12px 0 6px}
+.panel h4{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#7dd3fc;margin:12px 0 6px}
+.panel h4 .ic{width:14px;height:14px;flex-basis:14px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(148,163,184,.1)}
 .row:last-child{border-bottom:none}
 .row small{color:#94a3b8;display:block;font-size:11px}
 .muted{color:#94a3b8;font-size:12px}
-.bigline{font-size:13px;color:#f8fafc;font-weight:700}
+.bigline{font-size:13px;color:#f8fafc;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .bar2{height:7px;background:rgba(148,163,184,.2);border-radius:999px;overflow:hidden;margin-top:6px}
 .bar2 i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#a78bfa)}
-.ladder div{display:flex;justify-content:space-between;padding:3px 0;color:#94a3b8;font-size:12px}
+.ladder div{display:flex;justify-content:space-between;align-items:center;padding:4px 0;color:#94a3b8;font-size:12px}
 .ladder div.on{color:#f8fafc;font-weight:700}
 .ladder div.done{color:#86efac}
-.card-sel{position:fixed;left:64px;bottom:12px;width:350px;background:rgba(8,14,30,.96);border:1px solid rgba(250,204,21,.35);border-radius:12px;padding:12px 14px;z-index:19;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.card-sel h2{font-size:16px;color:#f8fafc}
+.tile{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+.tile div{background:rgba(15,23,42,.8);border:1px solid rgba(148,163,184,.15);border-radius:10px;padding:8px 10px}
+.tile small{display:flex;align-items:center;gap:5px;color:#94a3b8;font-size:10px;letter-spacing:.6px;text-transform:uppercase}
+.tile b{display:block;color:#f8fafc;font-size:15px;margin-top:2px}
+.tile .ic{width:13px;height:13px;flex-basis:13px}
+.loyal{height:6px;background:rgba(148,163,184,.2);border-radius:999px;overflow:hidden;width:120px}
+.loyal i{display:block;height:100%}
+
+/* card */
+.card-sel{position:fixed;left:72px;bottom:12px;width:360px;background:rgba(8,14,30,.97);border:1px solid rgba(250,204,21,.35);border-radius:14px;padding:12px 14px;z-index:19;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.card-sel h2{display:flex;align-items:center;gap:6px;font-size:16px;color:#f8fafc}
 .card-sel .own{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:2px}
 .card-sel .meta{font-size:12px;color:#94a3b8;line-height:1.55;margin-top:6px}
 .card-sel .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.log{position:fixed;right:10px;bottom:10px;width:330px;height:190px;background:rgba(8,14,30,.88);border:1px solid rgba(148,163,184,.2);border-radius:10px;padding:8px 10px;z-index:15;overflow:hidden}
-.log .t{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#7dd3fc;margin-bottom:4px}
-.log .box{display:flex;flex-direction:column;gap:3px;height:160px;overflow:hidden;font-size:11.5px;line-height:1.35}
-.ln{color:#cbd5e1}.ln.good{color:#86efac}.ln.bad{color:#fca5a5}.ln.info{color:#cbd5e1}
-#banner{position:fixed;top:56px;left:50%;transform:translate(-50%,-160%);opacity:0;pointer-events:none;background:rgba(15,23,42,.96);border:1px solid rgba(250,204,21,.5);color:#fde68a;padding:8px 16px;border-radius:999px;font-weight:700;font-size:13px;transition:transform .3s;z-index:40}
+
+/* news */
+.log{position:fixed;right:10px;bottom:10px;width:340px;height:200px;background:rgba(8,14,30,.9);border:1px solid rgba(148,163,184,.2);border-radius:12px;padding:8px 10px;z-index:15;overflow:hidden}
+.log .t{display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#7dd3fc;margin-bottom:5px}
+.log .t .ic{width:14px;height:14px;flex-basis:14px}
+.log .box{display:flex;flex-direction:column;gap:4px;height:166px;overflow:hidden;font-size:11.5px;line-height:1.35}
+.ln{display:flex;gap:6px;align-items:flex-start;color:#cbd5e1}
+.ln .ic{width:14px;height:14px;flex-basis:14px;margin-top:1px}
+.ln.good{color:#86efac}.ln.bad{color:#fca5a5}.ln.info{color:#cbd5e1}
+
+#banner{position:fixed;top:150px;left:50%;transform:translate(-50%,-160%);opacity:0;pointer-events:none;background:linear-gradient(90deg,rgba(15,23,42,.97),rgba(30,27,75,.96));border:1px solid rgba(250,204,21,.5);color:#fde68a;padding:9px 18px;border-radius:999px;font-weight:700;font-size:13px;transition:transform .3s,opacity .3s;z-index:40;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#banner .ic{width:16px;height:16px;flex-basis:16px}
 #banner.show{transform:translate(-50%,0);opacity:1}
-#tip{position:fixed;pointer-events:none;background:rgba(2,6,23,.95);border:1px solid rgba(148,163,184,.4);border-radius:8px;padding:6px 9px;font-size:12px;display:none;z-index:30;white-space:nowrap}
-.overlay{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,rgba(14,165,233,.18),rgba(3,7,17,.94) 70%);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
-.card{width:min(860px,96vw);max-height:92vh;overflow:auto;background:rgba(8,14,30,.97);border:1px solid rgba(56,189,248,.35);border-radius:16px;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-.card h1{font-size:26px;font-weight:900;letter-spacing:2px;text-transform:uppercase;background:linear-gradient(90deg,#e0f2fe,#38bdf8,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+#tip{position:fixed;pointer-events:none;background:rgba(2,6,23,.96);border:1px solid rgba(148,163,184,.4);border-radius:9px;padding:7px 10px;font-size:12px;display:none;z-index:30;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#tip b{color:#f8fafc}
+
+/* start screen */
+.overlay{position:fixed;inset:0;background:radial-gradient(circle at 50% 20%,rgba(14,165,233,.22),rgba(3,7,17,.95) 70%);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.card{width:min(980px,96vw);max-height:94vh;overflow:auto;background:linear-gradient(180deg,rgba(10,18,36,.98),rgba(6,11,24,.98));border:1px solid rgba(56,189,248,.35);border-radius:18px;padding:24px 26px;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+.hero{display:flex;align-items:center;gap:14px}
+.hero .ic{width:46px;height:46px;flex-basis:46px;color:#7dd3fc}
+.card h1{font-size:30px;font-weight:900;letter-spacing:2px;text-transform:uppercase;background:linear-gradient(90deg,#e0f2fe,#38bdf8,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
 .card p{color:#cbd5e1;line-height:1.6;margin-top:8px}
-.picker{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
-.picker .list{height:360px;overflow:auto;border:1px solid rgba(148,163,184,.2);border-radius:10px;padding:6px}
-.picker .list button{display:flex;justify-content:space-between;width:100%;margin-bottom:4px;text-align:left}
-.picker input{width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.35);background:#0b1224;color:#f8fafc;font:inherit;margin-bottom:8px}
-.picker .detail{border:1px solid rgba(148,163,184,.2);border-radius:10px;padding:12px;color:#cbd5e1;line-height:1.6}
-.cta{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.feat{display:flex;gap:8px;align-items:center;background:rgba(15,23,42,.8);border:1px solid rgba(148,163,184,.18);border-radius:10px;padding:9px 10px;font-size:12px;color:#cbd5e1}
+.feat b{display:block;color:#f8fafc;font-size:12px}
+.feat .ic{width:22px;height:22px;flex-basis:22px}
+.picker{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-top:14px}
+.picker input{width:100%;padding:9px 12px;border-radius:9px;border:1px solid rgba(148,163,184,.35);background:#0b1224;color:#f8fafc;font:inherit;margin-bottom:8px}
+.picker .list{height:340px;overflow:auto;border:1px solid rgba(148,163,184,.2);border-radius:10px;padding:6px}
+.picker .list button{display:flex;justify-content:space-between;width:100%;margin-bottom:4px;text-align:left;padding:7px 9px}
+.picker .detail{border:1px solid rgba(148,163,184,.2);border-radius:12px;padding:14px;color:#cbd5e1;line-height:1.6;background:rgba(8,14,30,.7);min-height:340px}
+.cta{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .cta button.primary{padding:11px 22px;font-size:14px}
 .htp{color:#cbd5e1;line-height:1.6}
 .htp b{color:#f8fafc}
 .htp p{margin-bottom:9px}
-.mins{display:flex;flex-direction:column;gap:6px}
-.loyal{height:6px;background:rgba(148,163,184,.2);border-radius:999px;overflow:hidden;width:120px}
-.loyal i{display:block;height:100%}
 #end{display:none}
-@media (max-width:760px){
+@media (max-width:1560px){ .bar .stat label{display:none} .bar .stat{padding:4px 6px} .bar{gap:8px} .bar .nation{min-width:0} }
+@media (max-width:1420px){ .bar .opt{display:none} }
+@media (max-width:900px){
   .bar .stat{display:none}
-  .panel{left:6px;right:6px;width:auto;top:50px}
+  .bar .nation{min-width:0}
+  .panel{left:6px;right:6px;width:auto;top:112px;max-height:calc(100vh - 170px)}
   .card-sel{left:6px;right:6px;width:auto;bottom:6px}
   .log{display:none}
-  .side{left:4px;top:52px}
-  .side button{width:40px;height:36px}
+  #parl{display:none!important}
+  .side{left:4px;top:58px}
+  .side button{width:50px;height:50px}
   .picker{grid-template-columns:1fr}
+  .feats{grid-template-columns:1fr 1fr}
+  #goalCard{top:58px;width:calc(100vw - 80px)}
 }
-.cc{display:inline-block;min-width:22px;padding:1px 4px;margin-right:6px;border-radius:4px;background:#1e293b;border:1px solid #475569;font-size:10px;font-weight:700;letter-spacing:.5px;color:#cbd5e1;text-align:center;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -88,45 +158,53 @@ button.danger{border-color:rgba(248,113,113,.6);color:#fecaca}
 
 <div id="top" class="bar" style="display:none">
   <div class="nation" id="bNation">—</div>
-  <div class="stat">Budget <b id="bBudget">0</b></div>
-  <div class="stat">Income <b id="bInc">0</b>/day</div>
-  <div class="stat">GDP <b id="bGdp">0</b></div>
-  <div class="stat">Population <b id="bPop">0</b></div>
-  <div class="stat">Army <b id="bArmy">0</b></div>
-  <div class="stat">Stability <b id="bStab">0</b></div>
-  <div class="stat">Infamy <b id="bInf">0</b></div>
-  <div class="stat">Nations <b id="bNat">0</b></div>
-  <div class="stat">Wars <b id="bWars">0</b></div>
+  <div class="stat"><i class="ic gold" data-icon="coin"></i><label>Budget</label><b id="bBudget">0</b></div>
+  <div class="stat"><i class="ic green" data-icon="bolt"></i><b id="bInc">0</b></div>
+  <div class="stat"><i class="ic" data-icon="chart"></i><label>GDP</label><b id="bGdp">0</b></div>
+  <div class="stat"><i class="ic" data-icon="people"></i><label>People</label><b id="bPop">0</b></div>
+  <div class="stat"><i class="ic" data-icon="shield"></i><label>Army</label><b id="bArmy">0</b></div>
+  <div class="stat opt"><i class="ic" data-icon="gauge"></i><label>Stability</label><b id="bStab">0</b></div>
+  <div class="stat opt"><i class="ic red" data-icon="skull"></i><label>Infamy</label><b id="bInf">0</b></div>
+  <div class="stat"><i class="ic" data-icon="globe"></i><label>Nations</label><b id="bNat">0</b></div>
+  <div class="stat"><i class="ic red" data-icon="swords"></i><label>Wars</label><b id="bWars">0</b></div>
   <div class="sp">
-    <div class="stat" id="bDate" style="margin-right:8px;color:#f8fafc;font-weight:700"></div>
-    <button data-act="pause" id="bPause" title="Space">Pause</button>
+    <div class="stat" style="margin-right:6px;color:#f8fafc"><i class="ic" data-icon="calendar"></i><b id="bDate"></b></div>
+    <button data-act="pause" id="bPause" title="Space"><i class="ic sm" data-icon="pause"></i><span>Pause</span></button>
     <button data-act="speed" data-arg="0" id="sp0" title="0">Slow</button>
     <button data-act="speed" data-arg="1" id="sp1" title="1">1x</button>
     <button data-act="speed" data-arg="2" id="sp2" title="2">2x</button>
-    <button data-act="speed" data-arg="3" id="sp3" title="3">3x</button>
+    <button data-act="speed" data-arg="3" id="sp3" title="3"><i class="ic sm" data-icon="ff"></i>3x</button>
   </div>
 </div>
 
 <div id="side" class="side" style="display:none">
-  <button data-act="panel" data-arg="overview" title="Overview (O)">O<small>over</small><span class="badge" id="bDec">0</span></button>
-  <button data-act="panel" data-arg="economy" title="Economy (E)">E<small>econ</small></button>
-  <button data-act="panel" data-arg="military" title="Military (M)">M<small>army</small></button>
-  <button data-act="panel" data-arg="diplomacy" title="Diplomacy (D)">D<small>dipl</small></button>
-  <button data-act="panel" data-arg="parliament" title="Parliament (P)">P<small>parl</small></button>
-  <button data-act="panel" data-arg="research" title="Research (R)">R<small>tech</small></button>
-  <button data-act="panel" data-arg="howto" title="How to play (H)">H<small>help</small></button>
+  <button data-act="panel" data-arg="overview" title="Overview (O)"><i class="ic" data-icon="bank"></i>Overview<span class="badge" id="bDec">0</span></button>
+  <button data-act="panel" data-arg="economy" title="Economy (E)"><i class="ic" data-icon="coin"></i>Economy</button>
+  <button data-act="panel" data-arg="military" title="Military (M)"><i class="ic" data-icon="swords"></i>Military</button>
+  <button data-act="panel" data-arg="diplomacy" title="Diplomacy (D)"><i class="ic" data-icon="link"></i>Diplomacy</button>
+  <button data-act="panel" data-arg="parliament" title="Parliament (P)"><i class="ic" data-icon="hall"></i>Parliament</button>
+  <button data-act="panel" data-arg="research" title="Research (R)"><i class="ic" data-icon="flask"></i>Research</button>
+  <button data-act="panel" data-arg="howto" title="How to play (H)"><i class="ic" data-icon="help"></i>Help</button>
 </div>
 
+<div id="goalCard"></div>
+<div id="parl"></div>
 <div id="panel" class="panel" style="display:none"></div>
 <div id="card" class="card-sel" style="display:none"></div>
-<div id="log" class="log" style="display:none"><div class="t">World news</div><div class="box" id="logBox"></div></div>
+<div id="log" class="log" style="display:none"><div class="t"><i class="ic" data-icon="news"></i>World news</div><div class="box" id="logBox"></div></div>
 <div id="banner"></div>
 <div id="tip"></div>
 
 <div id="start" class="overlay">
   <div class="card">
-    <h1>World Conquest</h1>
-    <p>Choose any real nation. Grow its economy, build an army, form alliances and conquer the world. Your goal starts two steps above where your nation begins. Pick a nation from the list or click it on the map.</p>
+    <div class="hero"><i class="ic" data-icon="globe"></i><h1>World Conquest</h1></div>
+    <p>Lead one real nation and conquer the world. Every other nation is run by a bot: it builds armies, declares war on weaker neighbours, annexes small states and makes peace. Grow your economy, sign alliances, and take the top rung before they take you.</p>
+    <div class="feats">
+      <div class="feat"><i class="ic gold" data-icon="coin"></i><div><b>Economy</b>Tax, projects, research</div></div>
+      <div class="feat"><i class="ic" data-icon="shield"></i><div><b>Army</b>Mercenaries and upkeep</div></div>
+      <div class="feat"><i class="ic" data-icon="swords"></i><div><b>War</b>Battles, occupation, peace</div></div>
+      <div class="feat"><i class="ic" data-icon="hall"></i><div><b>Parliament</b>Ministers and advice</div></div>
+    </div>
     <div class="picker">
       <div>
         <input id="search" placeholder="Search for a nation..." autocomplete="off">
@@ -134,13 +212,13 @@ button.danger{border-color:rgba(248,113,113,.6);color:#fecaca}
       </div>
       <div class="detail" id="pickDetail">Pick a nation to see its details.</div>
     </div>
-    <div class="cta"><button id="startBtn" class="primary" disabled>Start as...</button><span class="muted" id="startNote" style="align-self:center"></span></div>
+    <div class="cta"><button id="startBtn" class="primary" disabled>Lead...</button><span class="muted" id="startNote"></span></div>
   </div>
 </div>
 
 <div id="end" class="overlay">
   <div class="card" style="width:min(520px,96vw)">
-    <h1 id="endTitle">Result</h1>
+    <div class="hero"><i class="ic gold" data-icon="trophy"></i><h1 id="endTitle">Result</h1></div>
     <p id="endText"></p>
     <div class="cta"><button id="againBtn" class="primary">Play again</button></div>
   </div>
@@ -160,6 +238,40 @@ function fmtPop(m){ return m>=1000 ? (m/1000).toFixed(2)+'B' : m.toFixed(m<10?1:
 function dateStr(day){ const d=new Date(Date.UTC(2026,10,21)+day*86400000); return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}); }
 function randOf(a){ return a[Math.floor(Math.random()*a.length)]; }
 function flagOf(k){ return NATS[k].cc ? '<span class="cc">'+NATS[k].cc+'</span>' : ''; }
+
+
+const ICON={
+  coin:'<circle cx="12" cy="12" r="9"/><path d="M14.6 9.6c-.4-.9-1.4-1.4-2.6-1.4-1.5 0-2.6.8-2.6 2s1 1.7 2.6 2 2.6.8 2.6 2-1.1 2-2.6 2c-1.2 0-2.2-.5-2.6-1.4M12 6.5v1.6M12 15.9v1.6"/>',
+  bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  chart:'<path d="M4 19V5M4 19h16"/><path d="M8 15l3.5-4.5 3 2.5 5-6.5"/>',
+  people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.2 2.7-5.2 6-5.2s6 2 6 5.2"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.3c2.6.2 4.5 1.9 4.5 4.7"/>',
+  shield:'<path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z"/>',
+  gauge:'<path d="M4 15a8 8 0 0116 0"/><path d="M12 15l4-4"/><circle cx="12" cy="15" r="1.2"/>',
+  skull:'<circle cx="12" cy="10" r="7"/><path d="M9 17v3.5M15 17v3.5M9.5 10h.01M14.5 10h.01M10.5 14h3"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+  swords:'<path d="M5 19L19 5M19 19L5 5M5 5h3M16 5h3v3M5 19h3M16 19h3v-3"/>',
+  calendar:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  pause:'<path d="M9 5v14M15 5v14"/>',
+  ff:'<path d="M5 6l8 6-8 6zM13 6l8 6-8 6z"/>',
+  bank:'<path d="M3 9.5L12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+  link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+  hall:'<path d="M12 3v2.5M4 12a8 8 0 0116 0M3 19h18M6 19v-7M18 19v-7M12 12v7"/>',
+  flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 14h9"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17.5v.01"/>',
+  news:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+  flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  crown:'<path d="M3 8l4.5 4L12 6l4.5 6L21 8l-2 11H5z"/>',
+  trophy:'<path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 21h8M9 17h6"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  house:'<path d="M4 11l8-6 8 6v9h-5v-6h-6v6H4z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>'
+};
+function svgOf(n){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICON[n]||'')+'</svg>'; }
+function ic(n,cls){ return '<i class="ic '+(cls||'')+'">'+svgOf(n)+'</i>'; }
+document.querySelectorAll('[data-icon]').forEach(el=>{ el.innerHTML=svgOf(el.dataset.icon); });
+const PICON={overview:'bank',economy:'coin',military:'swords',diplomacy:'link',parliament:'hall',research:'flask',howto:'help'};
+function initials(n){ return n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+function avColor(n){ return `hsl(${hashStr(n)%360},55%,42%)`; }
 
 const TERRS=['plains','forest','hills','mountains','desert'];
 const TERR_MULT={plains:1,forest:1.15,hills:1.25,mountains:1.4,desert:1.1};
@@ -276,7 +388,24 @@ function transferOwner(from,to,opts){
   for(let j=0;j<N;j++) if(G.owner[j]===from){ setOwner(j,to); G.puppet[j]=!!(opts&&opts.puppet); G.bundle[j]=(opts&&opts.bundle!==undefined)?opts.bundle:-1; }
 }
 function neighbourLeaders(){ return adjNations(G.p).filter(k=>k!==G.p && alive(k)); }
-function addLog(text,cls){ const el=document.createElement('div'); el.className='ln '+(cls||''); el.textContent=text; const L=$('logBox'); L.prepend(el); while(L.children.length>60) L.lastChild.remove(); }
+function logIcon(text){
+  const t=text.toLowerCase();
+  if(/peace|sues/.test(t)) return 'check';
+  if(/declared war|declares war|coalition|offensive|repelled|probes|victory|conquers|wiped/.test(t)) return 'swords';
+  if(/annex|takes |occupied|liberated|joins|you buy|protectorate/.test(t)) return 'house';
+  if(/world event|uprising/.test(t)) return 'bolt';
+  if(/research/.test(t)) return 'flask';
+  if(/minister|parliament/.test(t)) return 'hall';
+  if(/hired|started|garrison/.test(t)) return 'plus';
+  return 'news';
+}
+function addLog(text,cls){
+  const el=document.createElement('div'); el.className='ln '+(cls||'');
+  const i=document.createElement('i'); i.className='ic sm '+(cls==='bad'?'red':cls==='good'?'green':''); i.innerHTML=svgOf(logIcon(text));
+  const sp=document.createElement('span'); sp.textContent=text;
+  el.append(i,sp);
+  const L=$('logBox'); L.prepend(el); while(L.children.length>60) L.lastChild.remove();
+}
 function news(text,cls){ addLog(text,cls); }
 let bannerT=0;
 function banner(text){ const b=$('banner'); b.textContent=text; b.classList.add('show'); clearTimeout(bannerT); bannerT=setTimeout(()=>b.classList.remove('show'),2600); }
@@ -776,7 +905,7 @@ function renderTop(){
   $('bNat').textContent=aliveCount()+' / '+(N-NATS.filter(x=>x.void).length);
   $('bWars').textContent=warCount();
   $('bDate').textContent=dateStr(G.day);
-  $('bPause').textContent=PAUSED?'Resume':'Pause';
+  $('bPause').querySelector('span').textContent=PAUSED?'Resume':'Pause';
   [0,1,2,3].forEach(k=>$('sp'+k).classList.toggle('on',!PAUSED && SPEED===k));
   const dec=G.decisions.length; $('bDec').textContent=dec; $('bDec').style.display=dec?'block':'none';
 }
@@ -794,6 +923,8 @@ function renderPanel(){
     body+=`<h4>Your ambition</h4><div class="bigline">Win by reaching ${goal[0]} and holding it for 30 days</div>
       <div class="muted">${(s.share*100).toFixed(2)}% of world GDP of ${(goal[1]*100).toFixed(0)}% needed${G.goal===5?` · territories ${s.terr.toFixed(1)} / 60 (puppets count half)`:''} · or conquer every other nation</div>
       <div class="bar2"><i style="width:${(prog*100).toFixed(1)}%"></i></div>`;
+    body+=`<div class="tile"><div><small>${ic('chart')}GDP share</small><b>${(s.share*100).toFixed(1)}%</b></div><div><small>${ic('flag')}Regions</small><b>${s.owned} <span class="muted" style="font-size:11px">(${s.puppets} puppet)</span></b></div><div><small>${ic('shield')}Army</small><b>${fmtK(s.army)}</b></div><div><small>${ic('coin')}Net / day</small><b class="${G.lastIncome-G.lastExpense>=0?'good':'bad'}">${fmtBn(G.lastIncome-G.lastExpense)}</b></div></div>`;
+    body+=`<h4>Ladder</h4>`;
     body+=`<h4>Ladder</h4><div class="ladder">${RUNGS.map((r,i)=>`<div class="${i===G.goal?'on':''} ${i<=rungIndex(s.share)?'done':''}"><span>${i<=rungIndex(s.share)?'✔ ':''}${r[0]}</span><span>${(r[1]*100).toFixed(1)}%</span></div>`).join('')}</div>`;
     body+=`<h4>Decisions (${G.decisions.length})</h4>`;
     if(!G.decisions.length) body+='<div class="muted">Nothing needs your attention right now.</div>';
@@ -887,7 +1018,7 @@ function renderPanel(){
       <p><b>Controls.</b> Space pauses. 0 slow, 1 to 3 set speed. O overview, E economy, M military, D diplomacy, P parliament, R research, H this page. Esc closes panels.</p>
     </div>`;
   }
-  el.innerHTML=`<div class="ph"><h3>${title}</h3>${btn('Close','close')}</div><div class="pb">${body}</div>`;
+  el.innerHTML=`<div class="ph"><h3>${ic(PICON[PANEL]||'help')}${title}</h3>${btn('Close','close')}</div><div class="pb">${body}</div>`;
 }
 function renderCard(){
   const el=$('card');
@@ -914,8 +1045,24 @@ function renderCard(){
     Terrain ${TERR[t]} · Forts ${G.forts[t]} · Stability ${Math.round(G.stab[t])}${L!==t&&L!==G.p?' · Ruled from '+esc(CD[L].n):''}${L!==G.p&&L===t?' · Relations '+Math.round(G.rel[t]):''}${bot}</div>
     <div class="acts">${acts.join('')}</div>`;
 }
+function renderHUD(){
+  if(!G){ $('goalCard').style.display='none'; $('parl').style.display='none'; return; }
+  $('goalCard').style.display='block'; $('parl').style.display='flex';
+  const s=playerStats(); const goal=RUNGS[G.goal];
+  const prog=Math.min(1,s.share/goal[1]);
+  const terrP=G.goal===5? Math.min(1,s.terr/60):0;
+  const shown=Math.max(prog,terrP);
+  $('goalCard').innerHTML=`<div class="gl">${ic('crown','gold')}<span class="gtag">GOAL</span><b>${goal[0]}</b><span class="gp">${Math.round(shown*100)}%</span></div>
+    <div class="gbar"><i style="width:${(shown*100).toFixed(1)}%"></i></div>
+    <div class="gs"><span>${ic('globe','sm')}${(s.share*100).toFixed(1)}% of ${(goal[1]*100).toFixed(0)}% GDP</span><span>${ic('flag','sm')}${s.terr.toFixed(1)} / 60 regions</span><span>${ic('calendar','sm')}Hold ${G.hold||0} / 30 days</span></div>`;
+  const pro=G.ministers.filter(m=>m.loyal>=50).length;
+  const mins=G.ministers.map(m=>{ const p=Math.round(m.loyal); const col=p>=50?'#34d399':p>=25?'#facc15':'#f87171';
+    return `<div class="mn" title="${esc(m.role)}: ${esc(m.name)} · loyalty ${p}"><div class="av" style="background:conic-gradient(${col} ${p}%,#1e293b 0)"><span style="--c:${avColor(m.name)}">${initials(m.name)}</span></div><small>${esc(m.role.split(' ')[0])}</small></div>`; }).join('');
+  $('parl').innerHTML=`<div class="ministers">${mins}</div><div class="pinfo"><div class="pt">${ic('hall','sm')}Parliament <span>in ${Math.max(0,G.nextSession-G.day)}d</span></div><div class="pm">${pro>=3?'Your power is secure':'Ministers are restless'}</div><div class="pbar"><i style="width:${Math.min(100,pro*20)}%"></i></div></div>`;
+}
 function renderAll(){
-  renderTop(); renderPanel(); renderCard();
+  renderTop(); renderPanel(); renderCard(); renderHUD();
+  document.querySelectorAll('.side button[data-arg]').forEach(b=>b.classList.toggle('on', b.dataset.arg===PANEL));
   const sd=$('side'); sd.style.display=G?'flex':'none';
   $('top').style.display=G?'flex':'none';
   $('log').style.display=G?'block':'none';
@@ -930,12 +1077,10 @@ function renderPicker(){
   if(PICK>=0){
     const i=PICK;
     const sr=Math.max(0,rungIndex(NATS[i].gdp/worldGDPStatic())), goal=RUNGS[Math.min(5,sr+2)];
-    $('pickDetail').innerHTML=`<div class="bigline" style="font-size:16px">${flagOf(i)}${esc(CD[i].n)}</div>
-      <div class="muted">${NATS[i].approx?'Figures are estimates':'GDP and population from recent statistics'}</div>
-      <div style="margin-top:10px">GDP ${fmtBn(NATS[i].gdp)} · Population ${fmtPop(NATS[i].pop)}</div>
-      <div>Starting rank: <b>${RUNGS[sr][0]}</b></div>
-      <div>Your goal: <b>${goal[0]}</b> (${(goal[1]*100).toFixed(0)}% of world GDP)</div>
-      <div class="muted" style="margin-top:8px">Terrain: ${TERR[i]}. Neighbours: ${CD[i].a.length}. All other nations are bots.</div>`;
+    $('pickDetail').innerHTML=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span class="cc" style="font-size:13px;padding:4px 8px">${NATS[i].cc}</span><div><div class="bigline" style="font-size:18px">${esc(CD[i].n)}</div><div class="muted">${NATS[i].approx?'Figures are estimates':'GDP and population from recent statistics'}</div></div></div>
+      <div class="tile"><div><small>${ic('coin')}GDP</small><b>${fmtBn(NATS[i].gdp)}</b></div><div><small>${ic('people')}Population</small><b>${fmtPop(NATS[i].pop)}</b></div><div><small>${ic('chart')}Starting rank</small><b style="font-size:13px">${RUNGS[sr][0]}</b></div><div><small>${ic('flag')}Neighbours</small><b>${CD[i].a.length}</b></div></div>
+      <div class="row"><div>Your goal<small>Reach ${goal[0]} (${(goal[1]*100).toFixed(0)}% of world GDP)</small></div>${ic('crown','gold')}</div>
+      <div class="muted" style="margin-top:10px">Terrain: ${TERR[i]}. Every other nation is a bot that plays for itself.</div>`;
     $('startBtn').disabled=false; $('startBtn').textContent='Lead '+CD[i].n;
     $('startNote').textContent='';
   } else { $('startBtn').disabled=true; $('startBtn').textContent='Lead...'; }
